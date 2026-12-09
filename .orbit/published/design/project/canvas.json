@@ -1,726 +1,735 @@
 {
- "v": 3,
- "attachments": {},
- "boards": {
-  "AppManage.dc.html": {
-   "expand": "fill",
-   "h": 1460,
-   "title": "S15 \u00b7 AppManageView: manage app",
-   "w": 1440,
-   "x": 6080,
-   "y": 3960,
-   "is_interactive": true,
-   "page": "screens"
-  },
-  "AppsAdd.dc.html": {
-   "expand": "fill",
-   "is_interactive": true,
-   "h": 1360,
-   "title": "S12 \u00b7 AppsView: all apps",
-   "w": 1440,
-   "x": 0,
-   "y": 3960,
-   "page": "screens"
-  },
-  "AppsPin.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S11 \u00b7 DockPagesView: bookmark pages",
-   "w": 1440,
-   "x": 0,
-   "y": 7400,
-   "is_interactive": true,
-   "page": "screens"
-  },
-  "AppsProtocol.dc.html": {
-   "expand": "fill",
-   "h": 1670,
-   "title": "S13 \u00b7 AppManifest: ui block draft (spec)",
-   "w": 1440,
-   "x": 7600,
-   "y": 3960,
-   "page": "screens"
-  },
-  "DockDashboard.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S03 \u00b7 Dashboard: AppShell + Grafana dashboard sample",
-   "w": 1440,
-   "x": 1520,
-   "y": 0,
-   "page": "screens"
-  },
-  "DockHome.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S01 \u00b7 Home: AppShell + Grafana home sample",
-   "w": 1440,
-   "x": 0,
-   "y": 0,
-   "page": "screens"
-  },
-  "DockMenu.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S02 \u00b7 MenuSheet: open, section without sub pages",
-   "w": 1440,
-   "x": 0,
-   "y": 1320,
-   "page": "screens"
-  },
-  "DockUser.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S04 \u00b7 UserMenu: open",
-   "w": 1440,
-   "x": 4560,
-   "y": 2640,
-   "page": "screens"
-  },
-  "ExtAdd.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S08 \u00b7 AddMenu: open",
-   "w": 1440,
-   "x": 3040,
-   "y": 2640,
-   "page": "screens"
-  },
-  "ExtSheet.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S07 \u00b7 MenuSheet: sub page tiles (Dashboards)",
-   "w": 1440,
-   "x": 1520,
-   "y": 1320,
-   "page": "screens"
-  },
-  "ExtSheetAdmin.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S10 \u00b7 MenuSheet: group tabs (Administration)",
-   "w": 1440,
-   "x": 3040,
-   "y": 1320,
-   "page": "screens"
-  },
-  "ExtSheetSwitch.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S14 \u00b7 MenuSheet: app dropdown open",
-   "w": 1440,
-   "x": 1520,
-   "y": 2640,
-   "page": "screens"
-  },
-  "ExtSwitch.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S06 \u00b7 AppSwitcher: open",
-   "w": 1440,
-   "x": 0,
-   "y": 2640,
-   "page": "screens"
-  },
-  "RefChanges.dc.html": {
-   "expand": "fill",
-   "h": 3110,
-   "title": "R01 \u00b7 Change list",
-   "w": 1440,
-   "x": 0,
-   "y": 0,
-   "page": "overview"
-  },
-  "RefNew.dc.html": {
-   "expand": "fill",
-   "h": 7090,
-   "title": "R02 \u00b7 New features (not in Grafana)",
-   "w": 1440,
-   "x": 1520,
-   "y": 0,
-   "page": "overview"
-  },
-  "RefScope.dc.html": {
-   "expand": "fill",
-   "h": 8010,
-   "title": "R03 \u00b7 Scope map and naming",
-   "w": 1440,
-   "x": 3040,
-   "y": 0,
-   "page": "overview"
-  },
-  "RefTokens.dc.html": {
-   "expand": "fill",
-   "h": 4410,
-   "title": "R04 \u00b7 Tokens",
-   "w": 1440,
-   "x": 0,
-   "y": 0,
-   "page": "foundations"
-  },
-  "RefFoundations.dc.html": {
-   "expand": "fill",
-   "h": 2980,
-   "title": "R05 \u00b7 Foundations",
-   "w": 1440,
-   "x": 1520,
-   "y": 0,
-   "page": "foundations"
-  },
-  "RefFrame.dc.html": {
-   "expand": "fill",
-   "h": 4130,
-   "title": "R06 \u00b7 AppShell: frame, TopBar, AppBreadcrumb, UserAvatar",
-   "w": 1440,
-   "x": 1520,
-   "y": 0,
-   "page": "components"
-  },
-  "RefDock.dc.html": {
-   "expand": "fill",
-   "h": 2550,
-   "title": "R07 \u00b7 Dock",
-   "w": 1440,
-   "x": 4560,
-   "y": 0,
-   "page": "components"
-  },
-  "RefSheet.dc.html": {
-   "expand": "fill",
-   "h": 3900,
-   "title": "R08 \u00b7 MenuSheet anatomy",
-   "w": 1440,
-   "x": 6080,
-   "y": 0,
-   "page": "components"
-  },
-  "RefOverlays.dc.html": {
-   "expand": "fill",
-   "h": 3370,
-   "title": "R09 \u00b7 Overlays: MenuSheet, AppSwitcher, UserMenu, AddMenu",
-   "w": 1440,
-   "x": 7600,
-   "y": 0,
-   "page": "components"
-  },
-  "RefApps.dc.html": {
-   "expand": "fill",
-   "h": 9870,
-   "title": "R10 \u00b7 Apps, app lifecycle and bookmarks",
-   "w": 1440,
-   "x": 9120,
-   "y": 0,
-   "page": "components"
-  },
-  "PageSpec.dc.html": {
-   "expand": "fill",
-   "h": 2750,
-   "title": "P01 \u00b7 Page contract",
-   "w": 1440,
-   "x": 0,
-   "y": 0,
-   "page": "patterns"
-  },
-  "PageStates.dc.html": {
-   "expand": "fill",
-   "h": 1026,
-   "title": "P02 \u00b7 Page states",
-   "w": 1440,
-   "x": 1520,
-   "y": 0,
-   "page": "patterns"
-  },
-  "PageShell.dc.html": {
-   "expand": "fill",
-   "h": 1610,
-   "title": "P03 \u00b7 Page template: Standard",
-   "w": 1440,
-   "x": 3040,
-   "y": 0,
-   "page": "patterns"
-  },
-  "PageDashboard.dc.html": {
-   "expand": "fill",
-   "h": 1710,
-   "title": "P04 \u00b7 Page template: Dashboard (Canvas)",
-   "w": 1440,
-   "x": 4560,
-   "y": 0,
-   "page": "patterns"
-  },
-  "PageSettings.dc.html": {
-   "expand": "fill",
-   "h": 1918,
-   "title": "P05 \u00b7 Page template: Settings and Admin",
-   "w": 1440,
-   "x": 6080,
-   "y": 0,
-   "page": "patterns"
-  },
-  "PageList.dc.html": {
-   "expand": "fill",
-   "h": 1620,
-   "title": "P06 \u00b7 Page template: List",
-   "w": 1440,
-   "x": 7600,
-   "y": 0,
-   "page": "patterns"
-  },
-  "AppSetup.dc.html": {
-   "expand": "fill",
-   "h": 3020,
-   "title": "S16 \u00b7 AppLifecycleView: setup, validate, enable, migrate",
-   "w": 1440,
-   "x": 3040,
-   "y": 3960,
-   "page": "screens"
-  },
-  "AddAppFlow.dc.html": {
-   "expand": "fill",
-   "h": 1940,
-   "title": "S18 \u00b7 AppLifecycleView: initialize and review",
-   "w": 1440,
-   "x": 1520,
-   "y": 3960,
-   "page": "screens"
-  },
-  "DockAppPages.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S19 \u00b7 MenuSheet: pages of the selected app",
-   "w": 1440,
-   "x": 4560,
-   "y": 1320,
-   "is_interactive": true,
-   "page": "screens"
-  },
-  "DockBookmarkAdd.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S20 \u00b7 DockBookmarkAdd: add a bookmark from the dock",
-   "w": 1440,
-   "x": 6080,
-   "y": 1320,
-   "is_interactive": true,
-   "page": "screens"
-  },
-  "RefBreadcrumb.dc.html": {
-   "expand": "fill",
-   "h": 2060,
-   "title": "R11 \u00b7 AppBreadcrumb: component",
-   "w": 1440,
-   "x": 3040,
-   "y": 0,
-   "page": "components"
-  },
-  "PageDetail.dc.html": {
-   "expand": "fill",
-   "h": 1600,
-   "title": "P07 \u00b7 Page template: Detail with info panel",
-   "w": 1440,
-   "x": 9120,
-   "y": 0,
-   "page": "patterns"
-  },
-  "AppUpdate.dc.html": {
-   "expand": "fill",
-   "h": 1920,
-   "title": "S21 \u00b7 AppLifecycleView: after an update",
-   "w": 1440,
-   "x": 4560,
-   "y": 3960,
-   "page": "screens"
-  },
-  "DockMenuFlow.dc.html": {
-   "expand": "fill",
-   "h": 900,
-   "title": "S22 \u00b7 MenuSheet: menu flow",
-   "w": 1440,
-   "x": 7600,
-   "y": 1320,
-   "is_interactive": true,
-   "page": "screens"
-  },
-  "RefComponents.dc.html": {
-   "expand": "fill",
-   "h": 11470,
-   "title": "R12 \u00b7 Component catalog",
-   "w": 1440,
-   "x": 0,
-   "y": 0,
-   "page": "components"
-  },
-  "CmpDock.dc.html": {
-   "h": 80,
-   "title": "C01 \u00b7 Dock: component",
-   "w": 820,
-   "x": 0,
-   "y": 11840,
-   "page": "components"
-  },
-  "CmpTopBar.dc.html": {
-   "h": 76,
-   "title": "C02 \u00b7 TopBar: component",
-   "w": 1412,
-   "x": 900,
-   "y": 11840,
-   "page": "components"
-  },
-  "CmpUserMenu.dc.html": {
-   "h": 400,
-   "title": "C03 \u00b7 UserMenu: component",
-   "w": 320,
-   "x": 2392,
-   "y": 11840,
-   "page": "components"
-  },
-  "CmpAddMenu.dc.html": {
-   "h": 300,
-   "title": "C04 \u00b7 AddMenu: component",
-   "w": 320,
-   "x": 2792,
-   "y": 11840,
-   "page": "components"
-  },
-  "CmpAppSwitcher.dc.html": {
-   "h": 330,
-   "title": "C05 \u00b7 AppSwitcher: component",
-   "w": 440,
-   "x": 3192,
-   "y": 11840,
-   "page": "components"
-  },
-  "CmpMenuSheet.dc.html": {
-   "h": 500,
-   "title": "C06 \u00b7 MenuSheet: component",
-   "w": 1112,
-   "x": 3712,
-   "y": 11840,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpBookmarkAdd.dc.html": {
-   "h": 500,
-   "title": "C07 \u00b7 DockBookmarkAdd: component",
-   "w": 492,
-   "x": 4904,
-   "y": 11840,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpDockPages.dc.html": {
-   "h": 660,
-   "title": "C08 \u00b7 DockPagesView: component",
-   "w": 1440,
-   "x": 0,
-   "y": 12760,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpPageCard.dc.html": {
-   "h": 380,
-   "title": "C09 \u00b7 PageCard: component",
-   "w": 472,
-   "x": 1520,
-   "y": 12760,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpPagePanel.dc.html": {
-   "h": 780,
-   "title": "C10 \u00b7 PagePanel: component",
-   "w": 432,
-   "x": 2072,
-   "y": 12760,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpDockPreview.dc.html": {
-   "h": 670,
-   "title": "C11 \u00b7 DockPreview: component",
-   "w": 432,
-   "x": 2584,
-   "y": 12760,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpAppsView.dc.html": {
-   "h": 1240,
-   "title": "C12 \u00b7 AppsView: component",
-   "w": 1440,
-   "x": 0,
-   "y": 13960,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpAppCard.dc.html": {
-   "h": 260,
-   "title": "C13 \u00b7 AppCard: component",
-   "w": 332,
-   "x": 1520,
-   "y": 13960,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpAppPreview.dc.html": {
-   "h": 970,
-   "title": "C14 \u00b7 AppPreviewPanel: component",
-   "w": 392,
-   "x": 1932,
-   "y": 13960,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpStatusChip.dc.html": {
-   "h": 60,
-   "title": "C15 \u00b7 StatusChip and AppStatus: component",
-   "w": 240,
-   "x": 2404,
-   "y": 13960,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpLcButton.dc.html": {
-   "h": 60,
-   "title": "C16 \u00b7 LifecycleActionButton: component",
-   "w": 220,
-   "x": 2724,
-   "y": 13960,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpAppManage.dc.html": {
-   "h": 1180,
-   "title": "C17 \u00b7 AppManageView: component",
-   "w": 1440,
-   "x": 3024,
-   "y": 13960,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpChecksList.dc.html": {
-   "h": 470,
-   "title": "C18 \u00b7 ChecksList: component",
-   "w": 652,
-   "x": 4544,
-   "y": 13960,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpVersionInfo.dc.html": {
-   "h": 450,
-   "title": "C19 \u00b7 AppVersionInfo: component",
-   "w": 392,
-   "x": 5276,
-   "y": 13960,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "CmpLifecycle.dc.html": {
-   "h": 1900,
-   "title": "C20 \u00b7 AppLifecycleView: component",
-   "w": 1440,
-   "x": 5748,
-   "y": 13960,
-   "is_interactive": true,
-   "page": "components"
-  },
-  "Prototype.dc.html": {
-   "expand": "fill",
-   "h": 1400,
-   "title": "S23 \u00b7 Prototype: the shell with every view",
-   "w": 1440,
-   "x": 0,
-   "y": 0,
-   "is_interactive": true,
-   "page": "prototype"
-  }
- },
- "createdOnFiles": {
-  "at": "2026-10-31T09:16:00Z",
-  "v": 1
- },
- "designSystems": [],
- "launch": {
-  "view": "canvas",
-  "page": "overview"
- },
- "notes": {
-  "overview1": {
-   "kind": "title1",
-   "x": 0,
-   "y": -300,
-   "maxW": 4480,
-   "text": "Start here: what changes, what is new, scope and naming (R01\u2013R03; R03 explains every ID and tag)",
-   "page": "overview"
-  },
-  "foundations1": {
-   "kind": "title1",
-   "x": 0,
-   "y": -300,
-   "maxW": 2960,
-   "text": "Tokens and foundations (R04, R05)",
-   "page": "foundations"
-  },
-  "components1": {
-   "kind": "title1",
-   "x": 0,
-   "y": -300,
-   "maxW": 10560,
-   "text": "Specs: the component catalog (R12), then the shell, breadcrumb, dock, MenuSheet, overlays and apps specs (R06\u2013R11)",
-   "page": "components"
-  },
-  "components2": {
-   "kind": "title1",
-   "x": 0,
-   "y": 11540,
-   "maxW": 5396,
-   "text": "Shell components: Dock, TopBar, UserMenu, AddMenu, AppSwitcher, MenuSheet, DockBookmarkAdd (C01\u2013C07)",
-   "page": "components"
-  },
-  "components3": {
-   "kind": "title1",
-   "x": 0,
-   "y": 12460,
-   "maxW": 3016,
-   "text": "Bookmarks components: DockPagesView and its parts (C08\u2013C11)",
-   "page": "components"
-  },
-  "components4": {
-   "kind": "title1",
-   "x": 0,
-   "y": 13660,
-   "maxW": 7188,
-   "text": "Apps and lifecycle components: AppsView, AppManageView, AppLifecycleView and their parts (C12\u2013C20)",
-   "page": "components"
-  },
-  "patterns1": {
-   "kind": "title1",
-   "x": 0,
-   "y": -300,
-   "maxW": 10560,
-   "text": "Page templates: Grafana content inside the custom shell (P01\u2013P07)",
-   "page": "patterns"
-  },
-  "screens1": {
-   "kind": "title1",
-   "x": 0,
-   "y": -300,
-   "maxW": 2960,
-   "text": "Shell and top bar: the screens that use the frame and breadcrumb (S01, S03)",
-   "page": "screens"
-  },
-  "screens2": {
-   "kind": "title1",
-   "x": 0,
-   "y": 1020,
-   "maxW": 9040,
-   "text": "Dock and MenuSheet: each sheet state, the selected app's pages, the add-bookmark popover, then the whole menu flow (S02, S07, S10, S19, S20, S22)",
-   "page": "screens"
-  },
-  "screens3": {
-   "kind": "title1",
-   "x": 0,
-   "y": 2340,
-   "maxW": 6000,
-   "text": "Overlays: switching apps, adding, user menu (S06, S14, S08, S04). Compare S06 with S14",
-   "page": "screens"
-  },
-  "screens4": {
-   "kind": "title1",
-   "x": 0,
-   "y": 3660,
-   "maxW": 9040,
-   "text": "App lifecycle in flow order: all apps with their status, initialize and review, setup to enable, after an update, manage, manifest (S12, S18, S16, S21, S15, S13)",
-   "page": "screens"
-  }
- },
- "order": [
-  "RefChanges.dc.html",
-  "RefNew.dc.html",
-  "RefScope.dc.html",
-  "RefTokens.dc.html",
-  "RefFoundations.dc.html",
-  "RefComponents.dc.html",
-  "RefFrame.dc.html",
-  "RefBreadcrumb.dc.html",
-  "DockHome.dc.html",
-  "DockDashboard.dc.html",
-  "CmpDock.dc.html",
-  "CmpTopBar.dc.html",
-  "CmpUserMenu.dc.html",
-  "CmpAddMenu.dc.html",
-  "CmpAppSwitcher.dc.html",
-  "CmpMenuSheet.dc.html",
-  "CmpBookmarkAdd.dc.html",
-  "CmpDockPages.dc.html",
-  "CmpPageCard.dc.html",
-  "CmpPagePanel.dc.html",
-  "CmpDockPreview.dc.html",
-  "CmpAppsView.dc.html",
-  "CmpAppCard.dc.html",
-  "CmpAppPreview.dc.html",
-  "CmpStatusChip.dc.html",
-  "CmpLcButton.dc.html",
-  "CmpAppManage.dc.html",
-  "CmpChecksList.dc.html",
-  "CmpVersionInfo.dc.html",
-  "CmpLifecycle.dc.html",
-  "RefDock.dc.html",
-  "RefSheet.dc.html",
-  "DockMenu.dc.html",
-  "ExtSheet.dc.html",
-  "ExtSheetAdmin.dc.html",
-  "DockAppPages.dc.html",
-  "DockBookmarkAdd.dc.html",
-  "DockMenuFlow.dc.html",
-  "Prototype.dc.html",
-  "RefOverlays.dc.html",
-  "ExtSwitch.dc.html",
-  "ExtSheetSwitch.dc.html",
-  "ExtAdd.dc.html",
-  "DockUser.dc.html",
-  "RefApps.dc.html",
-  "AppsAdd.dc.html",
-  "AddAppFlow.dc.html",
-  "AppSetup.dc.html",
-  "AppUpdate.dc.html",
-  "AppManage.dc.html",
-  "AppsProtocol.dc.html",
-  "AppsPin.dc.html",
-  "PageSpec.dc.html",
-  "PageStates.dc.html",
-  "PageShell.dc.html",
-  "PageDashboard.dc.html",
-  "PageSettings.dc.html",
-  "PageList.dc.html",
-  "PageDetail.dc.html"
- ],
- "pages": [
-  {
-   "id": "overview",
-   "name": "1 \u00b7 Overview and docs"
-  },
-  {
-   "id": "foundations",
-   "name": "2 \u00b7 Foundations"
-  },
-  {
-   "id": "components",
-   "name": "3 \u00b7 Components"
-  },
-  {
-   "id": "patterns",
-   "name": "4 \u00b7 Patterns and templates"
-  },
-  {
-   "id": "screens",
-   "name": "5 \u00b7 Screens by feature"
-  },
-  {
-   "id": "prototype",
-   "name": "6 \u00b7 Prototype"
-  }
- ],
- "title": "Grafana UI Redesign Prototype"
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AddAppFlow.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S18 · AppLifecycleView: initialize and review",
+      "w": 1440,
+      "x": 1520,
+      "y": 3960
+    },
+    "AppManage.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S15 · AppManageView: manage app",
+      "w": 1440,
+      "x": 6080,
+      "y": 3960
+    },
+    "AppSetup.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S16 · AppLifecycleView: setup, validate, enable, migrate",
+      "w": 1440,
+      "x": 3040,
+      "y": 3960
+    },
+    "AppUpdate.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S21 · AppLifecycleView: after an update",
+      "w": 1440,
+      "x": 4560,
+      "y": 3960
+    },
+    "AppsAdd.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S12 · AppsView: all apps",
+      "w": 1440,
+      "x": 0,
+      "y": 3960
+    },
+    "AppsPin.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S11 · DockPagesView: bookmark pages",
+      "w": 1440,
+      "x": 0,
+      "y": 7400
+    },
+    "AppsProtocol.dc.html": {
+      "expand": "fill",
+      "h": 1670,
+      "page": "screens",
+      "title": "S13 · AppManifest: ui block draft (spec)",
+      "w": 1440,
+      "x": 7600,
+      "y": 3960
+    },
+    "CmpAddMenu.dc.html": {
+      "h": 300,
+      "page": "components",
+      "title": "C04 · AddMenu: component",
+      "w": 320,
+      "x": 2792,
+      "y": 11840
+    },
+    "CmpAppCard.dc.html": {
+      "h": 260,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C13 · AppCard: component",
+      "w": 332,
+      "x": 1520,
+      "y": 14020
+    },
+    "CmpAppManage.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C17 · AppManageView: component",
+      "w": 1440,
+      "x": 3024,
+      "y": 14020
+    },
+    "CmpAppPreview.dc.html": {
+      "h": 970,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C14 · AppPreviewPanel: component",
+      "w": 392,
+      "x": 1932,
+      "y": 14020
+    },
+    "CmpAppShell.dc.html": {
+      "h": 900,
+      "page": "components",
+      "title": "C21 · AppShell: component",
+      "w": 1440,
+      "x": 5476,
+      "y": 11840
+    },
+    "CmpAppSwitcher.dc.html": {
+      "h": 330,
+      "page": "components",
+      "title": "C05 · AppSwitcher: component",
+      "w": 440,
+      "x": 3192,
+      "y": 11840
+    },
+    "CmpAppsView.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C12 · AppsView: component",
+      "w": 1440,
+      "x": 0,
+      "y": 14020
+    },
+    "CmpBookmarkAdd.dc.html": {
+      "h": 500,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C07 · DockBookmarkAdd: component",
+      "w": 492,
+      "x": 4904,
+      "y": 11840
+    },
+    "CmpChecksList.dc.html": {
+      "h": 470,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C18 · ChecksList: component",
+      "w": 652,
+      "x": 4544,
+      "y": 14020
+    },
+    "CmpDock.dc.html": {
+      "h": 80,
+      "page": "components",
+      "title": "C01 · Dock: component",
+      "w": 820,
+      "x": 0,
+      "y": 11840
+    },
+    "CmpDockPages.dc.html": {
+      "h": 660,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C08 · DockPagesView: component",
+      "w": 1440,
+      "x": 0,
+      "y": 12820
+    },
+    "CmpDockPreview.dc.html": {
+      "h": 670,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C11 · DockPreview: component",
+      "w": 432,
+      "x": 2584,
+      "y": 12820
+    },
+    "CmpLcButton.dc.html": {
+      "h": 60,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C16 · LifecycleActionButton: component",
+      "w": 220,
+      "x": 2724,
+      "y": 14020
+    },
+    "CmpLifecycle.dc.html": {
+      "h": 1900,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C20 · AppLifecycleView: component",
+      "w": 1440,
+      "x": 5748,
+      "y": 14020
+    },
+    "CmpMenuSheet.dc.html": {
+      "h": 500,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C06 · MenuSheet: component",
+      "w": 1112,
+      "x": 3712,
+      "y": 11840
+    },
+    "CmpPageCard.dc.html": {
+      "h": 380,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C09 · PageCard: component",
+      "w": 472,
+      "x": 1520,
+      "y": 12820
+    },
+    "CmpPagePanel.dc.html": {
+      "h": 780,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C10 · PagePanel: component",
+      "w": 432,
+      "x": 2072,
+      "y": 12820
+    },
+    "CmpStatusChip.dc.html": {
+      "h": 60,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C15 · StatusChip and AppStatus: component",
+      "w": 240,
+      "x": 2404,
+      "y": 14020
+    },
+    "CmpTopBar.dc.html": {
+      "h": 76,
+      "page": "components",
+      "title": "C02 · TopBar: component",
+      "w": 1412,
+      "x": 900,
+      "y": 11840
+    },
+    "CmpUserMenu.dc.html": {
+      "h": 400,
+      "page": "components",
+      "title": "C03 · UserMenu: component",
+      "w": 320,
+      "x": 2392,
+      "y": 11840
+    },
+    "CmpVersionInfo.dc.html": {
+      "h": 450,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C19 · AppVersionInfo: component",
+      "w": 392,
+      "x": 5276,
+      "y": 14020
+    },
+    "DockAppPages.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S19 · MenuSheet: pages of the selected app",
+      "w": 1440,
+      "x": 4560,
+      "y": 1320
+    },
+    "DockBookmarkAdd.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S20 · DockBookmarkAdd: add a bookmark from the dock",
+      "w": 1440,
+      "x": 6080,
+      "y": 1320
+    },
+    "DockDashboard.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S03 · Dashboard: AppShell + Grafana dashboard sample",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "DockHome.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S01 · Home: AppShell + Grafana home sample",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "DockMenu.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S02 · MenuSheet: open, section without sub pages",
+      "w": 1440,
+      "x": 0,
+      "y": 1320
+    },
+    "DockMenuFlow.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S22 · MenuSheet: menu flow",
+      "w": 1440,
+      "x": 7600,
+      "y": 1320
+    },
+    "DockUser.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S04 · UserMenu: open",
+      "w": 1440,
+      "x": 4560,
+      "y": 2640
+    },
+    "ExtAdd.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S08 · AddMenu: open",
+      "w": 1440,
+      "x": 3040,
+      "y": 2640
+    },
+    "ExtSheet.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S07 · MenuSheet: sub page tiles (Dashboards)",
+      "w": 1440,
+      "x": 1520,
+      "y": 1320
+    },
+    "ExtSheetAdmin.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S10 · MenuSheet: group tabs (Administration)",
+      "w": 1440,
+      "x": 3040,
+      "y": 1320
+    },
+    "ExtSheetSwitch.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S14 · MenuSheet: app dropdown open",
+      "w": 1440,
+      "x": 1520,
+      "y": 2640
+    },
+    "ExtSwitch.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "screens",
+      "title": "S06 · AppSwitcher: open",
+      "w": 1440,
+      "x": 0,
+      "y": 2640
+    },
+    "PageDashboard.dc.html": {
+      "expand": "fill",
+      "h": 1760,
+      "page": "patterns",
+      "title": "P04 · Page template: Dashboard (Canvas)",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "PageDetail.dc.html": {
+      "expand": "fill",
+      "h": 1600,
+      "page": "patterns",
+      "title": "P07 · Page template: Detail with info panel",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "PageList.dc.html": {
+      "expand": "fill",
+      "h": 1630,
+      "page": "patterns",
+      "title": "P06 · Page template: List",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "PageSettings.dc.html": {
+      "expand": "fill",
+      "h": 1918,
+      "page": "patterns",
+      "title": "P05 · Page template: Settings and Admin",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "PageShell.dc.html": {
+      "expand": "fill",
+      "h": 1670,
+      "page": "patterns",
+      "title": "P03 · Page template: Standard",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "PageSpec.dc.html": {
+      "expand": "fill",
+      "h": 2750,
+      "page": "patterns",
+      "title": "P01 · Page contract",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "PageStates.dc.html": {
+      "expand": "fill",
+      "h": 1026,
+      "page": "patterns",
+      "title": "P02 · Page states",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Prototype.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "prototype",
+      "title": "S23 · Prototype: the shell with every view",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "RefApps.dc.html": {
+      "expand": "fill",
+      "h": 9870,
+      "page": "components",
+      "title": "R10 · Apps, app lifecycle and bookmarks",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "RefBreadcrumb.dc.html": {
+      "expand": "fill",
+      "h": 2060,
+      "page": "components",
+      "title": "R11 · AppBreadcrumb: component",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "RefChanges.dc.html": {
+      "expand": "fill",
+      "h": 3110,
+      "page": "overview",
+      "title": "R01 · Change list",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "RefComponents.dc.html": {
+      "expand": "fill",
+      "h": 11580,
+      "page": "components",
+      "title": "R12 · Component catalog",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "RefDock.dc.html": {
+      "expand": "fill",
+      "h": 2550,
+      "page": "components",
+      "title": "R07 · Dock",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "RefFoundations.dc.html": {
+      "expand": "fill",
+      "h": 2980,
+      "page": "foundations",
+      "title": "R05 · Foundations",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "RefFrame.dc.html": {
+      "expand": "fill",
+      "h": 4130,
+      "page": "components",
+      "title": "R06 · AppShell: frame, TopBar, AppBreadcrumb, UserAvatar",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "RefNew.dc.html": {
+      "expand": "fill",
+      "h": 7090,
+      "page": "overview",
+      "title": "R02 · New features (not in Grafana)",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "RefOverlays.dc.html": {
+      "expand": "fill",
+      "h": 3370,
+      "page": "components",
+      "title": "R09 · Overlays: MenuSheet, AppSwitcher, UserMenu, AddMenu",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "RefScope.dc.html": {
+      "expand": "fill",
+      "h": 8010,
+      "page": "overview",
+      "title": "R03 · Scope map and naming",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "RefSheet.dc.html": {
+      "expand": "fill",
+      "h": 3900,
+      "page": "components",
+      "title": "R08 · MenuSheet anatomy",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "RefTokens.dc.html": {
+      "expand": "fill",
+      "h": 4410,
+      "page": "foundations",
+      "title": "R04 · Tokens",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-31T09:16:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "overview",
+    "view": "canvas"
+  },
+  "notes": {
+    "components1": {
+      "kind": "title1",
+      "maxW": 10560,
+      "page": "components",
+      "text": "Specs: the component catalog (R12), then the shell, breadcrumb, dock, MenuSheet, overlays and apps specs (R06–R11)",
+      "x": 0,
+      "y": -300
+    },
+    "components2": {
+      "kind": "title1",
+      "maxW": 5396,
+      "page": "components",
+      "text": "Shell components: Dock, TopBar, UserMenu, AddMenu, AppSwitcher, MenuSheet, DockBookmarkAdd (C01–C07)",
+      "x": 0,
+      "y": 11540
+    },
+    "components3": {
+      "kind": "title1",
+      "maxW": 3016,
+      "page": "components",
+      "text": "Bookmarks components: DockPagesView and its parts (C08–C11)",
+      "x": 0,
+      "y": 12520
+    },
+    "components4": {
+      "kind": "title1",
+      "maxW": 7188,
+      "page": "components",
+      "text": "Apps and lifecycle components: AppsView, AppManageView, AppLifecycleView and their parts (C12–C20)",
+      "x": 0,
+      "y": 13720
+    },
+    "foundations1": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "foundations",
+      "text": "Tokens and foundations (R04, R05)",
+      "x": 0,
+      "y": -300
+    },
+    "overview1": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "overview",
+      "text": "Start here: what changes, what is new, scope and naming (R01–R03; R03 explains every ID and tag)",
+      "x": 0,
+      "y": -300
+    },
+    "patterns1": {
+      "kind": "title1",
+      "maxW": 10560,
+      "page": "patterns",
+      "text": "Page templates: Grafana content inside the custom shell (P01–P07)",
+      "x": 0,
+      "y": -300
+    },
+    "screens1": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "screens",
+      "text": "Shell and top bar: the screens that use the frame and breadcrumb (S01, S03)",
+      "x": 0,
+      "y": -300
+    },
+    "screens2": {
+      "kind": "title1",
+      "maxW": 9040,
+      "page": "screens",
+      "text": "Dock and MenuSheet: each sheet state, the selected app's pages, the add-bookmark popover, then the whole menu flow (S02, S07, S10, S19, S20, S22)",
+      "x": 0,
+      "y": 1020
+    },
+    "screens3": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "screens",
+      "text": "Overlays: switching apps, adding, user menu (S06, S14, S08, S04). Compare S06 with S14",
+      "x": 0,
+      "y": 2340
+    },
+    "screens4": {
+      "kind": "title1",
+      "maxW": 9040,
+      "page": "screens",
+      "text": "App lifecycle in flow order: all apps with their status, initialize and review, setup to enable, after an update, manage, manifest (S12, S18, S16, S21, S15, S13)",
+      "x": 0,
+      "y": 3660
+    }
+  },
+  "order": [
+    "RefChanges.dc.html",
+    "RefNew.dc.html",
+    "RefScope.dc.html",
+    "RefTokens.dc.html",
+    "RefFoundations.dc.html",
+    "RefComponents.dc.html",
+    "RefFrame.dc.html",
+    "RefBreadcrumb.dc.html",
+    "DockHome.dc.html",
+    "DockDashboard.dc.html",
+    "CmpDock.dc.html",
+    "CmpTopBar.dc.html",
+    "CmpUserMenu.dc.html",
+    "CmpAddMenu.dc.html",
+    "CmpAppSwitcher.dc.html",
+    "CmpMenuSheet.dc.html",
+    "CmpBookmarkAdd.dc.html",
+    "CmpDockPages.dc.html",
+    "CmpPageCard.dc.html",
+    "CmpPagePanel.dc.html",
+    "CmpDockPreview.dc.html",
+    "CmpAppsView.dc.html",
+    "CmpAppCard.dc.html",
+    "CmpAppPreview.dc.html",
+    "CmpStatusChip.dc.html",
+    "CmpLcButton.dc.html",
+    "CmpAppManage.dc.html",
+    "CmpChecksList.dc.html",
+    "CmpVersionInfo.dc.html",
+    "CmpLifecycle.dc.html",
+    "RefDock.dc.html",
+    "RefSheet.dc.html",
+    "DockMenu.dc.html",
+    "ExtSheet.dc.html",
+    "ExtSheetAdmin.dc.html",
+    "DockAppPages.dc.html",
+    "DockBookmarkAdd.dc.html",
+    "DockMenuFlow.dc.html",
+    "Prototype.dc.html",
+    "RefOverlays.dc.html",
+    "ExtSwitch.dc.html",
+    "ExtSheetSwitch.dc.html",
+    "ExtAdd.dc.html",
+    "DockUser.dc.html",
+    "RefApps.dc.html",
+    "AppsAdd.dc.html",
+    "AddAppFlow.dc.html",
+    "AppSetup.dc.html",
+    "AppUpdate.dc.html",
+    "AppManage.dc.html",
+    "AppsProtocol.dc.html",
+    "AppsPin.dc.html",
+    "PageSpec.dc.html",
+    "PageStates.dc.html",
+    "PageShell.dc.html",
+    "PageDashboard.dc.html",
+    "PageSettings.dc.html",
+    "PageList.dc.html",
+    "PageDetail.dc.html",
+    "CmpAppShell.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "name": "1 · Overview and docs"
+    },
+    {
+      "id": "foundations",
+      "name": "2 · Foundations"
+    },
+    {
+      "id": "components",
+      "name": "3 · Components"
+    },
+    {
+      "id": "patterns",
+      "name": "4 · Patterns and templates"
+    },
+    {
+      "id": "screens",
+      "name": "5 · Screens by feature"
+    },
+    {
+      "id": "prototype",
+      "name": "6 · Prototype"
+    }
+  ],
+  "title": "Grafana UI Redesign Prototype"
 }
