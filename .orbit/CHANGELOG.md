@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ## [Unreleased]
 
 ### Added
+- Design canvas: C22 · AppBreadcrumb, one shared breadcrumb on every screen, with trails that follow Grafana (Home first, app management under Administration › Plugins and data) and crumbs that navigate in the prototype; for review before any product code.
 - Design canvas: C21 · AppShell, one frame for every screen (warm banner, one 10px container, 1440x900 with the page scrolling inside), and a glass restyle of the C02 TopBar with the Orbit icon; for review before any product code.
 - Design canvas: R12 · Component catalog and `.orbit/design/components.json`, one contract per shared component (props, states, events and keys, data), rendered by `lc_components` onto R12, R06–R11 and the R03 naming table.
 - Design canvas: board S22 Menu flow (Home, Menu, Apps, Page with a state switcher), a flow link on S04, S06, S08, S11 and S20, and its row in R03; for review before any product code.

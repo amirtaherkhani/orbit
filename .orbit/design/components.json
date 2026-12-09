@@ -290,22 +290,23 @@
    "name": "AppBreadcrumb",
    "group": "Shell",
    "status": "Specified",
-   "summary": "Chevron breadcrumb row: app chip, page, sub page. The caret on the last crumb lists its siblings.",
+   "summary": "Chevron breadcrumb row (C22): the app chip, then up to four crumbs; the last is the current page, with a caret for its sibling pages. Trails follow Grafana: Home is the first crumb, app management sits under Administration › Plugins and data.",
    "code": "<code>shell/AppBreadcrumb.tsx</code>",
    "spec": "R06, R11",
-   "screens": "S01, S22",
+   "screens": "S01–S04, S06–S08, S10–S12, S14–S16, S18–S23, P03–P07",
    "replaces": "Breadcrumbs, BreadcrumbItem",
    "parts": [
-    "App chip (app icon and accent)",
-    "Crumb (36 high, chevron shape)",
-    "Current crumb (light fill, caret)",
-    "Collapsed levels '...'",
-    "Sibling menu (230 wide)"
+    "App chip (Monitoring icon, Administration cog, or the app letter tile in its accent)",
+    "Crumb (36 high, chevron shape, a button or a link)",
+    "Current crumb (light fill, aria-current=\"page\")",
+    "Caret button on the current crumb (sibling menu)",
+    "Collapsed levels \"...\" (not on the board yet)"
    ],
    "props": [
-    "crumbs: { text, href }[] from buildBreadcrumbs",
-    "app: App, for the chip",
-    "siblings: { text, href, current }[]"
+    "crumbs: { text, href }[] from buildBreadcrumbs (the board takes c1–c4 and links l1–l4)",
+    "app: App, for the chip (board: app, icon, ac, bg)",
+    "siblings: { text, href, current }[] (board: menu shows the caret)",
+    "onNavigate(level): a crumb was chosen"
    ],
    "states": [
     "Core page",
@@ -331,7 +332,8 @@
    ],
    "open": [
     "Collapse threshold and which levels stay (R11, decision needed)"
-   ]
+   ],
+   "board": "CmpBreadcrumb.dc.html"
   },
   {
    "name": "Dock",

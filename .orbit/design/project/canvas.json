@@ -142,7 +142,7 @@
   },
   "RefScope.dc.html": {
    "expand": "fill",
-   "h": 8010,
+   "h": 8060,
    "title": "R03 \u00b7 Scope map and naming",
    "w": 1440,
    "x": 3040,
@@ -169,7 +169,7 @@
   },
   "RefFrame.dc.html": {
    "expand": "fill",
-   "h": 4130,
+   "h": 4160,
    "title": "R06 \u00b7 AppShell: frame, TopBar, AppBreadcrumb, UserAvatar",
    "w": 1440,
    "x": 1520,
@@ -306,7 +306,7 @@
   },
   "RefBreadcrumb.dc.html": {
    "expand": "fill",
-   "h": 2060,
+   "h": 2100,
    "title": "R11 \u00b7 AppBreadcrumb: component",
    "w": 1440,
    "x": 3040,
@@ -343,7 +343,7 @@
   },
   "RefComponents.dc.html": {
    "expand": "fill",
-   "h": 11580,
+   "h": 11600,
    "title": "R12 \u00b7 Component catalog",
    "w": 1440,
    "x": 0,
@@ -542,6 +542,14 @@
    "x": 5476,
    "y": 11840,
    "page": "components"
+  },
+  "CmpBreadcrumb.dc.html": {
+   "h": 36,
+   "title": "C22 \u00b7 AppBreadcrumb: component",
+   "w": 900,
+   "x": 6996,
+   "y": 11840,
+   "page": "components"
   }
  },
  "createdOnFiles": {
@@ -703,7 +711,8 @@
   "PageSettings.dc.html",
   "PageList.dc.html",
   "PageDetail.dc.html",
-  "CmpAppShell.dc.html"
+  "CmpAppShell.dc.html",
+  "CmpBreadcrumb.dc.html"
  ],
  "pages": [
   {
