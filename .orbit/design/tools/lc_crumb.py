@@ -1,0 +1,171 @@
+"""C22 AppBreadcrumb: one shared breadcrumb board, mounted by every screen and page template.
+
+Runs after the builders that draw the breadcrumb row (lc_flow, lc_s22, tpl_build, lc_proto) and swaps
+each hand-drawn chevron row for a mount of CmpBreadcrumb. The trails follow Grafana (G2): buildBreadcrumbs
+stops at Home, so Home is the first crumb after the app chip, and app management sits under
+Administration › Plugins and data, as Grafana's plugin pages do.
+"""
+import json, os, re
+
+P = os.path.join(os.path.dirname(__file__), '..', 'project') + '/'
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..', '..') + '/'
+
+
+def icon(d):
+    return f'<svg viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;fill:currentColor"><path d="{d}"/></svg>'
+
+
+MON = icon('M21,11H17.06a.78.78,0,0,0-.21,0l-.17,0a1.3,1.3,0,0,0-.15.1,1.67,1.67,0,0,0-.16.12,1,1,0,0,0-.09.13,1.32,1.32,0,0,0-.12.2v0l-1.6,4.41L10.39,4.66a1,1,0,0,0-1.88,0L6.2,11H3a1,1,0,0,0,0,2H6.92L7.15,13l.15,0a.86.86,0,0,0,.16-.1,1.67,1.67,0,0,0,.16-.12l.09-.13a1,1,0,0,0,.12-.2v0L9.45,7.92l4.16,11.42a1,1,0,0,0,.94.66h0a1,1,0,0,0,.94-.66L17.79,13H21a1,1,0,0,0,0-2Z')
+# Administration uses Grafana's own cog icon (Unicons), read from the repo so the path is exact
+COG = icon(re.search(r'd="([^"]+)"', open(ROOT + 'public/img/icons/unicons/cog.svg').read()).group(1))
+CARET = icon('M17,9.17a1,1,0,0,0-1.41,0L12,12.71,8.46,9.17a1,1,0,0,0-1.41,0,1,1,0,0,0,0,1.42l4.24,4.24a1,1,0,0,0,1.42,0L17,10.59A1,1,0,0,0,17,9.17Z')
+
+# ---- 1. the component board -------------------------------------------------------------
+BODY = (
+    '<nav aria-label="Breadcrumb" style="display:inline-flex;align-items:stretch;vertical-align:top">'
+    '<button type="button" onClick="{{ goApp }}" style="{{ chipStyle }}">'
+    f'<sc-if value="{{{{ isMon }}}}" hint-placeholder-val="{{{{ true }}}}">{MON}</sc-if>'
+    f'<sc-if value="{{{{ isAdmin }}}}" hint-placeholder-val="{{{{ false }}}}">{COG}</sc-if>'
+    '<sc-if value="{{ isLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ tileStyle }}">{{ letter }}</span></sc-if>'
+    '{{ appLabel }}</button>'
+    '<sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="2">'
+    '<sc-if value="{{ c.btn }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ c.go }}" style="{{ c.style }}">{{ c.label }}</button></sc-if>'
+    '<sc-if value="{{ c.link }}" hint-placeholder-val="{{ false }}"><a href="{{ c.href }}" style="{{ c.style }}">{{ c.label }}</a></sc-if>'
+    '<sc-if value="{{ c.cur }}" hint-placeholder-val="{{ false }}"><span aria-current="page" style="{{ c.style }}">{{ c.label }}'
+    '<sc-if value="{{ c.caret }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Pages next to this one" aria-haspopup="menu" aria-expanded="false" '
+    f'style="display:grid;place-items:center;width:20px;height:20px;margin-right:-6px;border:0;padding:0;background:none;color:#666;cursor:pointer">{CARET}</button></sc-if>'
+    '</span></sc-if></sc-for></nav>')
+
+JS = r"""class Component extends DCLogic {
+// AppBreadcrumb (C22, R11, R12): the app chip, then up to four crumbs; the last one is the current page.
+// Every part is styled inline, so the row looks the same on its own board and inside any screen.
+renderVals() {
+const p = this.props; const F = "'Inter','Helvetica','Arial',sans-serif";
+const go = (i) => () => { if (typeof p.onNavigate === 'function') p.onNavigate(i); };
+const cs = [1, 2, 3, 4].map((i) => ({ i, t: i === 1 && p.c1 === undefined ? 'Home' : p['c' + i], l: p['l' + i] })).filter((c) => c.t);
+const menu = p.menu === true || p.menu === 'true';  // a static mount passes the text "false"
+const base = 'display:flex;align-items:center;gap:8px;min-height:36px;margin-left:-8px;border:0;text-decoration:none;white-space:nowrap;font:500 14px/22px ' + F + ';';
+const mid = base + 'padding:0 22px 0 24px;background:#1d2026;color:#c9cdd3;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%)';
+const last = base + 'padding:0 14px 0 24px;background:#f2f2f2;color:#111;border-radius:0 6px 6px 0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,10px 50%)';
+const crumbs = cs.map((c, k) => { const cur = k === cs.length - 1;
+  return { label: c.t, cur, link: !cur && !!c.l, btn: !cur && !c.l, href: c.l || '', go: go(c.i), style: cur ? last : mid, caret: cur && menu }; });
+const icon = p.icon || 'monitoring'; const ac = p.ac || '#eceef1';
+return { crumbs, appLabel: p.app || 'Monitoring', goApp: go(0),
+  chipStyle: base + 'margin-left:0;padding:0 22px 0 14px;border-radius:6px 0 0 6px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);background:' + (p.bg || '#2a2e35') + ';color:' + ac,
+  isMon: icon === 'monitoring', isAdmin: icon === 'administration', isLetter: icon === 'letter', letter: (p.app || 'M').charAt(0),
+  tileStyle: 'display:grid;place-items:center;width:20px;height:20px;border-radius:4px;font:600 11px/1 ' + F + ';background:rgba(0,0,0,.28);color:' + ac };
+}
+}"""
+PROPS = {
+    'app': {'editor': 'text', 'default': 'Monitoring'},
+    'icon': {'editor': 'enum', 'options': ['monitoring', 'administration', 'letter'], 'default': 'monitoring'},
+    'ac': {'editor': 'color', 'default': '#eceef1'}, 'bg': {'editor': 'color', 'default': '#2a2e35'},
+    'c1': {'editor': 'text', 'default': 'Home'}, 'c2': {'editor': 'text', 'default': ''},
+    'c3': {'editor': 'text', 'default': ''}, 'c4': {'editor': 'text', 'default': ''},
+    'l1': {'editor': 'text', 'default': ''}, 'l2': {'editor': 'text', 'default': ''}, 'l3': {'editor': 'text', 'default': ''}, 'l4': {'editor': 'text', 'default': ''},
+    'menu': {'editor': 'boolean', 'default': True},
+    'onNavigate': {'editor': None},
+    '$preview': {'width': 900, 'height': 36},
+}
+HELMET = ('<helmet>\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
+          '<style>body{margin:0}html,body{background:#050609}*{box-sizing:border-box}</style>\n</helmet>')
+board = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>AppBreadcrumb</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n'
+         f'{HELMET}\n{BODY}\n</x-dc>\n'
+         f"<script type=\"text/x-dc\" data-dc-script data-props='{json.dumps(PROPS, separators=(',', ':'))}'>\n{JS}\n</script>\n</body>\n</html>\n")
+if not os.path.exists(P + 'CmpBreadcrumb.dc.html') or open(P + 'CmpBreadcrumb.dc.html').read() != board:
+    open(P + 'CmpBreadcrumb.dc.html', 'w').write(board)
+
+# ---- 2. static trails, one per board (G2) -------------------------------------------------
+MONA = {'app': 'Monitoring', 'icon': 'monitoring'}
+ADM = {'app': 'Administration', 'icon': 'administration'}
+APPS = dict(ADM, c1='Plugins and data', c2='Apps', l2='AppsAdd.dc.html')
+HOME = dict(MONA, c1='Home')
+TRAILS = {
+    **{b: HOME for b in ('DockHome', 'DockMenu', 'DockUser', 'DockAppPages', 'ExtAdd', 'ExtSheet', 'ExtSheetAdmin', 'ExtSheetSwitch', 'ExtSwitch')},
+    'DockDashboard': dict(MONA, c1='Dashboards', c2='Platform', c3='Kubernetes / Compute Resources / Cluster'),
+    'AppsAdd': dict(ADM, c1='Plugins and data', c2='Apps'),
+    'AppManage': dict(APPS, c3='Management'),
+    'AppSetup': dict(APPS, c3='Energy', c4='Setup'),
+    'AddAppFlow': dict(APPS, c3='Quality', c4='Review'),
+    'AppUpdate': dict(APPS, c3='Maintenance', c4='Update review'),
+    'AppsPin': dict(MONA, c1='Bookmarks'),
+    'DockBookmarkAdd': {'app': 'Management', 'icon': 'letter', 'ac': '#e0b46a', 'bg': '#3a3223', 'c1': 'Overview', 'c2': 'Shifts'},
+    'PageDashboard': dict(MONA, c1='Dashboards', c2='Dashboard title'),
+    'PageDetail': dict(MONA, c1='Section', c2='Object name'),
+    'PageList': dict(MONA, c1='Dashboards', c2='Items'),
+    'PageSettings': dict(ADM, c1='Settings', c2='General'),
+    'PageShell': dict(MONA, c1='Section', c2='Page title'),
+}
+# a hand-drawn row (boards a builder redraws each time) or the mount of an earlier build
+NAV = re.compile(r'<nav aria-label="Breadcrumb" class="cb">.*?</nav>|<dc-import name="CmpBreadcrumb"[^>]*></dc-import>', re.S)
+
+
+def width(t):  # shortcut: about 8px a character; the hint only sizes the placeholder before the board loads
+    return sum(len(t.get(k, '')) * 8 + 46 for k in ('app', 'c1', 'c2', 'c3', 'c4') if t.get(k))
+
+
+def mount(t, menu):
+    t = dict({f'c{i}': '' for i in range(1, 5)}, **t)  # every crumb is given, so no default fills a level the board leaves out
+    a = ''.join(f' {k}="{v}"' for k, v in t.items())
+    return f'<dc-import name="CmpBreadcrumb"{a} menu="{"true" if menu else "false"}" hint-size="{width(t)}px,36px"></dc-import>'
+
+
+for b, t in TRAILS.items():
+    f = P + b + '.dc.html'; s = open(f).read()
+    m = NAV.search(s, s.index('class="bcr"'))
+    assert m, ('lc_crumb: no breadcrumb row in', b)
+    n = s[:m.start()] + mount(t, 'aria-haspopup' in m.group(0) or 'menu="true"' in m.group(0)) + s[m.end():]
+    assert 'class="cb"' not in n, ('lc_crumb: a second hand-drawn breadcrumb in', b)
+    if n != s: open(f, 'w').write(n)
+
+# ---- 3. the boards with state: one mount, its trail from the view ----------------------------
+CRUMBS_JS = r"""// C22 AppBreadcrumb: the trail follows the view, as Grafana's buildBreadcrumbs follows the URL (G2)
+crumbs(A) {
+const { view, opened, viewApp, lcMode } = this.state;
+const mon = { bcApp: 'Monitoring', bcIcon: 'monitoring', bcAc: '#eceef1', bcBg: '#2a2e35' };
+const adm = { bcApp: 'Administration', bcIcon: 'administration', bcAc: '#eceef1', bcBg: '#2a2e35' };
+const t = (who, c, go) => Object.assign({ bc1: '', bc2: '', bc3: '', bc4: '', bcMenu: false }, who, c, { crumbGo: (i) => { if (go[i]) go[i](); } });
+const home = () => this.go('home'); const apps = () => this.go('apps');
+if (view === 'page' && opened) { const a = A[opened.app]; const isMon = opened.app === 'monitoring';
+  return t(isMon ? mon : { bcApp: a.name, bcIcon: 'letter', bcAc: a.ac, bcBg: a.bg }, { bc1: opened.page, bc2: opened.sub || '' },
+    { 0: isMon ? home : null, 1: opened.sub ? () => this.openPage(opened.app, opened.page) : null }); }
+if (view === 'dashboard') return t(mon, { bc1: 'Dashboards', bc2: 'Platform', bc3: 'Kubernetes / Compute Resources / Cluster', bcMenu: true }, { 0: home });
+if (view === 'bookmarks') return t(mon, { bc1: 'Bookmarks' }, { 0: home });
+if (view === 'apps') return t(adm, { bc1: 'Plugins and data', bc2: 'Apps' }, {});
+if (view === 'manage' || view === 'lifecycle') { const n = A[viewApp] ? A[viewApp].name : '';
+  return t(adm, { bc1: 'Plugins and data', bc2: 'Apps', bc3: n, bc4: view === 'lifecycle' ? (lcMode === 'setup' ? 'Setup' : 'Review') : '' },
+    { 2: apps, 3: view === 'lifecycle' ? () => this.go('manage', viewApp) : null }); }
+return t(mon, { bc1: 'Home', bcMenu: true }, {});
+}
+"""
+LIVE = ('<dc-import name="CmpBreadcrumb" app="{{ bcApp }}" icon="{{ bcIcon }}" ac="{{ bcAc }}" bg="{{ bcBg }}" c1="{{ bc1 }}" c2="{{ bc2 }}" '
+        'c3="{{ bc3 }}" c4="{{ bc4 }}" menu="{{ bcMenu }}" on-navigate="{{ crumbGo }}" hint-size="760px,36px"></dc-import>')
+
+
+def bcr_inner(s):
+    i = s.index('<div class="bcr">') + len('<div class="bcr">'); d = 1
+    for m in re.finditer(r'<(/?)div\b', s[i:]):
+        d += -1 if m.group(1) else 1
+        if d == 0: return i, i + m.start()
+
+
+for b in ('Prototype', 'DockMenuFlow'):
+    f = P + b + '.dc.html'; s = open(f).read()
+    a, e = bcr_inner(s)
+    s = s[:a] + LIVE + s[e:]
+    if 'crumbs(A) {' not in s:
+        r = s.index('renderVals() {')
+        s = s[:r] + CRUMBS_JS + s[r:]
+        k = s.index('const cur = A[app];', r) + len('const cur = A[app];')
+        s = s[:k] + ' const bc = this.crumbs(A);' + s[k:]
+        k = s.index('return {', k) + len('return {')
+        s = s[:k] + ' ...bc,' + s[k:]
+    assert 'class="cb"' not in s, ('lc_crumb: a hand-drawn breadcrumb is left in', b)
+    open(f, 'w').write(s)
+
+# ---- 4. the canvas entry ----------------------------------------------------------------
+cj = json.load(open(P + 'canvas.json'))
+cj['boards'].setdefault('CmpBreadcrumb.dc.html', {'h': 36, 'title': 'C22 · AppBreadcrumb: component', 'w': 900, 'x': 6996, 'y': 11840, 'page': 'components'})
+if 'CmpBreadcrumb.dc.html' not in cj['order']: cj['order'].append('CmpBreadcrumb.dc.html')
+json.dump(cj, open(P + 'canvas.json', 'w'), indent=1)
+print('crumb ok', len(TRAILS) + 2)
