@@ -4,7 +4,7 @@
  "boards": {
   "AppManage.dc.html": {
    "expand": "fill",
-   "h": 1460,
+   "h": 900,
    "title": "S15 \u00b7 AppManageView: manage app",
    "w": 1440,
    "x": 6080,
@@ -15,7 +15,7 @@
   "AppsAdd.dc.html": {
    "expand": "fill",
    "is_interactive": true,
-   "h": 1360,
+   "h": 900,
    "title": "S12 \u00b7 AppsView: all apps",
    "w": 1440,
    "x": 0,
@@ -232,7 +232,7 @@
   },
   "PageShell.dc.html": {
    "expand": "fill",
-   "h": 1610,
+   "h": 1670,
    "title": "P03 \u00b7 Page template: Standard",
    "w": 1440,
    "x": 3040,
@@ -241,7 +241,7 @@
   },
   "PageDashboard.dc.html": {
    "expand": "fill",
-   "h": 1710,
+   "h": 1760,
    "title": "P04 \u00b7 Page template: Dashboard (Canvas)",
    "w": 1440,
    "x": 4560,
@@ -259,7 +259,7 @@
   },
   "PageList.dc.html": {
    "expand": "fill",
-   "h": 1620,
+   "h": 1630,
    "title": "P06 \u00b7 Page template: List",
    "w": 1440,
    "x": 7600,
@@ -268,7 +268,7 @@
   },
   "AppSetup.dc.html": {
    "expand": "fill",
-   "h": 3020,
+   "h": 900,
    "title": "S16 \u00b7 AppLifecycleView: setup, validate, enable, migrate",
    "w": 1440,
    "x": 3040,
@@ -277,7 +277,7 @@
   },
   "AddAppFlow.dc.html": {
    "expand": "fill",
-   "h": 1940,
+   "h": 900,
    "title": "S18 \u00b7 AppLifecycleView: initialize and review",
    "w": 1440,
    "x": 1520,
@@ -324,7 +324,7 @@
   },
   "AppUpdate.dc.html": {
    "expand": "fill",
-   "h": 1920,
+   "h": 900,
    "title": "S21 \u00b7 AppLifecycleView: after an update",
    "w": 1440,
    "x": 4560,
@@ -343,7 +343,7 @@
   },
   "RefComponents.dc.html": {
    "expand": "fill",
-   "h": 11470,
+   "h": 11580,
    "title": "R12 \u00b7 Component catalog",
    "w": 1440,
    "x": 0,
@@ -413,7 +413,7 @@
    "title": "C08 \u00b7 DockPagesView: component",
    "w": 1440,
    "x": 0,
-   "y": 12760,
+   "y": 12820,
    "is_interactive": true,
    "page": "components"
   },
@@ -422,7 +422,7 @@
    "title": "C09 \u00b7 PageCard: component",
    "w": 472,
    "x": 1520,
-   "y": 12760,
+   "y": 12820,
    "is_interactive": true,
    "page": "components"
   },
@@ -431,7 +431,7 @@
    "title": "C10 \u00b7 PagePanel: component",
    "w": 432,
    "x": 2072,
-   "y": 12760,
+   "y": 12820,
    "is_interactive": true,
    "page": "components"
   },
@@ -440,7 +440,7 @@
    "title": "C11 \u00b7 DockPreview: component",
    "w": 432,
    "x": 2584,
-   "y": 12760,
+   "y": 12820,
    "is_interactive": true,
    "page": "components"
   },
@@ -449,7 +449,7 @@
    "title": "C12 \u00b7 AppsView: component",
    "w": 1440,
    "x": 0,
-   "y": 13960,
+   "y": 14020,
    "is_interactive": true,
    "page": "components"
   },
@@ -458,7 +458,7 @@
    "title": "C13 \u00b7 AppCard: component",
    "w": 332,
    "x": 1520,
-   "y": 13960,
+   "y": 14020,
    "is_interactive": true,
    "page": "components"
   },
@@ -467,7 +467,7 @@
    "title": "C14 \u00b7 AppPreviewPanel: component",
    "w": 392,
    "x": 1932,
-   "y": 13960,
+   "y": 14020,
    "is_interactive": true,
    "page": "components"
   },
@@ -476,7 +476,7 @@
    "title": "C15 \u00b7 StatusChip and AppStatus: component",
    "w": 240,
    "x": 2404,
-   "y": 13960,
+   "y": 14020,
    "is_interactive": true,
    "page": "components"
   },
@@ -485,7 +485,7 @@
    "title": "C16 \u00b7 LifecycleActionButton: component",
    "w": 220,
    "x": 2724,
-   "y": 13960,
+   "y": 14020,
    "is_interactive": true,
    "page": "components"
   },
@@ -494,7 +494,7 @@
    "title": "C17 \u00b7 AppManageView: component",
    "w": 1440,
    "x": 3024,
-   "y": 13960,
+   "y": 14020,
    "is_interactive": true,
    "page": "components"
   },
@@ -503,7 +503,7 @@
    "title": "C18 \u00b7 ChecksList: component",
    "w": 652,
    "x": 4544,
-   "y": 13960,
+   "y": 14020,
    "is_interactive": true,
    "page": "components"
   },
@@ -512,7 +512,7 @@
    "title": "C19 \u00b7 AppVersionInfo: component",
    "w": 392,
    "x": 5276,
-   "y": 13960,
+   "y": 14020,
    "is_interactive": true,
    "page": "components"
   },
@@ -521,19 +521,27 @@
    "title": "C20 \u00b7 AppLifecycleView: component",
    "w": 1440,
    "x": 5748,
-   "y": 13960,
+   "y": 14020,
    "is_interactive": true,
    "page": "components"
   },
   "Prototype.dc.html": {
    "expand": "fill",
-   "h": 1400,
+   "h": 900,
    "title": "S23 \u00b7 Prototype: the shell with every view",
    "w": 1440,
    "x": 0,
    "y": 0,
    "is_interactive": true,
    "page": "prototype"
+  },
+  "CmpAppShell.dc.html": {
+   "h": 900,
+   "title": "C21 \u00b7 AppShell: component",
+   "w": 1440,
+   "x": 5476,
+   "y": 11840,
+   "page": "components"
   }
  },
  "createdOnFiles": {
@@ -581,7 +589,7 @@
   "components3": {
    "kind": "title1",
    "x": 0,
-   "y": 12460,
+   "y": 12520,
    "maxW": 3016,
    "text": "Bookmarks components: DockPagesView and its parts (C08\u2013C11)",
    "page": "components"
@@ -589,7 +597,7 @@
   "components4": {
    "kind": "title1",
    "x": 0,
-   "y": 13660,
+   "y": 13720,
    "maxW": 7188,
    "text": "Apps and lifecycle components: AppsView, AppManageView, AppLifecycleView and their parts (C12\u2013C20)",
    "page": "components"
@@ -694,7 +702,8 @@
   "PageDashboard.dc.html",
   "PageSettings.dc.html",
   "PageList.dc.html",
-  "PageDetail.dc.html"
+  "PageDetail.dc.html",
+  "CmpAppShell.dc.html"
  ],
  "pages": [
   {

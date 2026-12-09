@@ -136,15 +136,16 @@
    "name": "AppShell",
    "group": "Shell",
    "status": "Specified",
-   "summary": "Outer frame, shell and inner panel. Holds the TopBar, the breadcrumb row, the page content and the Dock, and the layer where overlays open.",
+   "summary": "The frame of every screen (C21): a warm colour banner behind the TopBar and one container for the breadcrumb, the page content and the Dock, and the layer where overlays open.",
    "code": "<code>shell/AppShell.tsx</code>",
    "spec": "R06",
-   "screens": "S01, S03, S22, P03, P04, P05, P06, P07",
+   "screens": "S01–S04, S06–S08, S10–S16, S18–S23, P03–P07",
    "replaces": "AppChrome layout",
    "parts": [
-    "Frame .a (1440x900, padding 14)",
-    "Shell .s (padding 12/14/14, radius 40)",
-    "Inner panel .r (padding 16, radius 32)",
+    "Frame .a (1440x900, no padding, #0a0b0e)",
+    "Banner (260px, warm orange and pink gradient, fades into the frame; shared part of C21)",
+    "Shell .s (padding 12/16/16, transparent)",
+    "Container .r (Grafana radius lg 10px, border rgba(204,204,220,.12), shadow; the page scrolls inside it)",
     "App accent marker (3x36 bar beside the breadcrumb)",
     "Overlay layer"
    ],
@@ -175,8 +176,10 @@
     "DockBookmarkAdd"
    ],
    "open": [
-    "Height: top bar 63 + breadcrumb 36 differs from Grafana's 40 or 48 header; anything that measures the header must be checked (R06)"
-   ]
+    "Height: top bar 63 + breadcrumb 36 differs from Grafana’s 40 or 48 header; anything that measures the header must be checked (R06)",
+    "Board format: a component cannot wrap content, so screens mount only the banner and get the frame rules from tools/lc_frame.py; in code AppShell renders both"
+   ],
+   "board": "CmpAppShell.dc.html"
   },
   {
    "name": "TopBar",
