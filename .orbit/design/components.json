@@ -1169,7 +1169,8 @@
     "FilterTabs",
     "AppCard",
     "AppPreviewPanel",
-    "PageTemplate"
+    "PageTemplate",
+    "PageHeader"
    ],
    "board": "CmpAppsView.dc.html"
   },
@@ -1213,7 +1214,8 @@
     "ChecksList",
     "LifecycleActionButton",
     "StatusChip",
-    "PageTemplate"
+    "PageTemplate",
+    "PageHeader"
    ],
    "open": [
     "Server-side gates (R10)"
@@ -1257,7 +1259,8 @@
     "AppVersionInfo",
     "LifecycleActionButton",
     "StatusChip",
-    "PageTemplate"
+    "PageTemplate",
+    "PageHeader"
    ],
    "open": [
     "Who may disable or uninstall (R02)"
@@ -1306,7 +1309,8 @@
     "PagePanel",
     "DockPreview",
     "CardToggle",
-    "PageTemplate"
+    "PageTemplate",
+    "PageHeader"
    ],
    "open": [
     "Per user or per organisation (R10, decision needed)"
@@ -1470,21 +1474,21 @@
    "summary": "Top of every page (C23): Grafana's PageHeader (logo or icon, title, info items, subtitle, actions) and PageTabs (a tab bar from pageNav.children, only when there are children). Orbit draws it, it does not rebuild it: product code uses Grafana's own Page through upstream/.",
    "code": "None: Grafana's <code>Page</code> (<code>PageHeader</code>, <code>PageTabs</code>) via <code>upstream/page.ts</code>",
    "spec": "P01, P02",
-   "screens": "P03, P04, P05, P06",
+   "screens": "S11, S12, S15, S16, S18, S21, S23, P03, P05, P06, P07",
    "replaces": "Nothing (Grafana's PageHeader and PageTabs, used as they are)",
    "parts": [
-    "Logo or icon (navItem.img or navItem.icon; board: letter tile)",
+    "Logo or icon (navItem.img or navItem.icon; board: the app icon, or a letter tile)",
     "Title (h1, navItem.text)",
     "Info items next to the title: label over value, split by a thin line (PageInfo)",
-    "Subtitle (subTitle or navItem.subTitle)",
-    "Actions on the right, in button zone 1 (secondary, primary, destructive, lifecycle)",
+    "Subtitle (subTitle or navItem.subTitle; board: text, StatusChip, update note, text)",
+    "Actions on the right, in button zone 1 (secondary, primary, destructive, or LifecycleActionButton), with an optional icon",
     "Tab bar (TabsBar): one Tab per pageNav child not hidden from tabs, with an optional counter"
    ],
    "props": [
     "navId or navModel, pageNav: the page's nav node; pageNav.children become the tabs (board: t1–t5, counters n1–n5, active tab)",
-    "subTitle (board: sub)",
+    "subTitle (board: sub, status, upd, sub2)",
     "info: PageInfoItem[] (board: i1l/i1v–i3l/i3v)",
-    "actions: ReactNode (board: a1–a5, kinds k1–k5)",
+    "actions: ReactNode (board: a1–a5, kinds k1–k5, icons x1–x5, links h1–h5)",
     "onAction(i), onTab(i): board only; in Grafana a tab is a link (child.url) or child.onClick"
    ],
    "states": [
@@ -1502,7 +1506,10 @@
    "data": [
     "pageNav from the page's route (usePageNav), the same nav tree as the breadcrumb (C22)"
    ],
-   "uses": [],
+   "uses": [
+    "StatusChip",
+    "LifecycleActionButton"
+   ],
    "open": [],
    "board": "CmpPageHeader.dc.html"
   }

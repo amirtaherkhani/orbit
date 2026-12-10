@@ -19,12 +19,11 @@ csCls: ok ? 'cs ok' : 'cs warn', ciCls: ok ? 'ci ok' : 'ci warn', check: ok ? 'P
 on, off: !on, bkCls: on ? 'bd s-ad pt' : 'bd s-av pt', bkStr: on ? 'true' : 'false', bkLabel: on ? 'Remove ' + g.n + ' from bookmarks' : 'Bookmark ' + g.n,
 bkTitle: on ? 'Bookmarked. Select to remove the bookmark' : 'Not bookmarked. Select to bookmark', toggle: () => flip(k) }; };
 const nBm = a.pages.filter((g) => bm[id + '/' + g.n]).length; const warns = m.checks.filter((c) => c.st === 'warn').length;
-const defs = [['overview', 'Overview', null, ''], ['pages', 'Pages', a.pages.length, ''], ['access', 'Access', null, ''], ['data', 'Data sources', 2, ''], ['check', 'Health', warns || null, 'warn']];
-const tabs = defs.map(([t, label, count, kind]) => ({ label, count, hasCount: count !== null, sel: t === st.tab ? 'true' : 'false', cls: t === st.tab ? 'gt on' : 'gt',
-ccls: kind ? 'gcnt warn' : 'gcnt ', pick: () => this.setState({ tab: t }) }));
-const v = { id, name: a.name, appId: 'acme-' + id + '-app', ver: lc.v, st: lc.st, m, ac: a.ac, swatch: 'background:' + a.ac, nPages: a.pages.length,
-tile48: tile(48, 12), tile32: tile(32, 8), tile22: tile(22, 6), p0: slot(a.pages[0]), p1: slot(a.pages[1]), p2: slot(a.pages[2]),
-bmText: nBm + ' of ' + a.pages.length + ' bookmarked', tabs, show_overview: st.tab === 'overview', show_pages: st.tab === 'pages', show_access: st.tab === 'access',
+const order = ['overview', 'pages', 'access', 'data', 'check'];  // the tabs of C23 PageHeader, in order
+const v = { id, name: a.name, appId: 'acme-' + id + '-app', ver: lc.v, st: lc.st, m, ac: a.ac, bg: a.bg, hdSub: 'acme-' + id + '-app · v' + lc.v + ' ·', hdSince: '· since ' + m.since, nWarn: warns || '',
+hdTab: String(order.indexOf(st.tab) + 1), hdGo: (i) => this.setState({ tab: order[i - 1] }), swatch: 'background:' + a.ac, nPages: a.pages.length,
+tile32: tile(32, 8), tile22: tile(22, 6), p0: slot(a.pages[0]), p1: slot(a.pages[1]), p2: slot(a.pages[2]),
+bmText: nBm + ' of ' + a.pages.length + ' bookmarked', show_overview: st.tab === 'overview', show_pages: st.tab === 'pages', show_access: st.tab === 'access',
 show_data: st.tab === 'data', show_check: st.tab === 'check', rootStyle: 'display:flex;flex-direction:column;gap:12px;min-width:0' + (p.embedded ? '' : ";padding:24px;color:#eceef1;font:400 14px/22px 'Inter','Helvetica','Arial',sans-serif") };
 ['management', 'maintenance', 'quality', 'energy', 'safety'].forEach((k) => { v['i_' + k] = k === id; });
 return v;
