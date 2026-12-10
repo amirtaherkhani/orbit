@@ -113,7 +113,8 @@ v = new LB({ status: 'notinit' }).renderVals(); assert.ok(v.isBtn && v.cls === '
 const MV = load('manageview.js'); const CL = load('checks.js'); const VI = load('versioninfo.js');
 const mv = new MV({}); v = mv.renderVals(); assert.ok(v.name === 'Management' && v.bmText === '0 of 3 bookmarked' && v.p2.drStyle === '' && v.p0.drStyle === 'display:none');
 assert.deepEqual([v.p0.who, v.p1.subs, v.p2.subs, v.p2.check], ['Viewer', 4, 'None', 'Warning']); v.p0.toggle(); assert.equal(mv.renderVals().bmText, '1 of 3 bookmarked', 'the table toggles the bookmark');
-assert.deepEqual(v.tabs.map((x) => x.label + (x.hasCount ? ' ' + x.count : '')), ['Overview', 'Pages 3', 'Access', 'Data sources 2', 'Health 1']);
+assert.deepEqual([v.nPages, v.nWarn, v.hdTab, v.hdSub], [3, 1, '1', 'acme-management-app · v0.1.0 ·']);  // C23 PageHeader draws the tabs
+{ const m2 = new MV({}); m2.renderVals().hdGo(5); const h = m2.renderVals(); assert.ok(h.hdTab === '5' && h.show_check && !h.show_overview, 'a C23 tab opens its panel'); }
 t = page(); const mw = new MV({ bm: t.v().bm, onToggle: t.v().toggleBm }); mw.renderVals().p2.toggle(); assert.ok(t.c.state.bm['management/3D view'], 'S15 writes the shared bookmarks');
 v = new CL({}).renderVals(); assert.deepEqual(v.sums.map((x) => x.text), ['4 passed', '1 warning', '0 failed']); assert.ok(v.summary && v.rows[4].hasFix && v.rows[4].cls === 'ck warn' && v.lastRun === 'Last run today 09:14' && v.runIcon);
 v = new CL({ checks: [{ st: 'fail', t: 'x', d: 'y' }] }).renderVals(); assert.ok(!v.summary && v.rows[0].icls === 'ci fail' && !v.rows[0].hasSrc);
