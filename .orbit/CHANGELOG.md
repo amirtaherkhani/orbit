@@ -28,6 +28,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - Work branches are pushed and their pull requests into `orbit` opened without asking, once every check passes; PR titles are checked by the guard. Tags, releases, settings and merges still need the owner.
 
 ### Fixed
+- The weekly Grafana release check no longer fails when issues are off: it reports in its run summary.
 - The release workflow no longer fails on every push: its tag pattern was invalid.
 - Design canvas: the dock sits at the bottom centre again on every screen and page board; a host div around the C01 Dock import carries its placement (`lc_compose.py`).
 - Design canvas: every menu tile has an icon again (Drilldown, Alerting, Connections, Plugins and data sub pages show their section's icon); the build fails when a page has no tile icon.
