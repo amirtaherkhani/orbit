@@ -74,7 +74,8 @@
   "useApps",
   "useOverlay",
   "AppManifest",
-  "PageTemplate"
+  "PageTemplate",
+  "PageHeader"
  ],
  "boards": {
   "R06": [
@@ -1461,6 +1462,49 @@
     "Who owns the gutter inside the inner panel (P01, decision needed)",
     "Dock clearance at the bottom (P01)"
    ]
+  },
+  {
+   "name": "PageHeader",
+   "group": "Page templates",
+   "status": "Specified",
+   "summary": "Top of every page (C23): Grafana's PageHeader (logo or icon, title, info items, subtitle, actions) and PageTabs (a tab bar from pageNav.children, only when there are children). Orbit draws it, it does not rebuild it: product code uses Grafana's own Page through upstream/.",
+   "code": "None: Grafana's <code>Page</code> (<code>PageHeader</code>, <code>PageTabs</code>) via <code>upstream/page.ts</code>",
+   "spec": "P01, P02",
+   "screens": "P03, P04, P05, P06",
+   "replaces": "Nothing (Grafana's PageHeader and PageTabs, used as they are)",
+   "parts": [
+    "Logo or icon (navItem.img or navItem.icon; board: letter tile)",
+    "Title (h1, navItem.text)",
+    "Info items next to the title: label over value, split by a thin line (PageInfo)",
+    "Subtitle (subTitle or navItem.subTitle)",
+    "Actions on the right, in button zone 1 (secondary, primary, destructive, lifecycle)",
+    "Tab bar (TabsBar): one Tab per pageNav child not hidden from tabs, with an optional counter"
+   ],
+   "props": [
+    "navId or navModel, pageNav: the page's nav node; pageNav.children become the tabs (board: t1–t5, counters n1–n5, active tab)",
+    "subTitle (board: sub)",
+    "info: PageInfoItem[] (board: i1l/i1v–i3l/i3v)",
+    "actions: ReactNode (board: a1–a5, kinds k1–k5)",
+    "onAction(i), onTab(i): board only; in Grafana a tab is a link (child.url) or child.onClick"
+   ],
+   "states": [
+    "Without tabs",
+    "With tabs, one active",
+    "Tab with a counter",
+    "With info items",
+    "No actions"
+   ],
+   "events": [
+    "Tab → its route loads (child.url), or child.onClick runs",
+    "Action buttons → the page's own handlers",
+    "Tabs are links in tab order, the active one has aria-selected"
+   ],
+   "data": [
+    "pageNav from the page's route (usePageNav), the same nav tree as the breadcrumb (C22)"
+   ],
+   "uses": [],
+   "open": [],
+   "board": "CmpPageHeader.dc.html"
   }
  ]
 }

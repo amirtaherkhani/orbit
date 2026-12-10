@@ -142,7 +142,7 @@
   },
   "RefScope.dc.html": {
    "expand": "fill",
-   "h": 8060,
+   "h": 8140,
    "title": "R03 \u00b7 Scope map and naming",
    "w": 1440,
    "x": 3040,
@@ -343,7 +343,7 @@
   },
   "RefComponents.dc.html": {
    "expand": "fill",
-   "h": 11600,
+   "h": 11940,
    "title": "R12 \u00b7 Component catalog",
    "w": 1440,
    "x": 0,
@@ -355,7 +355,7 @@
    "title": "C01 \u00b7 Dock: component",
    "w": 820,
    "x": 0,
-   "y": 11840,
+   "y": 12020,
    "page": "components"
   },
   "CmpTopBar.dc.html": {
@@ -363,7 +363,7 @@
    "title": "C02 \u00b7 TopBar: component",
    "w": 1412,
    "x": 900,
-   "y": 11840,
+   "y": 12020,
    "page": "components"
   },
   "CmpUserMenu.dc.html": {
@@ -371,7 +371,7 @@
    "title": "C03 \u00b7 UserMenu: component",
    "w": 320,
    "x": 2392,
-   "y": 11840,
+   "y": 12020,
    "page": "components"
   },
   "CmpAddMenu.dc.html": {
@@ -379,7 +379,7 @@
    "title": "C04 \u00b7 AddMenu: component",
    "w": 320,
    "x": 2792,
-   "y": 11840,
+   "y": 12020,
    "page": "components"
   },
   "CmpAppSwitcher.dc.html": {
@@ -387,7 +387,7 @@
    "title": "C05 \u00b7 AppSwitcher: component",
    "w": 440,
    "x": 3192,
-   "y": 11840,
+   "y": 12020,
    "page": "components"
   },
   "CmpMenuSheet.dc.html": {
@@ -395,7 +395,7 @@
    "title": "C06 \u00b7 MenuSheet: component",
    "w": 1112,
    "x": 3712,
-   "y": 11840,
+   "y": 12020,
    "is_interactive": true,
    "page": "components"
   },
@@ -404,7 +404,7 @@
    "title": "C07 \u00b7 DockBookmarkAdd: component",
    "w": 492,
    "x": 4904,
-   "y": 11840,
+   "y": 12020,
    "is_interactive": true,
    "page": "components"
   },
@@ -413,7 +413,7 @@
    "title": "C08 \u00b7 DockPagesView: component",
    "w": 1440,
    "x": 0,
-   "y": 12820,
+   "y": 13864,
    "is_interactive": true,
    "page": "components"
   },
@@ -422,7 +422,7 @@
    "title": "C09 \u00b7 PageCard: component",
    "w": 472,
    "x": 1520,
-   "y": 12820,
+   "y": 13864,
    "is_interactive": true,
    "page": "components"
   },
@@ -431,7 +431,7 @@
    "title": "C10 \u00b7 PagePanel: component",
    "w": 432,
    "x": 2072,
-   "y": 12820,
+   "y": 13864,
    "is_interactive": true,
    "page": "components"
   },
@@ -440,7 +440,7 @@
    "title": "C11 \u00b7 DockPreview: component",
    "w": 432,
    "x": 2584,
-   "y": 12820,
+   "y": 13864,
    "is_interactive": true,
    "page": "components"
   },
@@ -449,7 +449,7 @@
    "title": "C12 \u00b7 AppsView: component",
    "w": 1440,
    "x": 0,
-   "y": 14020,
+   "y": 15064,
    "is_interactive": true,
    "page": "components"
   },
@@ -458,7 +458,7 @@
    "title": "C13 \u00b7 AppCard: component",
    "w": 332,
    "x": 1520,
-   "y": 14020,
+   "y": 15064,
    "is_interactive": true,
    "page": "components"
   },
@@ -467,7 +467,7 @@
    "title": "C14 \u00b7 AppPreviewPanel: component",
    "w": 392,
    "x": 1932,
-   "y": 14020,
+   "y": 15064,
    "is_interactive": true,
    "page": "components"
   },
@@ -476,7 +476,7 @@
    "title": "C15 \u00b7 StatusChip and AppStatus: component",
    "w": 240,
    "x": 2404,
-   "y": 14020,
+   "y": 15064,
    "is_interactive": true,
    "page": "components"
   },
@@ -485,7 +485,7 @@
    "title": "C16 \u00b7 LifecycleActionButton: component",
    "w": 220,
    "x": 2724,
-   "y": 14020,
+   "y": 15064,
    "is_interactive": true,
    "page": "components"
   },
@@ -494,7 +494,7 @@
    "title": "C17 \u00b7 AppManageView: component",
    "w": 1440,
    "x": 3024,
-   "y": 14020,
+   "y": 15064,
    "is_interactive": true,
    "page": "components"
   },
@@ -503,7 +503,7 @@
    "title": "C18 \u00b7 ChecksList: component",
    "w": 652,
    "x": 4544,
-   "y": 14020,
+   "y": 15064,
    "is_interactive": true,
    "page": "components"
   },
@@ -512,7 +512,7 @@
    "title": "C19 \u00b7 AppVersionInfo: component",
    "w": 392,
    "x": 5276,
-   "y": 14020,
+   "y": 15064,
    "is_interactive": true,
    "page": "components"
   },
@@ -521,7 +521,7 @@
    "title": "C20 \u00b7 AppLifecycleView: component",
    "w": 1440,
    "x": 5748,
-   "y": 14020,
+   "y": 15064,
    "is_interactive": true,
    "page": "components"
   },
@@ -540,7 +540,7 @@
    "title": "C21 \u00b7 AppShell: component",
    "w": 1440,
    "x": 5476,
-   "y": 11840,
+   "y": 12020,
    "page": "components"
   },
   "CmpBreadcrumb.dc.html": {
@@ -548,7 +548,15 @@
    "title": "C22 \u00b7 AppBreadcrumb: component",
    "w": 900,
    "x": 6996,
-   "y": 11840,
+   "y": 12020,
+   "page": "components"
+  },
+  "CmpPageHeader.dc.html": {
+   "h": 130,
+   "title": "C23 \u00b7 PageHeader + PageTabs: component",
+   "w": 1200,
+   "x": 6996,
+   "y": 13000,
    "page": "components"
   }
  },
@@ -589,7 +597,7 @@
   "components2": {
    "kind": "title1",
    "x": 0,
-   "y": 11540,
+   "y": 11720,
    "maxW": 5396,
    "text": "Shell components: Dock, TopBar, UserMenu, AddMenu, AppSwitcher, MenuSheet, DockBookmarkAdd (C01\u2013C07)",
    "page": "components"
@@ -597,7 +605,7 @@
   "components3": {
    "kind": "title1",
    "x": 0,
-   "y": 12520,
+   "y": 13564,
    "maxW": 3016,
    "text": "Bookmarks components: DockPagesView and its parts (C08\u2013C11)",
    "page": "components"
@@ -605,7 +613,7 @@
   "components4": {
    "kind": "title1",
    "x": 0,
-   "y": 13720,
+   "y": 14764,
    "maxW": 7188,
    "text": "Apps and lifecycle components: AppsView, AppManageView, AppLifecycleView and their parts (C12\u2013C20)",
    "page": "components"
@@ -712,7 +720,8 @@
   "PageList.dc.html",
   "PageDetail.dc.html",
   "CmpAppShell.dc.html",
-  "CmpBreadcrumb.dc.html"
+  "CmpBreadcrumb.dc.html",
+  "CmpPageHeader.dc.html"
  ],
  "pages": [
   {
