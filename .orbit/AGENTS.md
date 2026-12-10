@@ -8,6 +8,7 @@ Read first: `.claude/rules/orbit-structure.md` and `.claude/rules/orbit-git.md`.
 | --- | --- | --- |
 | `docs/ARCHITECTURE.md` | The architecture and every decision (OD), risk (RK), seam (SM) | Edit, then add a numbered revision note at the end |
 | `docs/HANDOFF.md` | Where the project stands and what is next | Keep current when a phase ends |
+| `TASKS.md` | The list of approved open tasks | A task is added only after the owner approved it in chat (`.claude/rules/orbit-tasks.md`) |
 | `design/` | Source of the claude.ai design canvas | Through the builders only (`orbit-artifacts-sync`); Python tools run through `sh design/tools/py`, never `python3` directly |
 | `map/` | Source of the architecture map | `sh design/tools/py map/build_map.py` |
 | `published/`, `artifacts.json` | Exact copies of what is live on claude.ai | Only after publishing |
