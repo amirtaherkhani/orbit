@@ -44,12 +44,12 @@ node .orbit/scripts/check-title.mjs --range orbit..HEAD
 node .orbit/scripts/agent-guard.test.mjs     # only if .orbit/scripts changed
 ```
 
-Then the repository's own checks for what changed. On the 13.3 lines the package manager is yarn (see `packageManager` in `package.json`):
+Then the repository's own checks for what changed. Since Grafana 13.4 the package manager is pnpm (see `packageManager` in `package.json`):
 
 ```bash
-yarn typecheck
-yarn lint
-yarn jest --no-watch public/app/orbit
+pnpm run typecheck
+pnpm run lint
+pnpm exec jest --no-watch public/app/orbit
 go test ./pkg/orbit/...
 make gen-go && git diff --exit-code pkg/server/wire_gen.go   # only if pkg/orbit wiring changed
 ```
