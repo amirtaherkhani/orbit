@@ -65,4 +65,18 @@ A release candidate can be tagged on the update branch before it reaches `orbit`
 
 ## 5. Pull request
 
-When every check passes, push and run `gh pr create --base orbit --title "orbit(update): merge Grafana v13.3.2"`. The body must say: **merge with "Create a merge commit", do not squash**. The merge commit is what tells Git that `orbit` contains Grafana's tag. After the merge, release `v13.3.2+orbit.1` with `orbit-release`. Nothing else changes.
+When every check passes, push and run `gh pr create --base orbit --title "orbit(update): merge Grafana v13.3.2"`. The body must say: **merge with "Create a merge commit", do not squash**. The merge commit is what tells Git that `orbit` contains Grafana's tag.
+
+**Remind the owner in chat, every time** (owner's decision, 2026-12-10: GitHub offers "Squash and merge" and the owner sometimes forgets to change it). Every message that says an `update/*` pull request is open, ready or waiting ends with this, in the owner's language:
+
+**Change the merge button first.** Open (PR link), click the small arrow ▾ next to "Squash and merge", choose **"Create a merge commit"**, then confirm.
+
+When the owner says it is merged, check before anything else:
+
+```bash
+git fetch origin && git merge-base --is-ancestor v13.3.2 origin/orbit && echo "merged correctly"
+```
+
+If that fails, look at the pull request on GitHub. Still open: repeat the reminder. Merged: it was squashed. Tell the owner and repair it: from `origin/orbit`, which already has the tag's files, make `update/v13.3.2-history`, run `git merge -s ours --no-ff -m "orbit(update): record the merge of Grafana v13.3.2" v13.3.2`, check that `check-seams` passes, and open a second pull request. It needs the same reminder.
+
+Then release `v13.3.2+orbit.1` with `orbit-release`. Nothing else changes.

@@ -61,6 +61,6 @@ These rules are enforced. `.orbit/scripts/agent-guard.mjs` runs before every she
 One branch, `orbit`, for every Grafana version (owner's decision, 2026-11-19, revision 85). A new Grafana release, patch, minor or major, comes in through one pull request:
 1. When the owner asks: `update/v13.3.2` from `orbit`, merge Grafana's tag `v13.3.2`, take Grafana's files exactly as the tag has them, keep our folders, re-apply the seam lines, set `base` in `.orbit/seams.json`.
 2. Test it. If the owner wants, tag a release candidate on the update branch (`v13.3.2+orbit.1.rc.1`) to test its image.
-3. Pull request into `orbit`, merged with **"Create a merge commit"**, never squashed: the merge commit records that `orbit` now contains Grafana's tag, so the next update merges only the new changes. Say this in the pull request body.
+3. Pull request into `orbit`, merged with **"Create a merge commit"**, never squashed: the merge commit records that `orbit` now contains Grafana's tag, so the next update merges only the new changes. Say this in the pull request body, and remind the owner in chat to change the merge button every time you mention that the pull request is open or ready (text in the `orbit-upstream-update` skill).
 4. After the merge, release `v13.3.2+orbit.1` from `orbit`. Nothing else changes: default branch, rulesets and settings stay.
 - Details: `orbit-upstream-update` skill. Never rebase a pushed branch.
