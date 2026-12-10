@@ -24,7 +24,7 @@ The design tools are Python and always run through this launcher; never activate
 
 ## Where to run it
 
-Claude Code in a Terminal session, signed in with `/login` to the owner's claude.ai account. There the `Artifact` tool reads and republishes both artifacts (checked 2026-11-19, Claude Code 2.1.327). The desktop app and the agent view do not offer it; the owner does not switch to a claude.ai chat for this.
+Claude Code in a Terminal session, signed in with `/login` to the owner's claude.ai account. There the `Artifact` tool reads and republishes both artifacts (checked 2026-11-19, Claude Code 2.1.327). The desktop app does the same with its `claude-artifacts` tools (checked 2026-12-10); the agent view does not offer it. The owner does not switch to a claude.ai chat for this.
 
 - Map: one file, `index.html`. Before republishing, read the whole live page once.
 - Canvas: made from the Design type. Only the `project/` files are ours; the type's files (`SKILL.md`, `index.html`, `artifact-type/*`) cannot be changed. Read the type's `SKILL.md` once before the first change in a session. Publish only the changed `project/` files.
@@ -40,6 +40,18 @@ Claude Code in a Terminal session, signed in with `/login` to the owner's claude
 6. Owner says no: fix and publish again, or put the previous files back by publishing them from `.orbit/published/`.
 7. Owner says yes: update the docs the change touches, add a revision note in `.orbit/docs/ARCHITECTURE.md`, copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), commit `orbit(design): <what>`, checks, then push and PR (automatic when the checks pass). The merge is the backup.
 8. Product code for the change starts only after that merge.
+
+## Automatic sync (owner's decision, 2026-12-10)
+
+At session start, `session-start.mjs` compares the files merged into `orbit` with `.orbit/published/` and says when claude.ai is behind. For those files only, publish without asking: the merge was the approval. Files on an unmerged branch still need the review above.
+
+1. An open pull request from a `design/sync-*` branch that covers the files means another session did this: stop.
+2. Start `design/sync-<date>` from `origin/orbit`.
+3. Read the live files. If a file to publish differs from both `.orbit/published/` and `origin/orbit`, or any other live file differs from `.orbit/published/`, the owner changed it on claude.ai: publish nothing and ask the owner.
+4. Read the files in full, then publish the ones that differ from live, with the version just read as the base version. Files that already match need no publish.
+5. Copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), commit, run the checks, push and open the pull request. Tell the owner in one line.
+
+If this session has no tool that publishes artifacts, tell the owner in one line and go on with their task.
 
 ## Bring back changes made on claude.ai
 
