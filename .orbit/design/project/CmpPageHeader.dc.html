@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PageHeader</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><style>body{margin:0}html,body{background:#050609}*{box-sizing:border-box}</style>
+</helmet>
+<div style="display:flex;flex-direction:column;gap:16px;font-family:'Inter','Helvetica','Arial',sans-serif"><header style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px"><div style="display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:12px;min-width:0"><sc-if value="{{ hasTile }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ tileStyle }}">{{ tile }}</span></sc-if><h1 style="margin:0;font:400 28px/32px 'Inter','Helvetica','Arial',sans-serif;color:#eceef1">{{ title }}</h1></div><sc-if value="{{ hasInfo }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:12px"><sc-for list="{{ info }}" as="f" hint-placeholder-count="2"><sc-if value="{{ f.sep }}" hint-placeholder-val="{{ false }}"><span style="border-left:1px solid rgba(204,204,220,.12)"></span></sc-if><div style="display:flex;flex-direction:column;gap:4px;font:400 12px/18px 'Inter','Helvetica','Arial',sans-serif;color:#c9cdd3"><span style="color:#8d939c">{{ f.label }}</span>{{ f.value }}</div></sc-for></div></sc-if></div><sc-if value="{{ hasSub }}" hint-placeholder-val="{{ true }}"><div style="color:#9fa7b3;font:400 14px/22px 'Inter','Helvetica','Arial',sans-serif">{{ sub }}</div></sc-if></div><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ acts }}" as="a" hint-placeholder-count="2"><button type="button" onClick="{{ a.go }}" style="{{ a.style }}">{{ a.label }}</button></sc-for></div></header><sc-if value="{{ hasTabs }}" hint-placeholder-val="{{ true }}"><nav role="tablist" style="display:flex;gap:4px;border-bottom:1px solid rgba(204,204,220,.12)"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}<sc-if value="{{ t.hasN }}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;padding:0 6px;border-radius:9px;background:rgba(204,204,220,.12);color:#c9cdd3;font:500 12px/18px 'Inter','Helvetica','Arial',sans-serif">{{ t.n }}</span></sc-if></button></sc-for></nav></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Users"},"sub":{"editor":"text","default":"Manage users in Grafana."},"tile":{"editor":"text","default":""},"i1l":{"editor":"text","default":""},"i1v":{"editor":"text","default":""},"i2l":{"editor":"text","default":""},"i2v":{"editor":"text","default":""},"i3l":{"editor":"text","default":""},"i3v":{"editor":"text","default":""},"a1":{"editor":"text","default":"Invite"},"a2":{"editor":"text","default":"New user"},"a3":{"editor":"text","default":""},"a4":{"editor":"text","default":""},"a5":{"editor":"text","default":""},"k1":{"editor":"enum","options":["secondary","primary","destructive","lifecycle"],"default":"secondary"},"k2":{"editor":"enum","options":["secondary","primary","destructive","lifecycle"],"default":"primary"},"k3":{"editor":"enum","options":["secondary","primary","destructive","lifecycle"],"default":"secondary"},"k4":{"editor":"enum","options":["secondary","primary","destructive","lifecycle"],"default":"secondary"},"k5":{"editor":"enum","options":["secondary","primary","destructive","lifecycle"],"default":"secondary"},"t1":{"editor":"text","default":"All users"},"t2":{"editor":"text","default":"Organization users"},"t3":{"editor":"text","default":"Teams"},"t4":{"editor":"text","default":"Service accounts"},"t5":{"editor":"text","default":""},"n1":{"editor":"text","default":"12"},"n2":{"editor":"text","default":"8"},"n3":{"editor":"text","default":""},"n4":{"editor":"text","default":""},"n5":{"editor":"text","default":""},"ac":{"editor":"color","default":"#eceef1"},"bg":{"editor":"color","default":"#2a2e35"},"tab":{"editor":"enum","options":["1","2","3","4","5"],"default":"1"},"onAction":{"editor":null},"onTab":{"editor":null},"$preview":{"width":1200,"height":130}}'>
+class Component extends DCLogic {
+// PageHeader + PageTabs (C23), as Grafana's Page draws them: title, info, subtitle, actions; tabs only when given.
+// A tab click is kept here too, so the board can be tried on its own; a screen listens with on-tab.
+constructor(props) { super(props); this.state = { sel: null }; }
+renderVals() {
+const p = this.props.title === undefined ? Object.assign({}, {"title": "Users", "sub": "Manage users in Grafana.", "a1": "Invite", "a2": "New user", "k2": "primary", "t1": "All users", "n1": "12", "t2": "Organization users", "n2": "8", "t3": "Teams", "t4": "Service accounts"}, this.props) : this.props; const F = "'Inter','Helvetica','Arial',sans-serif";
+const btn = 'display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:6px;cursor:pointer;font:500 14px/22px ' + F + ';';
+const KIND = { secondary: 'border:1px solid rgba(204,204,220,.2);background:#23262c;color:#e2e4e8',
+  primary: 'border:1px solid #3d71d9;background:#3d71d9;color:#fff',
+  destructive: 'border:1px solid rgba(255,82,134,.55);background:transparent;color:#ff5286',
+  lifecycle: 'border:1px solid rgba(184,119,217,.55);background:transparent;color:#b877d9' };
+const ids = [1, 2, 3, 4, 5];
+const acts = ids.filter((i) => p['a' + i]).map((i) => ({ label: p['a' + i], style: btn + (KIND[p['k' + i]] || KIND.secondary),
+  go: () => { if (typeof p.onAction === 'function') p.onAction(i); } }));
+const info = [1, 2, 3].filter((i) => p['i' + i + 'l']).map((i, k) => ({ label: p['i' + i + 'l'], value: p['i' + i + 'v'] || '', sep: k > 0 }));
+const cur = this.state.sel || Number(p.tab) || 1;
+const tabs = ids.filter((i) => p['t' + i]).map((i) => ({ label: p['t' + i], n: p['n' + i] || '', hasN: !!p['n' + i], on: i === cur,
+  style: 'display:inline-flex;align-items:center;padding:8px 14px;border:0;border-bottom:2px solid ' + (i === cur ? '#ff9830' : 'transparent') +
+    ';background:none;cursor:pointer;font:400 14px/22px ' + F + ';color:' + (i === cur ? '#eceef1' : '#9fa7b3'),
+  go: () => { this.setState({ sel: i }); if (typeof p.onTab === 'function') p.onTab(i); } }));
+return { title: p.title || 'Page title', sub: p.sub || '', hasSub: !!p.sub, acts, info, hasInfo: info.length > 0, tabs, hasTabs: tabs.length > 0,
+  tile: (p.tile || '').charAt(0), hasTile: !!p.tile,
+  tileStyle: 'display:grid;place-items:center;width:32px;height:32px;border-radius:6px;font:600 16px/1 ' + F + ';background:' + (p.bg || '#2a2e35') + ';color:' + (p.ac || '#eceef1') };
+}
+}
+</script>
+</body>
+</html>
