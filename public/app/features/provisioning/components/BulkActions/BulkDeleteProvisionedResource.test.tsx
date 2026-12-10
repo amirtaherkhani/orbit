@@ -6,7 +6,6 @@ import { PROVISIONING_API_BASE as BASE } from '@grafana/test-utils/handlers';
 import server from '@grafana/test-utils/server';
 import { type Job, type RepositoryView } from 'app/api/clients/provisioning/v0alpha1';
 
-import { useSelectionRepoValidation } from '../../hooks/useSelectionRepoValidation';
 import { createJob, createRepository } from '../../mocks/factories';
 import { setupProvisioningMswServer } from '../../mocks/server';
 
@@ -28,14 +27,6 @@ jest.mock('app/features/provisioning/hooks/useGetResourceRepositoryView', () => 
   ...jest.requireActual('app/features/provisioning/hooks/useGetResourceRepositoryView'),
   useGetResourceRepositoryView: jest.fn(),
 }));
-
-jest.mock('../../hooks/useSelectionRepoValidation', () => ({
-  useSelectionRepoValidation: jest.fn(),
-}));
-
-const mockUseSelectionRepoValidation = useSelectionRepoValidation as jest.MockedFunction<
-  typeof useSelectionRepoValidation
->;
 
 jest.mock('@grafana/runtime', () => ({
   ...jest.requireActual('@grafana/runtime'),
@@ -91,6 +82,7 @@ function setup(repository: RepositoryView | null, job: Job = successJob()) {
   };
 
   const onDismiss = jest.fn();
+  const onJobCreated = jest.fn();
   const posted = mockDeleteJob(job);
 
   mockUseGetResourceRepositoryView.mockReturnValue({
@@ -109,11 +101,17 @@ function setup(repository: RepositoryView | null, job: Job = successJob()) {
   });
 
   const renderResult = render(
-    <BulkDeleteProvisionedResource folderUid="test-folder" selectedItems={selectedItems} onDismiss={onDismiss} />
+    <BulkDeleteProvisionedResource
+      folderUid="test-folder"
+      selectedItems={selectedItems}
+      onDismiss={onDismiss}
+      onJobCreated={onJobCreated}
+    />
   );
 
   return {
     onDismiss,
+    onJobCreated,
     posted,
     selectedItems,
     defaultRepository,
@@ -124,13 +122,6 @@ function setup(repository: RepositoryView | null, job: Job = successJob()) {
 describe('BulkDeleteProvisionedResource', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-
-    mockUseSelectionRepoValidation.mockReturnValue({
-      selectedItemsRepoUID: 'test-folder',
-      isInLockedRepo: jest.fn().mockReturnValue(false),
-      isCrossRepo: false,
-      isItemInReadOnlyRepo: jest.fn().mockReturnValue(false),
-    });
   });
 
   afterEach(() => {
@@ -197,7 +188,7 @@ describe('BulkDeleteProvisionedResource', () => {
   });
 
   it('posts the selected resources as a delete job and shows its outcome', async () => {
-    const { user, posted, defaultRepository } = setup(null);
+    const { user, posted, defaultRepository, onJobCreated } = setup(null);
 
     await user.click(screen.getByRole('button', { name: /Delete/i }));
 
@@ -217,11 +208,12 @@ describe('BulkDeleteProvisionedResource', () => {
     );
 
     expect(await screen.findByRole('status')).toBeInTheDocument();
+    expect(onJobCreated).toHaveBeenCalledTimes(1);
   });
 
   it('handles deletion errors', async () => {
     const mockPublish = jest.fn();
-    const { user } = setup(null);
+    const { user, onJobCreated } = setup(null);
     server.use(
       http.post(`${BASE}/repositories/:name/jobs`, () =>
         HttpResponse.json({ message: 'Network error' }, { status: 500 })
@@ -243,6 +235,7 @@ describe('BulkDeleteProvisionedResource', () => {
     // Should remain on form (not show JobStatus) when there's an error
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Delete/i })).toBeInTheDocument();
+    expect(onJobCreated).not.toHaveBeenCalled();
   });
 
   it('shows the job progress in place of the form while it runs', async () => {
@@ -268,66 +261,6 @@ describe('BulkDeleteProvisionedResource', () => {
         }),
       })
     );
-  });
-
-  it('preserves repository context when selection clears on root page', async () => {
-    const selectedItems = {
-      folder: { 'folder-1': true },
-      dashboard: { 'dashboard-1': true },
-    };
-
-    const defaultRepository: RepositoryView = {
-      name: 'test-folder',
-      type: 'github',
-      title: 'Test Repository',
-      target: 'folder',
-      workflows: ['branch', 'write'],
-    };
-
-    mockDeleteJob();
-
-    mockUseGetResourceRepositoryView.mockImplementation(({ folderName }: { folderName?: string }) => {
-      if (folderName === 'test-folder') {
-        return {
-          repository: defaultRepository,
-          folder: null,
-          isInstanceManaged: false,
-          isReadOnlyRepo: false,
-          isMissingRepo: false,
-        };
-      }
-      return {
-        repository: undefined,
-        folder: null,
-        isInstanceManaged: false,
-        isReadOnlyRepo: false,
-        isMissingRepo: true,
-      };
-    });
-
-    const onDismiss = jest.fn();
-    const { rerender, user } = render(
-      <BulkDeleteProvisionedResource folderUid={undefined} selectedItems={selectedItems} onDismiss={onDismiss} />
-    );
-
-    await user.click(screen.getByRole('button', { name: /Delete/i }));
-    expect(await screen.findByRole('status')).toBeInTheDocument();
-
-    // Simulate selection clearing after job starts
-    mockUseSelectionRepoValidation.mockReturnValue({
-      selectedItemsRepoUID: undefined,
-      isInLockedRepo: jest.fn().mockReturnValue(false),
-      isCrossRepo: false,
-      isItemInReadOnlyRepo: jest.fn().mockReturnValue(false),
-    });
-
-    rerender(
-      <BulkDeleteProvisionedResource folderUid={undefined} selectedItems={selectedItems} onDismiss={onDismiss} />
-    );
-
-    // The ref should preserve the repo UID, so the job status remains visible
-    expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.queryByText(/Repository not found/)).not.toBeInTheDocument();
   });
 
   it('calls createBulkJob with write workflow parameters for write-only repositories', async () => {

@@ -48,10 +48,10 @@ func TestSingleTenantDiscoveryRefreshesWithoutOtherSources(t *testing.T) {
 				})
 				var loader RoutesLoader = fallbackLoader{st}
 				if useCloud {
-					cloud, err := newCloudLoader(nil, nil, nil, st)
+					cloud, err := newCloudLoader(nil, nil, st)
 					require.NoError(t, err)
 					require.NoError(t, services.StartAndAwaitRunning(ctx, cloud))
-					defer func() { require.NoError(t, services.StopAndAwaitTerminated(context.Background(), cloud)) }()
+					defer func() { require.NoError(t, services.StopAndAwaitTerminated(t.Context(), cloud)) }()
 					loader = cloud
 				}
 				router := NewGrafanaRouter(loader, nil)
@@ -91,9 +91,10 @@ func TestSingleTenantDiscoveryRefreshesWithoutOtherSources(t *testing.T) {
 				refresh()
 				require.False(t, router.KnownGroup("second"))
 				// 0s (fail), 5s, 10m5s, then seven failed polls backing off from
-				// 20m5s to 25m20s, and the recovery at 30m20s.
+				// 20m5s to 25m20s, the recovery at 30m20s, which is held, and its
+				// retry a backoff later, which confirms the empty result.
 				mu.Lock()
-				require.Equal(t, 11, calls)
+				require.Equal(t, 12, calls)
 				mu.Unlock()
 			})
 		})
@@ -153,13 +154,9 @@ func TestSingleTenantDiscoveryNotificationsCoalesceAndStop(t *testing.T) {
 			dirty, err := fallbackLoader{st}.Notify(ctx)
 			require.NoError(t, err)
 			synctest.Wait()
-			if configured {
-				// The first successful poll always wakes the router.
-				require.Len(t, dirty, 1)
-				<-dirty
-			} else {
-				require.Empty(t, dirty)
-			}
+			// The first poll always wakes the router, even when it finds nothing.
+			require.Len(t, dirty, 1)
+			<-dirty
 
 			// Unchanged discovery polls on schedule but never wakes the router.
 			time.Sleep(3 * singleTenantDiscoveryInterval)

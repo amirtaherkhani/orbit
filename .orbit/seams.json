@@ -1,5 +1,5 @@
 {
-  "base": "v13.3.1",
+  "base": "v13.4.0",
   "edits": [
     { "id": "SM01", "file": "public/app/routes/RoutesWrapper.tsx", "maxChangedLines": 2 },
     { "id": "SM06", "file": "i18next.config.ts", "maxChangedLines": 1 },

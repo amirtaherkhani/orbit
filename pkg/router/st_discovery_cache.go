@@ -208,7 +208,7 @@ func (st *singleTenantFallback) fetchDiscovery(host *singleTenantTarget, key str
 	}
 	if cacheable && rec.statusCode == http.StatusOK {
 		f.entry.header = openAPICacheHeaders(rec.header)
-		f.entry.etag = quoteETag(hashHex(rec.body.String()))
+		f.entry.etag = quoteETag(hashHexBytes(rec.body.Bytes()))
 		f.entry.expiresAt = time.Now().Add(singleTenantDiscoveryCacheTTL)
 		st.discoveryDocs.add(key, f.entry)
 		f.stored = true
@@ -222,7 +222,7 @@ func serveStackDiscovery(w http.ResponseWriter, req *http.Request, header http.H
 	maps.Copy(w.Header(), header)
 	if entry.etag != "" {
 		w.Header().Set("ETag", entry.etag)
-		if req.Header.Get("If-None-Match") == entry.etag {
+		if etagMatches(req, entry.etag) {
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
