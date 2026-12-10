@@ -2,7 +2,7 @@
 // Claude Code SessionStart hook: prints where the session stands, so the agent starts from the right branch.
 // Output goes into the agent's context. Keep it short.
 import { execFileSync } from 'node:child_process';
-import { git, repoRoot, loadSeams, PROTECTED_BRANCH } from './lib.mjs';
+import { git, repoRoot, loadSeams, unpublishedArtifacts, PROTECTED_BRANCH } from './lib.mjs';
 
 // main: the owner's checkout (CLAUDE_PROJECT_DIR). root: where this session works, the main checkout or a worktree.
 const main = process.env.CLAUDE_PROJECT_DIR || repoRoot(process.cwd());
@@ -27,6 +27,11 @@ if (root !== main) {
   lines.push(`This session works in a worktree (${root}). It ends with: push the work branch, open a pull request into orbit. Never merge into orbit locally.`);
 }
 lines.push(...notes);
+const unpublished = unpublishedArtifacts(main, 'origin/orbit');
+if (unpublished.length) {
+  const shown = unpublished.slice(0, 8).join(', ') + (unpublished.length > 8 ? ` and ${unpublished.length - 8} more` : '');
+  lines.push(`claude.ai is behind orbit for ${unpublished.length} artifact file(s): ${shown}. Before the first task, follow "Automatic sync" in the orbit-artifacts-sync skill.`);
+}
 // Worktrees whose branch is gone on GitHub (auto-deleted after a merge) may be finished. Only a hint: the script checks for real.
 const gone = (git(['worktree', 'list', '--porcelain'], main) || '').split('\n\n').slice(1)
   .map((b) => (b.match(/^branch refs\/heads\/(.+)$/m) || [])[1])

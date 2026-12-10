@@ -46,6 +46,8 @@ jobs:
         run: node .orbit/scripts/check-boundaries.mjs
       - name: Agent guard tests
         run: node .orbit/scripts/agent-guard.test.mjs
+      - name: Artifact sync test
+        run: node .orbit/scripts/artifacts.test.mjs
       - name: Pull request title
         if: github.event_name == 'pull_request'
         env:

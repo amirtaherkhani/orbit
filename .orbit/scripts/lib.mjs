@@ -59,6 +59,17 @@ export function loadSeams(root) {
   return JSON.parse(readFileSync(p, 'utf8'));
 }
 
+// Artifact files at a commit that differ from .orbit/published/, the exact copy of what is live on claude.ai.
+export function unpublishedArtifacts(root, ref) {
+  const id = (p) => git(['rev-parse', '--verify', '--quiet', `${ref}:${p}`], root);
+  const canvas = git(['diff', '--name-only', '--no-renames', `${ref}:.orbit/published/design/project`, `${ref}:.orbit/design/project`], root);
+  const files = (canvas ?? '').split('\n').filter(Boolean).map((f) => `design/project/${f}`);
+  if (id('.orbit/map/map.html') !== id('.orbit/published/map/index.html')) {
+    files.push('map/map.html');
+  }
+  return files;
+}
+
 export function isOurs(rel) {
   return OURS.some((p) => rel === p.replace(/\/$/, '') || rel.startsWith(p));
 }
