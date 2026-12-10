@@ -1,0 +1,19 @@
+# Orbit: how to explain work to the owner
+
+For every Claude agent in this repository. Applies to every task, plan and code change you propose or report. The owner's instruction, 2026-12-10.
+
+## Every task
+
+Short and clear, in simple words. Answer two questions first:
+1. What is the task?
+2. What do you want to change?
+
+If anything is ambiguous, ask the owner before starting changes.
+
+## Design changes (the design canvas, `.orbit/design/`)
+
+Say what changes in the design or component, or what is wrong with it. Also give a screenshot or the path on the canvas: page, board ID and name, link. Example: page 3 Components, board C23 · PageHeader + PageTabs.
+
+## Code changes
+
+Describe the issue simply. If it is complicated, split the change into small steps.
