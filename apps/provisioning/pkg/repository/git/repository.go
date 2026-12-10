@@ -18,10 +18,10 @@ import (
 	"k8s.io/apimachinery/pkg/util/validation/field"
 
 	"github.com/grafana/grafana-app-sdk/logging"
+	"github.com/grafana/grafana-app-sdk/resource"
 	provisioning "github.com/grafana/grafana/apps/provisioning/pkg/apis/provisioning/v0alpha1"
 	"github.com/grafana/grafana/apps/provisioning/pkg/repository"
 	"github.com/grafana/grafana/apps/provisioning/pkg/safepath"
-	common "github.com/grafana/grafana/pkg/apimachinery/apis/common/v0alpha1"
 	"github.com/grafana/nanogit"
 	"github.com/grafana/nanogit/log"
 	"github.com/grafana/nanogit/metrics"
@@ -35,19 +35,31 @@ import (
 // ErrNoBranches is returned when a repository has no branches (e.g., a completely empty repository).
 var ErrNoBranches = errors.New("no branches found in repository")
 
-// userAgent identifies Grafana to the Git server. The nanogit default ("nanogit/0") is rejected by github.com.
-const userAgent = "grafana-provisioning"
+// defaultUserAgent identifies Grafana to the Git server when no User-Agent is configured.
+// The nanogit default ("nanogit/0") is rejected by github.com.
+const defaultUserAgent = "grafana-provisioning"
+
+// UserAgent returns the User-Agent Grafana sends to Git servers by default: defaultUserAgent
+// followed by the Grafana build version, so a Git host can tell which release is calling.
+func UserAgent(version string) string {
+	if version == "" {
+		return defaultUserAgent
+	}
+	return defaultUserAgent + "/" + version
+}
 
 type RepositoryConfig struct {
 	URL              string
 	Branch           string
 	TokenUser        string
-	Token            common.RawSecureValue
-	CommitSigningKey common.RawSecureValue
+	Token            resource.RawSecureValue
+	CommitSigningKey resource.RawSecureValue
 	SigningMethod    provisioning.SigningMethod
 	SMIMECertificate string
 	Path             string
 	SkipGitSuffix    bool
+	// UserAgent overrides the User-Agent sent to the Git server. Empty means defaultUserAgent.
+	UserAgent string
 }
 
 // Hardcoded git response byte limits. These cap how many bytes nanogit will
@@ -124,7 +136,7 @@ func NewRepository(
 	metrics *repository.OperationMetrics,
 	clientMetrics *ClientMetrics,
 ) (GitRepository, error) {
-	opts := []options.Option{options.WithCapabilityNegotiation(), options.WithUserAgent(userAgent)}
+	opts := []options.Option{options.WithCapabilityNegotiation(), options.WithUserAgent(cmp.Or(gitConfig.UserAgent, defaultUserAgent))}
 	if gitConfig.SkipGitSuffix {
 		opts = append(opts, options.WithoutGitSuffix())
 	}
@@ -300,8 +312,8 @@ func (r *gitRepository) Test(ctx context.Context) (*provisioning.TestResults, er
 		r.SetBranch(branch)
 	}
 
-	// Check authorization
-	if ok, err := r.client.CanRead(ctx); err != nil || !ok {
+	// Check authorization. A missing repository is reported by the existence check below.
+	if ok, err := r.client.CanRead(ctx); (err != nil || !ok) && !errors.Is(err, client.ErrRepositoryNotFound) {
 		// Map nanogit errors to repository errors for proper HTTP status codes
 		if err != nil {
 			err = mapNanogitError(err)
@@ -1314,7 +1326,7 @@ func checkHTTPError(err error, fieldPath *field.Path) *provisioning.TestResults 
 			Errors: []provisioning.ErrorDetails{{
 				Type:   metav1.CauseTypeFieldValueInvalid,
 				Field:  field.NewPath("secure", "token").String(),
-				Detail: "authentication failed",
+				Detail: "authentication failed: the Git server returned HTTP 401 Unauthorized",
 			}},
 		}
 	}
@@ -1326,7 +1338,7 @@ func checkHTTPError(err error, fieldPath *field.Path) *provisioning.TestResults 
 			Errors: []provisioning.ErrorDetails{{
 				Type:   metav1.CauseTypeFieldValueInvalid,
 				Field:  field.NewPath("secure", "token").String(),
-				Detail: "permission denied",
+				Detail: "permission denied: the Git server returned HTTP 403 Forbidden",
 			}},
 		}
 	}

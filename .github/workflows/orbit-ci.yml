@@ -85,11 +85,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - run: corepack enable
-      - run: yarn install --immutable
-      - run: yarn typecheck
-      - run: yarn eslint public/app/orbit
-      - run: yarn jest --watchAll=false public/app/orbit
+      - uses: ./.github/actions/install-frontend-deps
+      - run: pnpm run typecheck
+      # A Grafana update runs these jobs even before public/app/orbit and pkg/orbit exist.
+      - run: pnpm exec eslint --no-error-on-unmatched-pattern public/app/orbit
+      - run: pnpm exec jest --watchAll=false --passWithNoTests public/app/orbit
 
   backend:
     name: backend
@@ -102,6 +102,6 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go test ./pkg/orbit/...
+      - run: if [ -d pkg/orbit ]; then go test ./pkg/orbit/...; fi
       - name: wire_gen.go equals the generator output
         run: make gen-go && git diff --exit-code pkg/server/wire_gen.go

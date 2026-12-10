@@ -19,9 +19,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 
 	"github.com/grafana/alerting/notify/notifytest"
-	"github.com/grafana/alerting/receivers/line"
 	"github.com/grafana/alerting/receivers/schema"
-	"github.com/grafana/alerting/receivers/threema"
 	"github.com/grafana/grafana-app-sdk/resource"
 
 	"github.com/grafana/alerting/notify"
@@ -60,7 +58,7 @@ func getTestHelper(t *testing.T) *apis.K8sTestHelper {
 func TestIntegrationResourceIdentifier(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := getTestHelper(t)
 	client, err := v1beta1.NewReceiverClientFromGenerator(helper.Org1.Admin.GetClientRegistry())
 	require.NoError(t, err)
@@ -74,11 +72,29 @@ func TestIntegrationResourceIdentifier(t *testing.T) {
 		},
 	}
 
-	t.Run("create should fail if object name is specified", func(t *testing.T) {
+	t.Run("create should fail if object name is not a valid UID", func(t *testing.T) {
 		receiver := newResource.Copy().(*v1beta1.Receiver)
-		receiver.Name = "new-receiver"
+		receiver.Name = "New-Receiver" // contains an uppercase letter, not a valid DNS subdomain
 		_, err := client.Create(ctx, receiver, resource.CreateOptions{})
 		require.Truef(t, errors.IsBadRequest(err), "Expected BadRequest but got %s", err)
+	})
+
+	t.Run("create should honor a client-supplied object name as the UID", func(t *testing.T) {
+		receiver := newResource.Copy().(*v1beta1.Receiver)
+		receiver.Name = "my-custom-receiver-uid"
+		receiver.Spec.Title = "Receiver-With-Custom-UID"
+		actual, err := client.Create(ctx, receiver, resource.CreateOptions{})
+		require.NoError(t, err)
+		require.Equal(t, "my-custom-receiver-uid", actual.Name)
+
+		t.Run("create should fail if the UID is already taken", func(t *testing.T) {
+			other := receiver.Copy().(*v1beta1.Receiver)
+			other.Spec.Title = "A-Different-Title"
+			_, err := client.Create(ctx, other, resource.CreateOptions{})
+			require.Truef(t, errors.IsConflict(err), "Expected Conflict but got %s", err)
+		})
+
+		require.NoError(t, client.Delete(ctx, actual.GetStaticMetadata().Identifier(), resource.DeleteOptions{}))
 	})
 
 	var resourceID resource.Identifier
@@ -97,7 +113,7 @@ func TestIntegrationResourceIdentifier(t *testing.T) {
 		require.Equal(t, newResource.Spec, actual.Spec)
 	})
 
-	t.Run("update should rename receiver if name in the specification changes", func(t *testing.T) {
+	t.Run("update should preserve UID when name in the specification changes", func(t *testing.T) {
 		existing, err := client.Get(ctx, resourceID)
 		require.NoError(t, err)
 
@@ -107,7 +123,7 @@ func TestIntegrationResourceIdentifier(t *testing.T) {
 		actual, err := client.Update(ctx, updated, resource.UpdateOptions{})
 		require.NoError(t, err)
 		require.Equal(t, updated.Spec, actual.Spec)
-		require.NotEqualf(t, updated.Name, actual.Name, "Update should change the resource name but it didn't")
+		require.Equalf(t, updated.Name, actual.Name, "Renaming a receiver should preserve its UID (resource name), but it changed")
 		require.NotEqualf(t, updated.ResourceVersion, actual.ResourceVersion, "Update should change the resource version but it didn't")
 
 		resource, err := client.Get(ctx, actual.GetStaticMetadata().Identifier())
@@ -123,7 +139,7 @@ func TestIntegrationResourceIdentifier(t *testing.T) {
 func TestIntegrationResourcePermissions(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := getTestHelper(t)
 
 	org1 := helper.Org1
@@ -399,7 +415,7 @@ func TestIntegrationResourcePermissions(t *testing.T) {
 func TestIntegrationAccessControl(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := getTestHelper(t)
 
 	org1 := helper.Org1
@@ -787,7 +803,7 @@ func TestIntegrationAccessControl(t *testing.T) {
 func TestIntegrationInUseMetadata(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := getTestHelper(t)
 
 	cliCfg := helper.Org1.Admin.NewRestConfig()
@@ -907,7 +923,7 @@ func TestIntegrationInUseMetadata(t *testing.T) {
 func TestIntegrationProvisioning(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := getTestHelper(t)
 
 	// writer has resource write actions but NO provenance set-status permission.
@@ -979,7 +995,7 @@ func TestIntegrationProvisioning(t *testing.T) {
 		unprov, err := writerClient.Create(ctx, newReceiver("update-unprov"), resource.CreateOptions{})
 		require.NoError(t, err)
 		t.Cleanup(func() {
-			_ = provisionerClient.Delete(ctx, unprov.GetStaticMetadata().Identifier(), resource.DeleteOptions{})
+			_ = provisionerClient.Delete(context.WithoutCancel(ctx), unprov.GetStaticMetadata().Identifier(), resource.DeleteOptions{})
 		})
 
 		provRecv := newReceiver("update-prov")
@@ -987,7 +1003,7 @@ func TestIntegrationProvisioning(t *testing.T) {
 		prov, err := provisionerClient.Create(ctx, provRecv, resource.CreateOptions{})
 		require.NoError(t, err)
 		t.Cleanup(func() {
-			_ = provisionerClient.Delete(ctx, prov.GetStaticMetadata().Identifier(), resource.DeleteOptions{})
+			_ = provisionerClient.Delete(context.WithoutCancel(ctx), prov.GetStaticMetadata().Identifier(), resource.DeleteOptions{})
 		})
 
 		t.Run("writer can update resource without provenance", func(t *testing.T) {
@@ -1055,7 +1071,7 @@ func TestIntegrationProvisioning(t *testing.T) {
 			created, err := provisionerClient.Create(ctx, recv, resource.CreateOptions{})
 			require.NoError(t, err)
 			t.Cleanup(func() {
-				_ = provisionerClient.Delete(ctx, created.GetStaticMetadata().Identifier(), resource.DeleteOptions{})
+				_ = provisionerClient.Delete(context.WithoutCancel(ctx), created.GetStaticMetadata().Identifier(), resource.DeleteOptions{})
 			})
 			err = writerClient.Delete(ctx, created.GetStaticMetadata().Identifier(), resource.DeleteOptions{})
 			require.Truef(t, errors.IsForbidden(err), "should get Forbidden error but got %s", err)
@@ -1075,7 +1091,7 @@ func TestIntegrationProvisioning(t *testing.T) {
 func TestIntegrationOptimisticConcurrency(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := getTestHelper(t)
 
 	adminClient, err := v1beta1.NewReceiverClientFromGenerator(helper.Org1.Admin.GetClientRegistry())
@@ -1160,7 +1176,7 @@ func TestIntegrationOptimisticConcurrency(t *testing.T) {
 func TestIntegrationPatch(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := getTestHelper(t)
 
 	adminClient, err := v1beta1.NewReceiverClientFromGenerator(helper.Org1.Admin.GetClientRegistry())
@@ -1252,7 +1268,7 @@ func TestIntegrationPatch(t *testing.T) {
 func TestIntegrationReferentialIntegrity(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := getTestHelper(t)
 	env := helper.GetEnv()
 	db := provenance.ProvideProvenanceStore(env.FeatureToggles, env.SQLStore)
@@ -1301,6 +1317,7 @@ func TestIntegrationReferentialIntegrity(t *testing.T) {
 
 			actual, err := adminClient.Update(ctx, renamed, resource.UpdateOptions{})
 			require.NoError(t, err)
+			require.Equalf(t, receiver.Name, actual.Name, "renaming a receiver should preserve its UID (resource name)")
 
 			updatedRuleGroup, status := legacyCli.GetRulesGroup(t, folderUID, ruleGroup.Name)
 			require.Equal(t, http.StatusAccepted, status)
@@ -1327,7 +1344,7 @@ func TestIntegrationReferentialIntegrity(t *testing.T) {
 			t.Run("provisioned route", func(t *testing.T) {
 				require.NoError(t, db.SetProvenance(ctx, &currentRoute, orgID, "API"))
 				t.Cleanup(func() {
-					require.NoError(t, db.DeleteProvenance(ctx, &currentRoute, orgID))
+					require.NoError(t, db.DeleteProvenance(context.WithoutCancel(ctx), &currentRoute, orgID))
 				})
 				actual, err := adminClient.Update(ctx, renamed, resource.UpdateOptions{})
 				require.Errorf(t, err, "Expected error but got successful result: %v", actual)
@@ -1339,7 +1356,7 @@ func TestIntegrationReferentialIntegrity(t *testing.T) {
 				rule := &ngmodels.AlertRule{UID: ruleUid}
 				require.NoError(t, db.SetProvenance(ctx, rule, orgID, "API"))
 				t.Cleanup(func() {
-					require.NoError(t, db.DeleteProvenance(ctx, rule, orgID))
+					require.NoError(t, db.DeleteProvenance(context.WithoutCancel(ctx), rule, orgID))
 				})
 
 				actual, err := adminClient.Update(ctx, renamed, resource.UpdateOptions{})
@@ -1369,11 +1386,21 @@ func TestIntegrationReferentialIntegrity(t *testing.T) {
 func TestIntegrationCRUD(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := getTestHelper(t)
 
 	adminClient, err := v1beta1.NewReceiverClientFromGenerator(helper.Org1.Admin.GetClientRegistry())
 	require.NoError(t, err)
+
+	var creatableTypes []schema.IntegrationType
+	for _, key := range slices.Sorted(maps.Keys(notifytest.AllKnownV1ConfigsForTesting)) {
+		typeSchema, ok := notify.GetSchemaVersionForIntegration(key, schema.V1)
+		require.True(t, ok)
+		if typeSchema.CanCreate {
+			creatableTypes = append(creatableTypes, key)
+		}
+	}
+
 	var defaultReceiver *v1beta1.Receiver
 	t.Run("should list the default receiver", func(t *testing.T) {
 		items, err := adminClient.List(ctx, apis.DefaultNamespace, resource.ListOptions{})
@@ -1396,7 +1423,7 @@ func TestIntegrationCRUD(t *testing.T) {
 	t.Run("should be able to update default receiver", func(t *testing.T) {
 		require.NotNil(t, defaultReceiver)
 		newDefault := defaultReceiver.Copy().(*v1beta1.Receiver)
-		newDefault.Spec.Integrations = append(newDefault.Spec.Integrations, createIntegration(t, threema.Type))
+		newDefault.Spec.Integrations = append(newDefault.Spec.Integrations, createIntegration(t, schema.TelegramType))
 
 		updatedReceiver, err := adminClient.Update(ctx, newDefault, resource.UpdateOptions{})
 		require.NoError(t, err)
@@ -1404,25 +1431,36 @@ func TestIntegrationCRUD(t *testing.T) {
 		expected := newDefault.Copy().(*v1beta1.Receiver)
 		integration := expected.Spec.Integrations[0]
 		integration.SecureFields = map[string]bool{
-			"api_secret": true,
+			"bottoken": true,
 		}
-		delete(integration.Settings, "api_secret")
+		delete(integration.Settings, "bottoken")
 		integration.Uid = updatedReceiver.Spec.Integrations[0].Uid
 		expected.Spec.Integrations[0] = integration
 
 		assert.Equal(t, expected.Spec, updatedReceiver.Spec)
 	})
 
-	t.Run("should not be able to add an integration version that cannot be created", func(t *testing.T) {
+	t.Run("should reject creating a non-creatable integration", func(t *testing.T) {
+		_, err := adminClient.Create(ctx, &v1beta1.Receiver{
+			ObjectMeta: v1.ObjectMeta{Namespace: "default"},
+			Spec: v1beta1.ReceiverSpec{
+				Title:        "non-creatable-integration",
+				Integrations: []v1beta1.ReceiverIntegration{createIntegration(t, schema.LineType)},
+			},
+		}, resource.CreateOptions{})
+		require.Truef(t, errors.IsBadRequest(err), "Expected BadRequest, got: %v", err)
+		require.ErrorContains(t, err, `integration of type "LINE" cannot be created with schema version "v1"`)
+	})
+
+	t.Run("should reject adding a non-creatable integration to an existing receiver", func(t *testing.T) {
 		require.NotNil(t, defaultReceiver)
-		current, err := adminClient.Get(ctx, defaultReceiver.GetStaticMetadata().Identifier())
+		existing, err := adminClient.Get(ctx, defaultReceiver.GetStaticMetadata().Identifier())
 		require.NoError(t, err)
+		existing.Spec.Integrations = append(existing.Spec.Integrations, createIntegration(t, schema.LineType))
 
-		withLine := current.Copy().(*v1beta1.Receiver)
-		withLine.Spec.Integrations = append(withLine.Spec.Integrations, createIntegration(t, line.Type))
-
-		_, err = adminClient.Update(ctx, withLine, resource.UpdateOptions{})
-		require.Truef(t, errors.IsBadRequest(err), "Expected BadRequest, got: %s", err)
+		_, err = adminClient.Update(ctx, existing, resource.UpdateOptions{})
+		require.Truef(t, errors.IsBadRequest(err), "Expected BadRequest, got: %v", err)
+		require.ErrorContains(t, err, `integration of type "LINE" cannot be created or changed to schema version "v1"`)
 	})
 
 	t.Run("should fail to create receiver with the existing name", func(t *testing.T) {
@@ -1445,15 +1483,9 @@ func TestIntegrationCRUD(t *testing.T) {
 	})
 
 	var receiver *v1beta1.Receiver
-	t.Run("should correctly persist all known integrations", func(t *testing.T) {
-		integrations := make([]v1beta1.ReceiverIntegration, 0, len(notifytest.AllKnownV1ConfigsForTesting))
-		keysIter := maps.Keys(notifytest.AllKnownV1ConfigsForTesting)
-		keys := slices.Collect(keysIter)
-		slices.Sort(keys)
-		for _, key := range keys {
-			if !canCreateV1(t, key) {
-				continue
-			}
+	t.Run("should correctly persist all creatable integrations", func(t *testing.T) {
+		integrations := make([]v1beta1.ReceiverIntegration, 0, len(creatableTypes))
+		for _, key := range creatableTypes {
 			integrations = append(integrations, createIntegration(t, key))
 		}
 		var err error
@@ -1523,10 +1555,7 @@ func TestIntegrationCRUD(t *testing.T) {
 	})
 
 	t.Run("should fail to persist receiver with invalid config", func(t *testing.T) {
-		keysIter := maps.Keys(notifytest.AllKnownV1ConfigsForTesting)
-		keys := slices.Collect(keysIter)
-		slices.Sort(keys)
-		for _, key := range keys {
+		for _, key := range creatableTypes {
 			t.Run(string(key), func(t *testing.T) {
 				integration := createIntegration(t, key)
 				// Make the integration invalid, so it fails to create. This is usually done by sending empty settings.
@@ -1555,7 +1584,7 @@ func TestIntegrationCRUD(t *testing.T) {
 func TestIntegrationReceiverListSelector(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := getTestHelper(t)
 
 	adminClient, err := v1beta1.NewReceiverClientFromGenerator(helper.Org1.Admin.GetClientRegistry())
@@ -1602,7 +1631,6 @@ func TestIntegrationReceiverListSelector(t *testing.T) {
 	require.Len(t, receivers.Items, 3) // Includes default.
 
 	t.Run("should filter by receiver name", func(t *testing.T) {
-		t.Skip("disabled until app installer supports it") // TODO revisit when custom field selectors are supported
 		list, err := adminClient.List(ctx, apis.DefaultNamespace, resource.ListOptions{
 			FieldSelectors: []string{
 				"spec.title=" + recv1.Spec.Title,
@@ -1650,7 +1678,7 @@ func TestIntegrationReceiverListSelector(t *testing.T) {
 // persistInitialConfig helps create an initial config with new receivers using legacy json. Config API blocks receiver
 // modifications, so we need to use k8s API to create new receivers before posting the config.
 func persistInitialConfig(t *testing.T, amConfig v1store.AMConfigDB, user apis.User) {
-	ctx := context.Background()
+	ctx := t.Context()
 
 	receiverClient, err := v1beta1.NewReceiverClientFromGenerator(user.GetClientRegistry())
 	require.NoError(t, err)
@@ -1693,7 +1721,7 @@ func persistInitialConfig(t *testing.T, amConfig v1store.AMConfigDB, user apis.U
 func TestIntegrationAllowedIntegrations(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := apis.NewK8sTestHelper(t, testinfra.GrafanaOpts{
 		UnifiedAlertingAllowedIntegrations: []string{"slack"},
 	})
@@ -1743,7 +1771,7 @@ func TestIntegrationAllowedIntegrations(t *testing.T) {
 func TestIntegrationEmailValidation(t *testing.T) {
 	testutil.SkipIntegrationTestInShortMode(t)
 
-	ctx := context.Background()
+	ctx := t.Context()
 	helper := apis.NewK8sTestHelper(t, testinfra.GrafanaOpts{
 		UnifiedAlertingEmailsToOrgOnly: true,
 	})
@@ -1826,15 +1854,6 @@ func TestIntegrationEmailValidation(t *testing.T) {
 		_, err := adminClient.Create(ctx, receiver, resource.CreateOptions{})
 		require.NoError(t, err, "expected Org1 admin to be able to use the email of a user who is a member of Org1 (even if Org2 is their default org)")
 	})
-}
-
-// canCreateV1 reports whether the v1 schema of integrationType may still be used in a new
-// integration. Deprecated versions are rejected by the API, so tests must not send them.
-func canCreateV1(t *testing.T, integrationType schema.IntegrationType) bool {
-	t.Helper()
-	version, ok := notify.GetSchemaVersionForIntegration(integrationType, schema.V1)
-	require.Truef(t, ok, "no v1 schema for integration type %s", integrationType)
-	return version.CanCreate
 }
 
 func createIntegration(t *testing.T, integrationType schema.IntegrationType) v1beta1.ReceiverIntegration {

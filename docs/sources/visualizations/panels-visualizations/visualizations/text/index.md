@@ -33,11 +33,6 @@ refs:
 
 # Text
 
-{{< admonition type="note" >}}
-This documentation describes the generally available version of the text visualization.
-For information about the updated text visualization, currently in public preview, refer to the [next version of the documentation](https://grafana.com/docs/grafana/next/visualizations/panels-visualizations/visualizations/text/)
-{{< /admonition >}}
-
 Text visualizations let you include text or HTML in your dashboards.
 This can be used to add contextual information and descriptions or embed complex HTML.
 
@@ -59,7 +54,7 @@ Use a text visualization when you need to:
 
 ### Panel options
 
-{{< docs/shared lookup="visualizations/panel-options.md" source="grafana" version="<GRAFANA_VERSION>" >}}
+{{< docs/shared lookup="visualizations/panel-options-2.md" source="grafana" version="<GRAFANA_VERSION>" >}}
 
 ### Text options
 

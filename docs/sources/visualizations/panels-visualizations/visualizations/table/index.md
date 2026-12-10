@@ -178,13 +178,26 @@ To remove the filter, click the blue filter icon and then click **Clear filter**
 <!-- vale Grafana.WordList = NO -->
 <!-- vale Grafana.Spelling = NO -->
 
-### Apply filters from the table
+## Cross-filter from a table cell
 
-In tables, you can apply filters directly from the visualization with one click.
+In tables, you can apply dashboard cross-filters directly from the visualization.
+Cross-filtering requires a **Group by** variable and a data source that supports dashboard filters, such as Prometheus or Loki.
 
-To display the filter icons, hover your cursor over the cell that has the value for which you want to filter:
+To enable cross-filtering, follow these steps:
 
-{{< figure src="/media/docs/grafana/panels-visualizations/screenshot-table-adhoc-filter-v12.2.png" max-width="500px" alt="Table with filter icon displayed on a cell" >}}
+1. Add a field override for the x-axis field, and select **Standard options > Cross-filter**.
+1. Toggle on the **Cross-filter** switch.
+1. Click the series that has the value you want to filter to display the filter control:
+
+   {{< figure src="/media/docs/grafana/panels-visualizations/screenshot-table-adhoc-filter-v12.2.png" max-width="500px" alt="Table with filter icon displayed on a cell" >}}
+
+1. Click the filter for or filter out icon.
+
+   A filter to include or exclude that field is added and displayed at the top of the dashboard.
+
+1. In the filter field at the top of the dashboard, do the following as needed:
+   - Change the operator to any of the following: `=~`, `!~`, `<`, `<=`, `>`, `>=`.
+   - Delete the filter.
 
 For more information about applying filters this way, refer to [Cross-filtering](https://grafana.com/docs/grafana/<GRAFANA_VERSION>/visualizations/dashboards/build-dashboards/filter-group-by/#dashboard-drilldown-with-filters).
 
@@ -230,7 +243,7 @@ For more information, refer to [Apply overrides to nested table fields](#apply-o
 
 ### Panel options
 
-{{< docs/shared lookup="visualizations/panel-options.md" source="grafana" version="<GRAFANA_VERSION>" >}}
+{{< docs/shared lookup="visualizations/panel-options-2.md" source="grafana" version="<GRAFANA_VERSION>" >}}
 
 ### Table options
 
@@ -238,6 +251,7 @@ For more information, refer to [Apply overrides to nested table fields](#apply-o
 | Option               | Description                                               |
 | -------------------- | --------------------------------------------------------- |
 | Show table header    | Show or hide column names imported from your data source. |
+| Show row numbers     | Display row numbers on the left side of the table. For more information, refer to [Show row numbers](#show-row-numbers). |
 | Frozen columns       | Freeze columns starting from the left side of the table. Enter a value to set how many columns are frozen. |
 | Cell height          | Set the height of the cell. Choose from **Small**, **Medium**, or **Large**. |
 | Max row height       | Define the maximum height for a row in the table. This can be useful when **Wrap text** is enabled for one or more columns. |
@@ -249,6 +263,16 @@ For more information, refer to [Apply overrides to nested table fields](#apply-o
 | Wrap text            | Enables text wrapping for cell content. |
 | Wrap header text     | Enables text wrapping for column headers. |
 <!-- prettier-ignore-end -->
+
+#### Show row numbers
+
+Enable **Show row numbers** to display row positions on the left side of the table.
+Numbers start at `1`, reflect the displayed order after sorting and filtering, and continue across pages.
+
+For nested tables, each nested table starts its own sequence at `1`, and footer rows aren't numbered.
+Expanding a parent row doesn't change the parent numbers.
+
+The row number isn't a data field and can't be resized or unpinned.
 
 ### Table footer options
 
@@ -408,6 +432,7 @@ You can color sparklines using thresholds by setting the field's color scheme to
 ![Table using sparkline cell type](/media/docs/grafana/panels-visualizations/screenshot-table-as-sparkline-v11.3.png)
 
 The sparkline cell type options are described in the following table.
+
 For more detailed information about all of the sparkline styling options (except **Hide value**), refer to the [time series graph styles documentation](ref:graph-styles).
 
 <!-- prettier-ignore-start -->

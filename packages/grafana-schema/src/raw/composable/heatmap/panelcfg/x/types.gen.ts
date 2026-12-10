@@ -12,7 +12,7 @@
 
 import * as ui from '@grafana/schema';
 
-export const pluginVersion = "13.3.1";
+export const pluginVersion = "13.4.0";
 
 /**
  * Controls the color mode of the heatmap

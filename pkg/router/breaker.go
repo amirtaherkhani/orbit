@@ -139,6 +139,11 @@ type groupBreaker = gobreaker.TwoStepCircuitBreaker[struct{}]
 // its deadline passed. That says nothing about the backend's health.
 var errCallerGone = errors.New("router: caller's request ended")
 
+// errNotSent marks a request the router answered itself before sending it,
+// such as one it could not sign. It is excluded rather than a success, so it
+// neither resets the failure count nor closes a half-open breaker.
+var errNotSent = errors.New("router: request never reached the backend")
+
 // errRouterDeadline is the cause of a deadline the router sets on its own
 // fetches, such as discovery. Unlike the caller leaving, missing it says the
 // backend was too slow, so it counts against the backend's breaker.
@@ -157,15 +162,13 @@ func callerGone(ctx context.Context) error {
 
 // newGroupBreaker returns a circuit breaker with gobreaker's defaults (trips
 // after more than 5 consecutive failures, stays open 60s). Only errCallerGone
-// is excluded. Matching context errors instead would also exclude backend
-// timeouts, such as the transport's response-header timeout, which matches
-// context.DeadlineExceeded.
+// and errNotSent are excluded. Matching context errors instead would also
+// exclude backend timeouts, such as the transport's response-header timeout,
+// which matches context.DeadlineExceeded.
 func newGroupBreaker(group string) *groupBreaker {
 	return newObservedGroupBreaker(group, nil)
 }
 
-// newObservedGroupBreaker is newGroupBreaker, calling onChange with the group
-// and its new state on every transition.
 // A group's breaker opens after breakerOpenAfter consecutive failures and
 // lets a trial request through after breakerOpenFor. These are gobreaker's
 // defaults, set explicitly so the status page reports what is in force.
@@ -202,6 +205,8 @@ func (v *breakerView) RetryAt() (time.Time, bool) {
 	return time.Unix(0, v.openedAt.Load()).Add(breakerOpenFor).UTC(), true
 }
 
+// newObservedGroupBreaker is newGroupBreaker, calling onChange with the group
+// and its new state on every transition.
 func newObservedGroupBreaker(group string, onChange func(group string, to gobreaker.State)) *groupBreaker {
 	settings := gobreaker.Settings{
 		Name:    group,
@@ -210,7 +215,7 @@ func newObservedGroupBreaker(group string, onChange func(group string, to gobrea
 			return counts.ConsecutiveFailures >= breakerOpenAfter
 		},
 		IsExcluded: func(err error) bool {
-			return errors.Is(err, errCallerGone)
+			return errors.Is(err, errCallerGone) || errors.Is(err, errNotSent)
 		},
 	}
 	if onChange != nil {
@@ -222,7 +227,8 @@ func newObservedGroupBreaker(group string, onChange func(group string, to gobrea
 // breakerOutcome turns one proxy attempt into the error reported to the
 // breaker: errCallerGone if the request's own context
 // ended (checked first, so a disconnect is never counted against the
-// backend), the recorded proxy failure, a backend-failure error for
+// backend), errNotSent for a request the router answered itself, the
+// recorded proxy failure, a backend-failure error for
 // isBackendFailure statuses, or nil.
 func breakerOutcome(req *http.Request, status int, call *backendCall) error {
 	if err := callerGone(req.Context()); err != nil {
@@ -231,6 +237,9 @@ func breakerOutcome(req *http.Request, status int, call *backendCall) error {
 	if call.proxyErr != nil {
 		if errors.Is(call.proxyErr, errBackendRedirect) {
 			return nil // the backend answered; the router refused to relay it
+		}
+		if local := (*localProxyError)(nil); errors.As(call.proxyErr, &local) {
+			return errNotSent
 		}
 		return fmt.Errorf("router: proxy failed: %w", call.proxyErr)
 	}
@@ -243,6 +252,73 @@ func breakerOutcome(req *http.Request, status int, call *backendCall) error {
 // requestRouter is a handler that hands each request to another handler.
 type requestRouter interface {
 	handlerFor(*http.Request) http.Handler
+	// groupHandler is the handler of the backend that owns the group, whose
+	// breaker the group reports.
+	groupHandler() http.Handler
+}
+
+// breakerScope is what a group's breaker counts. publish records it once
+// per entry, for metrics and the status page.
+type breakerScope int
+
+const (
+	// breakerScopeRequests counts the proxied requests.
+	breakerScopeRequests breakerScope = iota
+	// breakerScopePluginCalls counts only the plugin's client calls
+	// (breaksOnClientCalls).
+	breakerScopePluginCalls
+	// breakerScopePerDestination counts nothing here: the handler keeps a
+	// breaker per destination itself (managesCircuitBreaking).
+	breakerScopePerDestination
+	// breakerScopeNone means the group has no breaker (hasNoCircuitBreaker).
+	breakerScopeNone
+)
+
+func (s breakerScope) String() string {
+	switch s {
+	case breakerScopePluginCalls:
+		return "plugin-calls"
+	case breakerScopePerDestination:
+		return "per-destination"
+	case breakerScopeNone:
+		return "none"
+	default:
+		return "requests"
+	}
+}
+
+// counted reports whether the group breaker counts anything.
+func (s breakerScope) counted() bool {
+	return s == breakerScopeRequests || s == breakerScopePluginCalls
+}
+
+// groupBreakerScope returns the scope of the group breaker in front of h. A
+// requestRouter reports the scope of the handler that owns the group.
+func groupBreakerScope(h http.Handler) breakerScope {
+	if router, ok := h.(requestRouter); ok {
+		h = router.groupHandler()
+	}
+	switch h.(type) {
+	case interface{ managesCircuitBreaking() }:
+		return breakerScopePerDestination
+	case interface{ hasNoCircuitBreaker() }:
+		return breakerScopeNone
+	case interface{ breaksOnClientCalls() }:
+		return breakerScopePluginCalls
+	}
+	return breakerScopeRequests
+}
+
+// withoutGroupBreaker reports whether h is served without the group breaker:
+// it keeps a breaker per destination itself (managesCircuitBreaking, the
+// single-tenant fallback), which must not also share a group-wide one, or it
+// has none (hasNoCircuitBreaker, the embedded API server, in process).
+func withoutGroupBreaker(h http.Handler) bool {
+	switch h.(type) {
+	case interface{ managesCircuitBreaking() }, interface{ hasNoCircuitBreaker() }:
+		return true
+	}
+	return false
 }
 
 // serveThroughBreaker proxies one request to h through cb, streaming the
@@ -259,8 +335,7 @@ func serveThroughBreaker(cb *groupBreaker, group string, h http.Handler, w http.
 	if router, ok := h.(requestRouter); ok {
 		h = router.handlerFor(req)
 	}
-	// A handler spanning multiple destinations must not also share a group-wide breaker.
-	if _, ownsBreakers := h.(interface{ managesCircuitBreaking() }); ownsBreakers {
+	if withoutGroupBreaker(h) {
 		h.ServeHTTP(w, req)
 		return
 	}
