@@ -69,7 +69,9 @@ When every check passes, push and run `gh pr create --base orbit --title "orbit(
 
 **Remind the owner in chat, every time** (owner's decision, 2026-12-10: GitHub offers "Squash and merge" and the owner sometimes forgets to change it). Every message that says an `update/*` pull request is open, ready or waiting ends with this, in the owner's language:
 
-**Change the merge button first.** Open (PR link), click the small arrow ▾ next to "Squash and merge", choose **"Create a merge commit"**, then confirm.
+⚠ **Grafana update: choose "Create a merge commit", not "Squash and merge".** (PR link)
+
+Only this one line, only for `update/*` pull requests.
 
 When the owner says it is merged, check before anything else:
 

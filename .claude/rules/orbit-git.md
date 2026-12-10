@@ -42,7 +42,7 @@ These rules are enforced. `.orbit/scripts/agent-guard.mjs` runs before every she
 - Never force-push, never push to `upstream`, `main`, `orbit` or `hotfix/*`, never push `--tags`.
 - Open the pull request into `orbit` (or the `hotfix/*` branch the owner named) with `gh pr create --base orbit --title …`. Title in commit format, since pull requests are **squash-merged** and the title becomes the commit (except `update/*`, see below).
 - Every pull request adds one line under `## [Unreleased]` in `.orbit/CHANGELOG.md`, unless it changes only docs or CI.
-- Never merge. Merging is the owner's job. When checks are green, say the pull request is ready and stop.
+- Never merge. Merging is the owner's job, on GitHub. When checks are green, say the pull request is ready, give the link and stop. Never offer a reply button about merging ("Merged", "Both merged"): it merges nothing and looks as if it does. Never offer the app's merge button either: it cannot be relied on to use the right merge method.
 
 ## Tags and releases
 
