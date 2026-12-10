@@ -5,7 +5,8 @@ name: orbit-release
 
 on:
   push:
-    tags: ['v*+orbit.*']
+    # An unescaped + is a quantifier in GitHub's patterns, and after * it makes the whole file invalid.
+    tags: ['v*\+orbit.*']
 
 permissions:
   contents: write
