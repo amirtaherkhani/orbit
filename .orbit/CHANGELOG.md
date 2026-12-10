@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ## [Unreleased]
 
 ### Added
+- Task list `.orbit/TASKS.md`, which holds only tasks the owner approved.
 - Design canvas: the app pages, the Apps and Bookmarks pages and the Prototype use the C23 page header, which now takes an app icon, a status chip, a lifecycle button and button icons; for review before any product code.
 - Design canvas: C23 · PageHeader + PageTabs, one shared page header on the page templates, as Grafana's `Page` draws it (title, info items, subtitle, actions; tabs only when the page has children); for review before any product code.
 - Design canvas: C22 · AppBreadcrumb, one shared breadcrumb on every screen, with trails that follow Grafana (Home first, app management under Administration › Plugins and data) and crumbs that navigate in the prototype; for review before any product code.
