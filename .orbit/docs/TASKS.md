@@ -66,3 +66,18 @@ Task `DES-15` makes board `C24`. Board R03 explains the IDs that are not tasks.
 | `Done` | Merged |
 
 To check the board against GitHub: `node .orbit/scripts/board.mjs check`. To fix it: `node .orbit/scripts/board.mjs sync`.
+
+## The command
+
+Type it in a Claude session in this repository. Only you can run it, so `approve` and `start` count as your yes.
+
+| Command | What it does |
+| --- | --- |
+| `/orbit-tasks` | All open tasks, by group |
+| `/orbit-tasks bug` | One group |
+| `/orbit-tasks approved` | One status: `proposed`, `approved`, `progress`, `pr` or `done` |
+| `/orbit-tasks 46` or `/orbit-tasks DES-25` | One task in full |
+| `/orbit-tasks approve 46` | Approves it, without starting it |
+| `/orbit-tasks start 46` | Approves it and does it |
+| `/orbit-tasks new <text>` | Proposes a task |
+| `/orbit-tasks sync` | Fixes wrong statuses on the board |
