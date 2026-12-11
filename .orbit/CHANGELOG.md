@@ -18,6 +18,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - Project files: architecture docs, design boards and builders, architecture map, guard scripts, agent rules and skills, CI workflows.
 
 ### Changed
+- Design canvas: the C21 frame has a dark blue banner and a blurred glass container, and the C02 TopBar icon, search and add button use the same glass; for review before any product code.
 - Grafana base is v13.4.0 (was v13.3.1); frontend commands use pnpm instead of yarn.
 - Design tools run through `.orbit/design/tools/py`, which finds the right Python without activating an environment and stops early when `playwright` or `Pillow` is missing.
 - The agent guard asks the owner before installing packages, browsers or tool versions.
