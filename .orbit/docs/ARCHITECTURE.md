@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Status | Draft for review, revision 2 (completeness audit applied, see section 17). No product code has been written. |
-| Base | Grafana **v13.3.0** (tag). All `file:line` references are to that tag. |
+| Base | Grafana **v13.4.0** (tag). All `file:line` references are to that tag, except in sections 7 and 17, which are dated records. A claim marked "Verified in v13.3.0" was read in that version; `node .orbit/scripts/check-grafana.mjs` checks at every update that what Orbit relies on is still there. |
 | Compared against | upstream `main` at `578a5dbc8` (2026-11-03) |
 | Owner | Amir |
 | Format | English, Markdown |
@@ -62,7 +62,7 @@ Goals (from the request):
 
 Constraints found in the code:
 
-- A plugin **cannot** replace the chrome. The extension point `grafana/app/chrome/v1` renders only for the setup-guide plugin (`AppChromeExtensionPoint.tsx`, `renderLimitedComponents`), and `AppChromeService` re-derives `chromeless` from the current route on every update (`AppChromeService.tsx:108,116`). **Verified.**
+- A plugin **cannot** replace the chrome. The extension point `grafana/app/chrome/v1` renders only for the setup-guide plugin (`AppChromeExtensionPoint.tsx`, `renderLimitedComponents`), and `AppChromeService` re-derives `chromeless` from the current route on every update (`AppChromeService.tsx:116,124`). **Verified.**
 - `<AppChrome>` has exactly one production consumer: `public/app/routes/RoutesWrapper.tsx:9`. The other consumers are test helpers (`features/scopes/tests/utils/render.tsx`, `features/explore/spec/helper/setup.tsx`). **Verified.**
 - Repository rules (`AGENTS.md`): follow existing patterns, keep changes focused, separate frontend and backend pull requests, run `make gen-go` after DI changes.
 
@@ -152,7 +152,7 @@ flowchart TB
   subgraph BK["Backend module: pkg/orbit/ (new files only)"]
     PO["app lifecycle: orbit_* tables, /api/orbit"]
   end
-  subgraph UP["Grafana v13.3.0 upstream, otherwise untouched"]
+  subgraph UP["Grafana v13.4.0 upstream, otherwise untouched"]
     AC["AppChrome: kept and switchable"]
     PR["Preferences, navtree, plugin loader"]
     PA["Page, Scenes, panels"]
@@ -231,7 +231,7 @@ Rules that keep the layers honest (checked by `.orbit/scripts/check-boundaries.m
 
 ### 5.3 How it works at runtime
 
-**A. From page load to a rendered page.** Steps 3 and 4 depend on SM01 (Inferred until the v0.1 spike). The other steps read existing Grafana code (Verified: `AppWrapper.tsx:30,154` imports and renders `RouterWrapper`; `RoutesWrapper.tsx:9,35,47` use `AppChrome`; `Page.tsx:49` calls `chrome.update`).
+**A. From page load to a rendered page.** Steps 3 and 4 depend on SM01 (Inferred until the v0.1 spike). The other steps read existing Grafana code (Verified: `AppWrapper.tsx:29,155` imports and renders `RouterWrapper`; `RoutesWrapper.tsx:9,36,49` use `AppChrome`; `public/app/core/components/Page/Page.tsx:53` calls `chrome.update`).
 
 ```mermaid
 sequenceDiagram
@@ -249,7 +249,7 @@ sequenceDiagram
   B->>AW: load the bundle and render
   AW->>RW: render RouterWrapper
   RW->>CE: import AppChrome from orbit entry
-  Note over CE: side effects at import time: push routes into extraRoutes SM03, register hooks SM04 and SM05
+  Note over CE: side effects at import time: push routes into extraRoutes SM03, register Branding SM05. Not SM04, see section 6
   RW->>SS: render AppChrome, which is ShellSwitch
   SS->>SS: read the kill switch, fail-safe is stock
   alt new shell
@@ -269,7 +269,7 @@ What this shows:
 
 - **Pages do not know which shell is active.** They write to `AppChromeService`; the active shell reads it. That is why the swap needs no page changes.
 - **The kill switch sits in front of everything new.** If it cannot be read, the stock `AppChrome` renders.
-- **Route registration is a side effect of the SM01 import.** `getAppRoutes()` is read at render (`AppWrapper.tsx:108`), so routes pushed earlier are visible (Inferred).
+- **Route registration is a side effect of the SM01 import.** `getAppRoutes()` is read at render (`AppWrapper.tsx:111`), so routes pushed earlier are visible (Inferred).
 
 **B. The life of an app** (section 10.9, decided 2026-11-16 and 2026-11-17). Install and restart are Grafana's; every step after that is the apps module (`orbit/apps/lifecycle` in the frontend, `pkg/orbit` in the backend).
 
@@ -285,7 +285,7 @@ flowchart LR
 ```
 
 - State of each step lives in `orbit_app_lifecycle` (per organisation); Enabled is Grafana's own `enabled` plugin setting (OD23).
-- Grafana answers the app backend (health, resources) only for an enabled app (`api.go:437-439`), so health and backend self-tests run after Enable, and migrations run after Enable in maintenance mode (OD28).
+- Grafana answers the app backend (health, resources) only for an enabled app (`pkg/api/api.go:434-436`), so health and backend self-tests run after Enable, and migrations run after Enable in maintenance mode (OD28).
 - After an update (OD31) the module compares the loaded version with its stored copy, at start-up and on read, and reopens only the steps that need an admin (S21).
 
 **C. Bookmarking a page (shown in the dock).** The read side resolves in the client (section 11); only the write is a server call.
@@ -376,17 +376,17 @@ A seam is any point where the overlay touches Grafana. There are fourteen. Three
 
 Columns: **churn** is the number of commits that touched that file on `main` (last year / last 90 days).
 
-| ID | Seam | Location in v13.3.0 | Kind | Churn | Status |
+| ID | Seam | Location in v13.4.0 | Kind | Churn | Status |
 | --- | --- | --- | --- | --- | --- |
-| SM01 | Replace `AppChrome` | `public/app/routes/RoutesWrapper.tsx:9` (import), `:35` and `:47` (JSX) | **edit**, one line | 4 / 1 | Verified |
-| SM02 | State contract between pages and shell | `AppChromeService.tsx:108,116` (`update`); `Page.tsx:49` | internal API, no edit | 13 / 4 | Verified |
-| SM03 | `extraRoutes` | `routes.tsx:47` (array), `:678` (spread); read at render in `AppWrapper.tsx:108` | official hook | 33 / 9 | Verified |
-| SM04 | `addEnterpriseProviders`, `addBodyRenderHook`, `addPageBanner` | `AppWrapper.tsx:49,53,57` | official hook | 15 / 3 | Verified |
+| SM01 | Replace `AppChrome` | `public/app/routes/RoutesWrapper.tsx:9` (import), `:36` and `:49` (JSX) | **edit**, one line | 4 / 1 | Verified |
+| SM02 | State contract between pages and shell | `AppChromeService.tsx:116,124` (`update`); `public/app/core/components/Page/Page.tsx:53` | internal API, no edit | 13 / 4 | Verified |
+| SM03 | `extraRoutes` | `public/app/routes/routes.tsx:48` (array), `:679` (spread); read at render in `AppWrapper.tsx:111` | official hook | 33 / 9 | Verified |
+| SM04 | `addEnterpriseProviders`, `addBodyRenderHook`, `addPageBanner` | `AppWrapper.tsx:52,56,60` | official hook | 15 / 3 | Verified |
 | SM05 | `Branding` | `core/components/Branding/Branding.tsx:145` | official hook | 8 / 1 | Verified that the class exists; fields not reviewed |
 | SM06 | Exclude `orbit/` from i18n extraction | `i18next.config.ts:8` | **edit**, optional, one line | 8 / 0 | Verified |
 | SM07 | Kill-switch input | see section 9.4 | config | not measured | Revised in review |
-| SM08 | Bookmarks in Preferences `navbar.bookmarkUrls` | `apps/preferences/kinds/preferences.cue:9`; stock read and write `MegaMenu/hooks.ts:38-48,121-124`; resource names `preferences/utils/names.go:12-46` | data, existing API | 3 / 0 (`model.go`) | Verified for stock read and write; org-level write **Not verified** |
-| SM09 | Nav tree and app plugin metadata | `navtreeimpl/navtree.go:84` (`GetNavTree`), `applinks.go:168` (`processAppPlugin`); frontend `getAppPluginMetas` from `@grafana/runtime/internal` | data, read only | 40 / 15 (`navtree.go`) | Verified |
+| SM08 | Bookmarks in Preferences `navbar.bookmarkUrls` | `apps/preferences/kinds/preferences.cue:9`; stock read and write `MegaMenu/hooks.ts:45-55,128-131`; resource names `pkg/registry/apis/preferences/legacy/preferences.go` | data, existing API | 3 / 0 (`model.go`) | Verified for stock read and write; org-level write **Not verified** |
+| SM09 | Nav tree and app plugin metadata | `navtreeimpl/navtree.go:85` (`GetNavTree`), `applinks.go:160` (`processAppPlugin`); frontend `getAppPluginMetas` from `@grafana/runtime/internal` | data, read only | 40 / 15 (`navtree.go`) | Verified |
 | SM10 | Sidecar `ui.json` | `pkg/api/api.go:265` (`/public/plugins/:pluginId/*` to `getPluginAssets`) | existing endpoint | not measured | Verified for the endpoint; signed plugins **Not verified** |
 | SM11 | Optional per-user key-value store | `userstorage.grafana.app`; `packages/grafana-runtime/src/utils/userStorage.tsx` | existing API | not measured | Verified |
 | SM12 | `AddIndexDataHook` (reserved for later) | `pkg/services/hooks/hooks.go:18` | backend hook | 1 / 0 | Verified; unused in v1 |
@@ -395,10 +395,11 @@ Columns: **churn** is the number of commits that touched that file on `main` (la
 
 Notes:
 
-- **SM01, proposed edit.** Change the import on line 9 so that the name `AppChrome` comes from a module in `orbit/` (for example `../orbit/entry`). The JSX on lines 35 and 47 and the rest of the file stay untouched. `orbit/entry` runs registration (routes, hooks) as a side effect and exports `AppChrome`, which renders either the new `AppShell` or the upstream `AppChrome`. This has not been built (Inferred).
-- **SM03 timing.** `getAppRoutes()` is called while rendering (`AppWrapper.tsx:108`), so routes pushed into `extraRoutes` at module-import time are present. Because `orbit/entry` is imported from SM01, it runs before the first render. Inferred. The v0.1 spike confirms it, including the absence of an import cycle through `routes.tsx`.
-- **SM06 is optional but recommended.** `eslint.config.js:456-475` (pattern `public/app/!(plugins)/**`) makes `@grafana/i18n/no-untranslated-strings` an error for files in `public/app/orbit/`. Whether the `basePaths` option narrows that rule was not reviewed (Inferred). Using `t()` is therefore required, and without the ignore line `make i18n-extract` copies our keys into `public/locales/en-US/grafana.json`, a file with 1,085 commits in a year.
-- **SM13 and SM14 follow Grafana's own pattern** (Verified on query history): a service takes `routing.RouteRegister` in its `ProvideService` and registers its own API endpoints (`pkg/services/queryhistory/queryhistory.go:17-35`, `api.go:17`), so no route file is edited; its provider is listed once in `wire_core.go`, and its tables are added by one `AddMigration` line from a leaf package (`migrations/anonservice/migrations.go` imports only `migrator`).
+- **SM01, proposed edit.** Change the import on line 9 so that the name `AppChrome` comes from a module in `orbit/` (for example `../orbit/entry`). The JSX on lines 36 and 49 and the rest of the file stay untouched. `orbit/entry` runs registration (routes) as a side effect and exports `AppChrome`, which renders either the new `AppShell` or the upstream `AppChrome`. This has not been built (Inferred).
+- **SM03 timing.** `getAppRoutes()` is called while rendering (`AppWrapper.tsx:111`), so routes pushed into `extraRoutes` at module-import time are present. Because `orbit/entry` is imported from SM01, it runs before the first render. Inferred. The v0.1 spike confirms it, including the absence of an import cycle through `routes.tsx`.
+- **SM04 must not be called while `orbit/entry` loads** (Verified by reading v13.4.0, not run). `AppWrapper` imports `RoutesWrapper`, which imports `orbit/entry` (SM01). So `orbit/entry` runs before `AppWrapper.tsx` has created the arrays the hooks push into (`:48-50`), and a call throws a `ReferenceError` that stops the page. `AppShell` wraps its own providers instead; a hook may be called later, for example in an effect.
+- **SM06 is optional but recommended.** `eslint.config.js:457-476` (pattern `public/app/!(plugins)/**`) makes `@grafana/i18n/no-untranslated-strings` an error for files in `public/app/orbit/`. Whether the `basePaths` option narrows that rule was not reviewed (Inferred). Using `t()` is therefore required, and without the ignore line `make i18n-extract` copies our keys into `public/locales/en-US/grafana.json`, a file with 1,085 commits in a year.
+- **SM13 and SM14 follow Grafana's own pattern** (Verified on query history): a service takes `routing.RouteRegister` in its `ProvideService` and registers its own API endpoints (`pkg/services/queryhistory/queryhistory.go:17-35`, `pkg/services/queryhistory/api.go:17`), so no route file is edited; its provider is listed once in `wire_core.go`, and its tables are added by one `AddMigration` line from a leaf package (`migrations/anonservice/migrations.go` imports only `migrator`).
 - Every edit row is recorded in the allow-list `.orbit/seams.json`, and CI rejects any other modified upstream file (section 13).
 
 ## 7. Dry run against `main`
@@ -491,9 +492,9 @@ A check script is used because the repository's `eslint.config.js` is an upstrea
 
 ### 9.1 Contract
 
-`AppShell` is a **reader** of the chrome state and a **host** for children. It does not call `chrome.update(...)`; pages do that (`Page.tsx:49`). It reads the state through `orbit/upstream/chrome.ts`, which wraps what `AppChrome.tsx:44,58` does today (`useGrafana().chrome`, `chrome.useState()`).
+`AppShell` is a **reader** of the chrome state and a **host** for children. It does not call `chrome.update(...)`; pages do that (`public/app/core/components/Page/Page.tsx:53`). It reads the state through `orbit/upstream/chrome.ts`, which wraps what `AppChrome.tsx:56,78` does today (`useGrafana().chrome`, `chrome.useState()`).
 
-State fields the shell must honor (**Verified**, from `AppChromeState`): `chromeless`, `sectionNav`, `pageNav`, `actions`, `breadcrumbActions`, `megaMenuOpen`, `megaMenuDocked`, `kioskMode`, `fullscreenWorkspace`, `layout`, `returnToPrevious`.
+State fields the shell must honor (**Verified**, from `AppChromeState` in v13.4.0): `chromeless`, `sectionNav`, `pageNav`, `actions`, `breadcrumbActions`, `sidePanel` (`full` and `compact`), `megaMenuOpen`, `megaMenuDocked`, `megaMenuPeek`, `kioskMode`, `layout`, `returnToPrevious`.
 
 Mapping of the new UI onto that state:
 
@@ -504,57 +505,64 @@ Mapping of the new UI onto that state:
 | `MenuSheet` open/closed | `megaMenuOpen` | `chrome.setMegaMenuOpen` keeps working for existing callers (Inferred) |
 | Children only, no frame | `chromeless`, `kioskMode` | same as stock |
 | Return banner | `returnToPrevious` | reuse the upstream component |
+| Section side panel | `sidePanel.full`, `sidePanel.compact` | new in v13.4.0: `SectionSidePanel` in `RoutesWrapper.tsx` fills it for Administration when `grafana.navigationAdminSubNav` is on (experimental, off). `AppShell` must draw it, or those pages lose their section menu. Where: DES-63 |
 | Active app (chip, accent, breadcrumb) | not a field of `AppChromeState` | `useActiveApp()` derives it from the URL (`/a/<pluginId>/...`) or from the root of `sectionNav` for built-in sections (Inferred) |
 
 The top bar has more parts than `actions` and `breadcrumbActions`; section 9.2.1 lists them.
 
 ### 9.2 Parity checklist
 
-The stock `AppChrome.tsx` does more than draw a frame. A custom shell must mirror each behaviour or consciously drop it. Decisions are **proposed** and are confirmed in v0.2 by re-reading `AppChrome.tsx` at the then-current tag. Line numbers are v13.3.0.
+The stock `AppChrome.tsx` does more than draw a frame. A custom shell must mirror each behaviour or consciously drop it. Decisions are **proposed** and are confirmed in v0.2 by re-reading `AppChrome.tsx` at the then-current tag. Line numbers are v13.4.0.
 
 | Stock behaviour | Location | Proposed v1 decision |
 | --- | --- | --- |
-| Skip link to `#pageContent` | `AppChrome.tsx:159-166` | **Mirror** (accessibility) |
-| Main region `id="pageContent"`, `tabIndex=-1` | `:207` | **Mirror** (skip-link target; tests may select it) |
-| Docked MegaMenu and `useResponsiveDockedMegaMenu` | `:96,169` | **Replace** with Dock + MenuSheet |
-| `SingleTopBar` with `actions`, `breadcrumbActions` | `:172` | **Replace** with `TopBar` |
-| `ScopesDashboards` drawer | `:17,194` | **Reuse** the upstream component (behaviour is drifting on `main`) |
-| `ExtensionSidebar` (docked or floating, resizable) | `:22-24,225` | **Reuse** the upstream component inside the new layout |
-| Lazy `CommandPalette` | `:37-38` | **Reuse** (lazy import through the ACL) |
-| `SplashScreenModal` behind flag `splashScreen` | `:14,60` | **Reuse** (the design lists it as kept unchanged, R01) |
-| `LazyFeatureControlFloating` (developer feature control) | `:25` | **Reuse** in development builds |
-| `ReturnToPrevious` | `:31,111-116` | **Reuse** |
-| `ErrorBoundaryAlert` around the scopes drawer | `:193` | **Reuse** with the drawer (kept in R01) |
-| Kiosk mode synced from the URL (`chrome.setKioskModeFromUrl`) | `:122-125` | **Mirror** |
+| Skip link to `#pageContent` | `AppChrome.tsx:213-222` | **Mirror** (accessibility) |
+| Main region `id="pageContent"`, `tabIndex=-1` | `:162-175` | **Mirror** (skip-link target; tests may select it) |
+| Frame element with class `main-view` and `id="floating-boundary"` | `:205-210` | **Mirror**: drawers open inside `.main-view` (`Drawer.tsx`) and dropdowns stay inside `floating-boundary` |
+| Docked MegaMenu and `useResponsiveDockedMegaMenu` | `:118,224` | **Replace** with Dock + MenuSheet |
+| Menu opens on hover (`grafana.megaMenuPeekAndDock`, experimental, off) | `:119,352` | **Replace**: the Dock has no hover menu |
+| `SingleTopBar` with `actions`, `breadcrumbActions` | `:227` | **Replace** with `TopBar` |
+| Header height that pages read (`useChromeHeaderHeight`, one or two levels of 48px; set in `app.ts:430`) | `:235` | **Replace**: Orbit sets its own height after `app.ts` did, or sticky bars on dashboards and alerting sit in the wrong place. Pages that scroll inside Orbit's container need 0 (OD6, Inferred) |
+| Section side panel (`state.sidePanel`) | `:253-263` | **Mirror**; place: DES-63 |
+| `ScopesDashboards` drawer | `:249` | **Reuse** the upstream component |
+| Menu opens by itself for scoped content (`grafana.scopesDashboardsMegaMenu`, experimental, off) | `:360` | **Leave out** with the MegaMenu |
+| `ExtensionSidebar` (right; left, bottom or floating behind flags) | `:274-347` | **Reuse** the upstream component inside the new layout |
+| `PageCanvasFrame`, page tabs of the Assistant (`grafana.assistantPageCanvas`, experimental, off) | `:264-273` | **Leave out** while the flag is off by default; read again at every update |
+| Lazy `CommandPalette` | `:353-357` | **Reuse** (lazy import through the ACL) |
+| `SplashScreenModal` behind flag `splashScreen` | `:358` | **Reuse** (the design lists it as kept unchanged, R01) |
+| `LazyFeatureControlFloating` (developer feature control) | `:359` | **Reuse** in development builds |
+| `ReturnToPrevious` | `:361-368` | **Reuse** |
+| `ErrorBoundaryAlert` around the scopes drawer | `:248` | **Reuse** with the drawer (kept in R01) |
+| Kiosk mode synced from the URL (`chrome.setKioskModeFromUrl`) | `:195-199` | **Mirror** |
 | `chromeless` routes | state field | **Mirror** (render children only) |
-| Fullscreen workspace | `:26-28,130-135` | **Delegate**: render the upstream shell when it is active (OD3; the design keeps it, R01) |
-| Visual-refresh nudge hook | not re-read | **Decide in v0.2** |
+
+Gone in v13.4.0: the fullscreen workspace (it is now a page of the Assistant app, `/a/grafana-assistant-app/workspace`, so OD3 is closed) and the visual-refresh nudge hook.
 
 ### 9.2.1 Top-bar parts that need a place
 
-The stock top bar (`TopBar/SingleTopBar.tsx:91-118`, **Verified**) draws more than breadcrumbs and actions. The design's custom top bar (R01, R06) has a logo, date and clock, a search trigger, Add and the user menu. The rule in R01 is that any Grafana part not listed as replaced stays as Grafana ships it, so each part below must be placed or consciously dropped. R01 itself says these have "no place yet".
+The stock top bar (`TopBar/SingleTopBar.tsx:93-160`, **Verified**) draws more than breadcrumbs and actions. The design's custom top bar (R01, R06) has a logo, date and clock, a search trigger, Add and the user menu. The rule in R01 is that any Grafana part not listed as replaced stays as Grafana ships it, so each part below must be placed or consciously dropped. R01 itself says these have "no place yet".
 
 | Stock part | Shown when (`SingleTopBar.tsx`) | Design status | Proposed v1 decision |
 | --- | --- | --- | --- |
-| `HomeLogo` (import `:18`) | always | The custom top bar has its own logo | Replace; image through the Branding seam SM05 (Inferred) |
-| `ScopesSelector` | `topLevelScopes` is set (`:91`) | Kept by the rule, needs a place | OD5; reuse the component |
-| `Breadcrumbs` | always (`:92`) | Replaced by the chevron breadcrumb with the app chip first | Replace with `AppBreadcrumb` over `buildBreadcrumbs(sectionNav, pageNav, homeNav)` |
-| `TopBarExtensionPoint` | always (`:103`) | Kept by the rule, needs a place | OD5; reuse |
-| `TopSearchBarCommandPaletteTrigger` | always (`:104`) | The custom search trigger still opens Grafana's command palette | Replace the trigger, reuse `CommandPalette` |
-| `LazyFeatureControlButton` | conditional (`:106`) | Kept, needs a place | OD5; development builds only |
-| `HelpTopBarButton` | always (`:107`) | Kept, no place yet | OD5 |
-| `ExtensionToolbarItem` | not on small screens (`:109`) | Kept, needs a place | OD5; reuse |
-| `SignInLink` | user not signed in (`:111`) | Kept, needs a place | OD5 |
-| `NavRightButton` (`InviteUserButton.tsx`) | `:112` | Kept, needs a place | OD5 |
-| `AssistantToolbarButtons` | `:113` | Kept, needs a place | OD5 |
-| `ProfileButton` | profile node exists (`:114`) | Replaced by the glass user menu, same items | Replace with `UserMenu`; items from the profile nav node. Trigger is the plain avatar (`UserAvatar`): 28px image or initials, 36px hit area, no caret, border or background; a faint round fill on hover and focus; a 2px accent ring while the menu is open. Menu header: avatar 32px, name (`text`) and login (`subTitle`) (R06, R09) |
-| `QuickAdd` (import `:25`) | n/a | Replaced by the Add menu, items still from Grafana's create actions | Replace with `AddMenu` |
-| `SingleTopBarActions` | `:118` | Second header level; the custom chrome has the breadcrumb row there | OD5, decide together with page actions |
+| `HomeLogo` (`:93`) | the menu is not docked open | The custom top bar has its own logo | Replace; image through the Branding seam SM05 (Inferred) |
+| `ScopesSelector` | `topLevelScopes` is set (`:133`) | Kept by the rule, needs a place | OD5; reuse the component |
+| `Breadcrumbs` | always (`:134`) | Replaced by the chevron breadcrumb with the app chip first | Replace with `AppBreadcrumb` over `buildBreadcrumbs(sectionNav, pageNav, homeNav)` |
+| `TopBarExtensionPoint` | always (`:145`) | Kept by the rule, needs a place | OD5; reuse |
+| `TopSearchBarCommandPaletteTrigger` | always (`:146`) | The custom search trigger still opens Grafana's command palette | Replace the trigger, reuse `CommandPalette` |
+| `LazyFeatureControlButton` | conditional (`:148`) | Kept, needs a place | OD5; development builds only |
+| `HelpTopBarButton` | always (`:149`) | Kept, no place yet | OD5 |
+| `ExtensionToolbarItem` | not on small screens (`:151`) | Kept, needs a place | OD5; reuse |
+| `SignInLink` | user not signed in (`:156`) | Kept, needs a place | OD5 |
+| `NavRightButton` (`InviteUserButton.tsx`) | `:153` | Kept, needs a place | OD5 |
+| `AssistantToolbarButtons` | `:154` | Kept, needs a place | OD5 |
+| `ProfileButton` | profile node exists (`:155`) | Replaced by the glass user menu, same items | Replace with `UserMenu`; items from the profile nav node. Trigger is the plain avatar (`UserAvatar`): 28px image or initials, 36px hit area, no caret, border or background; a faint round fill on hover and focus; a 2px accent ring while the menu is open. Menu header: avatar 32px, name (`text`) and login (`subTitle`) (R06, R09) |
+| `QuickAdd` | not on small screens (`:147`) | Replaced by the Add menu, items still from Grafana's create actions | Replace with `AddMenu` |
+| `SingleTopBarActions` | `:160` | Second header level; the custom chrome has the breadcrumb row there | OD5, decide together with page actions |
 | Page actions (`actions`, `breadcrumbActions`, set through `AppChromeUpdate`) | pages call `chrome.update` | Kept; dashboards push their toolbar here, so it needs a slot | OD5: top bar, breadcrumb row, or page |
 
 Until OD5 is decided, v0.2 cannot claim parity. The placement is a design decision, not a code decision.
 
-`AppChrome.tsx` is the file most likely to drift. The upgrade runbook includes a diff of `public/app/core/components/AppChrome/` between the old and new tags, and every difference is triaged against this table.
+`AppChrome.tsx` is the file most likely to drift. `check-grafana.mjs` lists its new and removed parts at every update, and each one is added to or removed from this table.
 
 ### 9.3 Behaviour rules
 
@@ -562,15 +570,15 @@ Until OD5 is decided, v0.2 cannot claim parity. The placement is a design decisi
 - No new global state libraries. Local state in components; shared UI state (dock open, sheet open) in a small store inside `shell/`.
 - Layout uses `@grafana/ui` primitives and Emotion `useStyles2` (the repository pattern), with theme tokens from `GrafanaTheme2`. Per-app accent is applied as CSS variables scoped to the app's pages.
 - Strings use `t()` with English defaults (section 14).
-- Page bodies stay Grafana's. The Home and Dashboard bodies on boards S01 and S03 are samples of stock Grafana content inside the shell, drawn only to judge the view. Their elements are not custom components and nothing in `orbit/` re-implements or restyles them: dashboard controls (variables, time picker, refresh, share, edit), rows, panels, tables and the dashboard sidebar. The sidebar is `Sidebar` from `@grafana/ui`, rendered by `DashboardSidebarRenderer` (Export, Outline, Hide) and mounted by `DashboardSidebarSplitter` (`dashboard-scene/sidebar/DashboardSidebarSplitter.tsx:172`, used from `DashboardSceneRenderer.tsx:157`) when `dashboardNewLayouts` is on, which is the default (`featuremgmt/registry.go:642`, general availability). **Verified** in v13.3.0.
+- Page bodies stay Grafana's. The Home and Dashboard bodies on boards S01 and S03 are samples of stock Grafana content inside the shell, drawn only to judge the view. Their elements are not custom components and nothing in `orbit/` re-implements or restyles them: dashboard controls (variables, time picker, refresh, share, edit), rows, panels, tables and the dashboard sidebar. The sidebar is `Sidebar` from `@grafana/ui`, rendered by `DashboardSidebarRenderer` (Export, Outline, Hide) and mounted by `DashboardSidebarSplitter` (`dashboard-scene/sidebar/DashboardSidebarSplitter.tsx:175`, used from `DashboardSceneRenderer.tsx:183`) when `dashboardNewLayouts` is on, which is the default (`featuremgmt/registry.go:685`, general availability). **Verified** in v13.3.0.
 
 ### 9.4 Switching between the new and the stock shell
 
 **Revised in review.** The first proposal was to gate the shell with an unknown key in `[feature_toggles]`. That is now a poor fit:
 
-- The server does carry unknown keys to the browser: they are accepted with a warning (`featuremgmt/service.go:37-50`) and `GetEnabled` returns all enabled keys (`manager.go:111-119`), copied into `frontendSettings.FeatureToggles` (`pkg/api/bootdata.go:157`). **Verified.**
+- The server does carry unknown keys to the browser: they are accepted with a warning (`featuremgmt/service.go:37-50`) and `GetEnabled` returns all enabled keys (`pkg/services/featuremgmt/manager.go:111-119`), copied into `frontendSettings.FeatureToggles` (`pkg/api/bootdata.go:155`). **Verified.**
 - But reading `config.featureToggles` is a lint error (`@grafana/no-config-feature-toggles`, `eslint.config.js:651`; message: "Use OpenFeature feature flags instead"), prints a deprecation warning, and a runtime mode can make such reads resolve to `undefined` (`legacyFeatureToggles.ts:11,73-75`, flag `grafana.frontendLegacyFeatureToggleHandling`). **Verified.**
-- Core flags are evaluated through OpenFeature (`MultiProvider` of a localStorage provider and an OFREP provider, `internal/openFeature/index.ts:89-96`). Adding a proper flag means editing `featuremgmt/registry.go` (734 commits in a year) and generated files. Whether the OFREP endpoint evaluates keys that are not in the registry is **Not verified** (`pkg/services/ofrep/http_routes.go:86-129`).
+- Core flags are evaluated through OpenFeature (`MultiProvider` of a localStorage provider and an OFREP provider, `internal/openFeature/index.ts:89-96`). Adding a proper flag means editing `featuremgmt/registry.go` (734 commits in a year) and generated files. Whether the OFREP endpoint evaluates keys that are not in the registry is **Not verified** (`pkg/services/ofrep/http_routes.go:88-131`).
 
 Options:
 
@@ -599,15 +607,15 @@ The earlier word "sub-section" is retired, and so are the manifest's `children` 
 
 ### 10.2 What Grafana already provides (Verified)
 
-- The backend builds one nav section per app (`plugin-page-<id>`) from the plugin's `includes` (`type: page`, `addToNav`, `defaultNav`, `icon`) in `processAppPlugin` (`navtreeimpl/applinks.go:168`).
-- `includes[]` pages with `addToNav` become the children of the app section; the `defaultNav` page is the section's URL and is not repeated as a child (`applinks.go:230`). An include with a `path` under another page's path is **nested** under that page only when the flag `grafana.pluginPathNesting` is on (`applinks.go:195`, `attachPendingIncludes` and `nearestAncestorByPath`, `applinks.go:418-452`). The flag is experimental and off by default (`featuremgmt/registry.go:3232`). With the flag off, every page is a direct child of the app. A page at the app root URL is never a nesting parent.
-- The MegaMenu draws two levels (`MAX_DEPTH = 2`, `MegaMenuItem.tsx:64`) and offers the bookmark control on any item with a URL. Grafana's own sections already have children (Dashboards: Playlists, Snapshots, Library panels, Shared dashboards, Recently deleted; the label "Shared dashboards" is the translation of `dashboards/public`, `navBarItem-translations.ts:48`).
+- The backend builds one nav section per app (`plugin-page-<id>`) from the plugin's `includes` (`type: page`, `addToNav`, `defaultNav`, `icon`) in `processAppPlugin` (`navtreeimpl/applinks.go:160`).
+- `includes[]` pages with `addToNav` become the children of the app section; the `defaultNav` page is the section's URL and is not repeated as a child (`applinks.go:215`). An include with a `path` under another page's path is **nested** under that page only when the flag `grafana.pluginPathNesting` is on (`applinks.go:180`, `attachPendingIncludes` and `nearestAncestorByPath`, `applinks.go:432-466`). The flag is experimental and off by default (`featuremgmt/registry.go:3378`). With the flag off, every page is a direct child of the app. A page at the app root URL is never a nesting parent.
+- The MegaMenu draws two levels (`MAX_DEPTH = 2`, `MegaMenuItem.tsx:65`) and offers the bookmark control on any item with a URL. Grafana's own sections already have children (Dashboards: Playlists, Snapshots, Library panels, Shared dashboards, Recently deleted; the label "Shared dashboards" is the translation of `dashboards/public`, `navBarItem-translations.ts:48`).
 - Tabs inside a page are `pageNav` children built by the page (`PluginPage`, `buildPluginSectionNav`); they are not in the nav tree, so the stock menu cannot bookmark them.
-- The frontend gets app metadata with `getAppPluginMetas()` or `useAppPluginMetas()` from `@grafana/runtime/internal` (`packages/grafana-runtime/src/services/pluginMeta/apps.ts:54` for the function; the hook is exported from `internal/index.ts:57`). `config.apps` is **lint-banned** (`@grafana/no-config-apps`: "Use the function getAppPluginMetas or useAppPluginMetas from @grafana/runtime/internal instead"). The `internal` entry point is not a public API, so it is only touched in `upstream/plugins.ts`.
+- The frontend gets app metadata with `getAppPluginMetas()` or `useAppPluginMetas()` from `@grafana/runtime/internal` (`packages/grafana-runtime/src/services/pluginMeta/apps.ts:65` for the function; the hook is exported from `packages/grafana-runtime/src/internal/index.ts:64`). `config.apps` is **lint-banned** (`@grafana/no-config-apps`: "Use the function getAppPluginMetas or useAppPluginMetas from @grafana/runtime/internal instead"). The `internal` entry point is not a public API, so it is only touched in `upstream/plugins.ts`.
 
 ### 10.3 Why a sidecar file
 
-`ReadPluginJSON` (`pkg/plugins/plugins.go:141`) decodes `plugin.json` with a plain `json.NewDecoder(...).Decode`, without `DisallowUnknownFields`. Unknown keys do not fail the load, but they are dropped, because the `JSONData` struct has no field for them. A `ui` block inside `plugin.json` therefore never reaches the browser. `plugin.schema.json` also sets `additionalProperties: false` (tooling only). **Verified by reading; not run.**
+`ReadPluginJSON` (`pkg/plugins/plugins.go:140`) decodes `plugin.json` with a plain `json.NewDecoder(...).Decode`, without `DisallowUnknownFields`. Unknown keys do not fail the load, but they are dropped, because the `JSONData` struct has no field for them. A `ui` block inside `plugin.json` therefore never reaches the browser. `plugin.schema.json` also sets `additionalProperties: false` (tooling only). **Verified by reading; not run.**
 
 So the manifest is a separate file next to `plugin.json`, fetched from the existing static route `GET /public/plugins/<id>/ui.json` (`pkg/api/api.go:265`). Whether signed plugins accept an extra file in their directory is **Not verified** (check: add `ui.json` to a signed plugin and load it; MANIFEST.txt lists signed files). The field names and shapes in `ui.json` are those of the design's `ui` block (S13); only its location differs.
 
@@ -652,9 +660,9 @@ Loader rules (`apps/manifest/`):
 `useApps()` joins four sources into one `AppDescriptor` list:
 
 1. `useAppPluginMetas()` for id, name, version and the base path.
-2. The nav tree section `plugin-page-<id>` and its children for the pages and sub pages the current user can see. The tree is built for the request's user (`GetNavTree(c *ReqContext, ...)`, `navtree.go:84`), so role and action filtering happens on the server (Inferred).
+2. The nav tree section `plugin-page-<id>` and its children for the pages and sub pages the current user can see. The tree is built for the request's user (`GetNavTree(c *ReqContext, ...)`, `pkg/services/navtree/navtreeimpl/navtree.go:85`), so role and action filtering happens on the server (Inferred).
 3. The manifest for accent, `show.*` and page descriptions.
-4. Built-in app descriptors (`apps/builtin.ts`). The design shows Grafana's own sections as apps (for example "Monitoring" with Dashboards, Alerting and Explore). They are not plugins and have no `plugin.json`, so a static table maps nav tree section ids to a built-in app. Section ids that exist in v13.3.0 include `dashboards/browse`, `explore`, `alerting` and `cfg` (`navtree/models.go:45-53`), `drilldown` (`navtree.go:144`) and `connections` (`navtree.go:667`). Which sections form which built-in app, and what each is called, is not defined in the design I read (OD13).
+4. Built-in app descriptors (`apps/builtin.ts`). The design shows Grafana's own sections as apps (for example "Monitoring" with Dashboards, Alerting and Explore). They are not plugins and have no `plugin.json`, so a static table maps nav tree section ids to a built-in app. Section ids that exist in v13.3.0 include `dashboards/browse`, `explore`, `alerting` and `cfg` (`navtree/models.go:45-53`), `drilldown` (`pkg/services/navtree/navtreeimpl/navtree.go:135`) and `connections` (`pkg/services/navtree/navtreeimpl/navtree.go:677`). Which sections form which built-in app, and what each is called, is not defined in the design I read (OD13).
 
 The **active app** (chip, accent, breadcrumb) comes from `useActiveApp()` (section 9.1).
 
@@ -700,8 +708,8 @@ Read-only values come from existing sources: the route and the access rule are G
 
 | Level | Check | Source | Status |
 | --- | --- | --- | --- |
-| App | Enabled for this organisation | Plugin settings (`GET /api/plugins/:id/settings`; write `POST`, `api.go:453`) | **Verified** in v13.3.0 |
-| App | App health | Plugin health (`GET /api/plugins/:id/health`, `api.go:437`) | **Verified**: answers only when the app is enabled in Grafana's plugin settings (`checkAppEnabled`, `plugin_checks.go:13`); needs a backend plugin |
+| App | Enabled for this organisation | Plugin settings (`GET /api/plugins/:id/settings`; write `POST`, `pkg/api/api.go:450`) | **Verified** in v13.3.0 |
+| App | App health | Plugin health (`GET /api/plugins/:id/health`, `pkg/api/api.go:434`) | **Verified**: answers only when the app is enabled in Grafana's plugin settings (`checkAppEnabled`, `plugin_checks.go:13`); needs a backend plugin |
 | App | Grafana version and compatibility; dependencies; signature | `dependencies.grafanaDependency`, `config.buildInfo.version`, plugin meta | Inferred sources; the checks are proposed |
 | App | Self-tests | No upstream source; the app would have to offer them (`ui.selfTests`, S13) | Not designed (OD24) |
 | App | Manifest valid | `ui.json` validator (section 10.4) | Proposed |
@@ -728,7 +736,7 @@ Source: the owner's lifecycle document of 2026-11-16. It replaces "adding apps f
 | 4 | Setup | S16 | An authorized administrator configures the organisation context, users and groups and permissions, sub page permissions, data sources and connections, app-specific requirements, and the app icon and colour |
 | 5 | Validate setup | S16 | Required fields, permissions, connections, app prerequisites. Problems are shown and can be corrected |
 | 6 | Enable | S16, S12 | Offered when required checks and setup have succeeded. With a pending migration Enable puts the app in maintenance mode: it is enabled in Grafana, but only Org Admins can open it until the migration passes. Right after Enable the first health check runs |
-| 7 | Migrate, if needed | S16 | Only when the app owns database tables and has pending migrations. Runs after Enable, because Grafana serves the app backend only for an enabled app (OD28). Starts by itself by default, like Grafana's own start-up migrations (`skip_migrations = false`, `conf/defaults.ini:316`); with `[orbit.apps] auto_migrate = false` an admin starts it. One migration at a time. A failed migration disables the app again; Retry enables it in maintenance mode and runs it again. Migration of an external database is the app's or our tooling's job |
+| 7 | Migrate, if needed | S16 | Only when the app owns database tables and has pending migrations. Runs after Enable, because Grafana serves the app backend only for an enabled app (OD28). Starts by itself by default, like Grafana's own start-up migrations (`skip_migrations = false`, `conf/defaults.ini:356`); with `[orbit.apps] auto_migrate = false` an admin starts it. One migration at a time. A failed migration disables the app again; Retry enables it in maintenance mode and runs it again. Migration of an external database is the app's or our tooling's job |
 | 8 | Apps and pages | S12, S11, S19, S20 | The app and its authorized, registered pages; Manage on the card; page visibility and bookmarks. Hiding a page is not access control |
 | 9 | Manage | S15 | Status and health, setup and permission changes, data sources and pages, update, disable and re-enable, uninstall. No activity or audit list in v1: Grafana OSS has no audit log (OD27); a global audit feature comes later (OD30) |
 
@@ -776,15 +784,15 @@ Source: the owner's lifecycle document of 2026-11-16. It replaces "adding apps f
 Rollback of the package and of the database is not designed yet.
 
 **What Grafana provides** (**Verified** in v13.3.0 unless marked):
-- CLI install from the catalog or `--pluginUrl`; compatibility options are the CLI's Grafana version, OS and architecture (`pkg/cmd/grafana-cli/commands/install_command.go:143`). Both paths download with an empty expected checksum (`install_command.go:148,169`; `pkg/plugins/repo/service.go:66`), extract with path checks (`pkg/plugins/storage/fs.go`) and install declared dependencies (`install_command.go:180`).
-- The HTTP install API takes only a version and installs from the catalog (`InstallPluginCommand`, `pkg/api/dtos/plugins.go:73`); it exists only when plugin admin is enabled, with `POST /api/plugins/:pluginId/uninstall` next to it (`pkg/api/api.go:444-447`).
-- Plugin settings per organisation: `enabled`, `pinned`, `jsonData`, `secureJsonData` (`POST /api/plugins/:pluginId/settings`, `api.go:453`).
-- App health: `GET /api/plugins/:pluginId/health` (`api.go:437`), behind `checkAppEnabled` (`pkg/api/plugin_checks.go:13`): it answers only while the app is enabled in the plugin settings.
-- Signature validation at load: a valid signature loads; an invalid or modified signature is rejected; an unsigned plugin loads only when `allow_loading_unsigned_plugins` (or development mode) allows it (`pkg/plugins/manager/signature/signature.go:28-82`, `pkg/setting/setting_plugins.go:155`).
-- Permissions: install and uninstall need `plugins:install` (role Maintainer, granted to Grafana Server Admin only when plugin admin is on; `pkg/services/pluginsintegration/pluginaccesscontrol/accesscontrol.go:77-91`). Enable and Disable write the plugin setting and need `plugins:write` (Org Admin, `accesscontrol.go:71-74`). Grafana's plugin page shows Disable as a destructive button, hides it for an auto-enabled app (`GetStartedWithApp.tsx:47-58`) and hides install controls from users without `plugins:install` (`PluginActions.tsx:41-53`, `helpers.ts:370-385`). Our pages follow the same rule: a button the user may not use is not shown.
+- CLI install from the catalog or `--pluginUrl`; compatibility options are the CLI's Grafana version, OS and architecture (`pkg/cmd/grafana-cli/commands/install_command.go:143`). Both paths download with an empty expected checksum (`install_command.go:148,169`; `pkg/plugins/repo/service.go:71`), extract with path checks (`pkg/plugins/storage/fs.go`) and install declared dependencies (`install_command.go:180`).
+- The HTTP install API takes only a version and installs from the catalog (`InstallPluginCommand`, `pkg/api/dtos/plugins.go:71`); it exists only when plugin admin is enabled, with `POST /api/plugins/:pluginId/uninstall` next to it (`pkg/api/api.go:441-444`).
+- Plugin settings per organisation: `enabled`, `pinned`, `jsonData`, `secureJsonData` (`POST /api/plugins/:pluginId/settings`, `pkg/api/api.go:450`).
+- App health: `GET /api/plugins/:pluginId/health` (`pkg/api/api.go:434`), behind `checkAppEnabled` (`pkg/api/plugin_checks.go:13`): it answers only while the app is enabled in the plugin settings.
+- Signature validation at load: a valid signature loads; an invalid or modified signature is rejected; an unsigned plugin loads only when `allow_loading_unsigned_plugins` (or development mode) allows it (`pkg/plugins/manager/signature/signature.go:28-82`, `pkg/setting/setting_plugins.go:157`).
+- Permissions: install and uninstall need `plugins:install` (role Maintainer, granted to Grafana Server Admin only when plugin admin is on; `pkg/services/pluginsintegration/pluginaccesscontrol/accesscontrol.go:77-91`). Enable and Disable write the plugin setting and need `plugins:write` (Org Admin, `pkg/services/pluginsintegration/pluginaccesscontrol/accesscontrol.go:71-74`). Grafana's plugin page shows Disable as a destructive button, hides it for an auto-enabled app (`GetStartedWithApp.tsx:47-58`) and hides install controls from users without `plugins:install` (`public/app/features/plugins/admin/components/PluginActions.tsx:41-53`, `public/app/features/plugins/admin/helpers.ts:370-385`). Our pages follow the same rule: a button the user may not use is not shown.
 - Self-tests, migrations of an app, a review or acceptance record, lifecycle states: nothing found. These are ours to build.
 
-**What this needs from the server** (trigger T6, section 12). The lifecycle status, the acceptance record, the gates, running self-tests and migrations cannot live in the browser only: a status that only the frontend knows can be skipped by calling Grafana's own endpoints. **App health follows Grafana's default (decided 2026-11-16).** Our Enabled status is Grafana's `enabled` plugin setting. App health runs right after Enable and in Manage › Health, because Grafana answers it only for an enabled app (RK22 resolved). The app resource routes (`/api/plugins/:id/resources/*`, `api.go:438-439`) are behind the same check, so nothing that calls the app backend (backend self-tests, migrations) can run before Enable either; where migrations run is OD28. Until OD23 and OD28 are decided the boards are a design, not a build plan.
+**What this needs from the server** (trigger T6, section 12). The lifecycle status, the acceptance record, the gates, running self-tests and migrations cannot live in the browser only: a status that only the frontend knows can be skipped by calling Grafana's own endpoints. **App health follows Grafana's default (decided 2026-11-16).** Our Enabled status is Grafana's `enabled` plugin setting. App health runs right after Enable and in Manage › Health, because Grafana answers it only for an enabled app (RK22 resolved). The app resource routes (`/api/plugins/:id/resources/*`, `pkg/api/api.go:435-436`) are behind the same check, so nothing that calls the app backend (backend self-tests, migrations) can run before Enable either; where migrations run is OD28. Until OD23 and OD28 are decided the boards are a design, not a build plan.
 
 **Package integrity (decided 2026-11-16).** The simplest stable way that Grafana already has: no checksum step of our own. Grafana checks the plugin signature when it loads a plugin; production keeps `allow_loading_unsigned_plugins` empty, so an unsigned or modified app does not load. Review shows the signature status Grafana reports. A checksum check would need a change to `grafana-cli` and is not planned.
 
@@ -805,7 +813,7 @@ Rollback of the package and of the database is not designed yet.
 **Add-bookmark popover (S20, proposal).** The dashed "+" slot at the end of the dock bookmarks group opens a popover above it, for the active app only. It follows Grafana's `Toggletip` (`@grafana/ui`, **Verified** in v13.3.0: title, close button, footer, `background.elevated`, `border.weak`, padding 2) and is drawn in the app accent. Its surface is the shared overlay glass of R09 (`rgba(30,33,39,.62)`, `backdrop-filter: blur(20px) saturate(140%)`, radius 10, a 1px top highlight), with an opaque fallback when `backdrop-filter` is not supported; inner fields are translucent so the page shows through. Every hover inside it uses the app accent: rows get the accent tint and a 1px accent outline, their icon and bookmark toggle turn accent, and the close and clear buttons, filter segments, field border and "Manage bookmarks" link use the accent too.
 - Hover and keyboard focus on the slot: a darker shade of the app accent (accent 38% over `#0b0c0e`), a solid accent border and an accent "+", so the hover reads clearly against the 10% group tint (decided 2026-11-06, all dock boards and R07).
 - Opening: the slot gets an accent fill and its "+" turns 45° into a close "×". `aria-haspopup="dialog"`, `aria-expanded`. Esc, the "×" or a click outside closes it and returns focus to the slot.
-- Content: a search field (`FilterInput`: filters as you type over page name, description and group, together with the filter; matches in the name are highlighted; a clear button; "No pages match" empty state with "clear the search"), an All / Bookmarked filter (`RadioButtonGroup`; Bookmarked lists only the bookmarks of the active app, with an empty state "No <app> bookmarks yet"), and the app's pages as a tree. @grafana/ui has no tree component (checked in v13.3.0: no `role="tree"` component in `packages/grafana-ui`), so the list copies the pattern of Grafana's folder picker (`core/components/NestedFolderPicker/NestedFolderList.tsx`, **Verified**): `role="tree"` / `treeitem` with `aria-level` and `aria-expanded`, an `IconButton` chevron `angle-right` / `angle-down` that expands a page, and one indent level for its sub pages (the core `Indent` component, spacing 2 = 16px). The page that holds the current page starts expanded, as the MegaMenu does. Only one page is expanded at a time: expanding another page collapses the one that was open (owner's decision, 2026-11-15). This is a rule of this popover; Grafana's folder picker keeps several folders open (`foldersOpenState` record, `NestedFolderPicker.tsx:115,200`, **Verified** in v13.3.0). Each row's main area is a toggle (`aria-pressed`) with the bookmark icon and an "In dock" state. While searching or under Bookmarked the list is flat, and a sub page shows "Page ›" before its name, like the folder picker's search results. The dock tooltip of a sub page reads "Page › Sub page". Keys: arrows move, Enter toggles.
+- Content: a search field (`FilterInput`: filters as you type over page name, description and group, together with the filter; matches in the name are highlighted; a clear button; "No pages match" empty state with "clear the search"), an All / Bookmarked filter (`RadioButtonGroup`; Bookmarked lists only the bookmarks of the active app, with an empty state "No <app> bookmarks yet"), and the app's pages as a tree. @grafana/ui has no tree component (checked in v13.3.0: no `role="tree"` component in `packages/grafana-ui`), so the list copies the pattern of Grafana's folder picker (`core/components/NestedFolderPicker/NestedFolderList.tsx`, **Verified**): `role="tree"` / `treeitem` with `aria-level` and `aria-expanded`, an `IconButton` chevron `angle-right` / `angle-down` that expands a page, and one indent level for its sub pages (the core `Indent` component, spacing 2 = 16px). The page that holds the current page starts expanded, as the MegaMenu does. Only one page is expanded at a time: expanding another page collapses the one that was open (owner's decision, 2026-11-15). This is a rule of this popover; Grafana's folder picker keeps several folders open (`foldersOpenState` record, `NestedFolderPicker.tsx:122,215`, **Verified** in v13.3.0). Each row's main area is a toggle (`aria-pressed`) with the bookmark icon and an "In dock" state. While searching or under Bookmarked the list is flat, and a sub page shows "Page ›" before its name, like the folder picker's search results. The dock tooltip of a sub page reads "Page › Sub page". Keys: arrows move, Enter toggles.
 - Capacity: a row of slots shows "<n> of <cap> in the dock". At the cap the add actions are disabled and a warning says "The dock is full". The cap of 6 per app is a **proposal** (open question "maximum bookmarks in the dock").
 - Feedback: a new bookmark lands in the dock group with a short drop-in motion and an accent ring, and its row flashes once (the one motion of this flow; `prefers-reduced-motion` turns it off). The capacity slots update at once. There is no toast and no Undo: removing is the same toggle.
 - Writes `navbar.bookmarkUrls` like every other bookmark toggle; order is append-at-end (Inferred, as the list is ordered).
@@ -813,7 +821,7 @@ Rollback of the package and of the database is not designed yet.
 
 **No grouping by source (decided 2026-11-15).** Apps (S12) is one card grid with every app installed in this Grafana. There are no repository or link group headers and no per-repository "Check for updates"; the single "Check for updates" in the page header checks every app and only reports whether a newer version exists. The preview panel has no Source row. The earlier grouping by source (2026-11-05) is withdrawn.
 
-**Version information (decided 2026-11-15).** S15 has no Updates tab. Its right panel shows a Version block, information only: installed and latest version, the Grafana range the app needs, this Grafana with compatibility, and when versions were last checked. The block also shows the last update (from and to version, date, and whether the checks passed by themselves; decided 2026-11-17). There is no update source, channel, policy, check interval or install button, because Grafana v13.3.0 installs and updates plugins only with `grafana-cli` or the plugin catalog (`InstallPluginCommand` has only `version`, `pkg/api/dtos/plugins.go:73`, **Verified**). The update chip on the S12 card stays.
+**Version information (decided 2026-11-15).** S15 has no Updates tab. Its right panel shows a Version block, information only: installed and latest version, the Grafana range the app needs, this Grafana with compatibility, and when versions were last checked. The block also shows the last update (from and to version, date, and whether the checks passed by themselves; decided 2026-11-17). There is no update source, channel, policy, check interval or install button, because Grafana v13.3.0 installs and updates plugins only with `grafana-cli` or the plugin catalog (`InstallPluginCommand` has only `version`, `pkg/api/dtos/plugins.go:71`, **Verified**). The update chip on the S12 card stays.
 
 ### 10.10 Pages, sub pages and bookmarks (decided 2026-11-06)
 
@@ -931,20 +939,20 @@ The owner chose **Grafana's own icons (Unicons) plus Tabler Icons** for everythi
 
 **Model.** The dock is an ordered list of page and sub page URLs (any nav item URL; never the app home, never a tab). "In dock" means the URL is in `navbar.bookmarkUrls`. "In the menu" means the app has `show.menu` and the page is in the nav tree.
 
-**Where the data lives (Verified).** Preferences exist at three levels. In the app-platform API the resource names are `namespace` (organization-wide), `team-<uid>` and `user-<uid>` (`pkg/registry/apis/preferences/utils/names.go:12-46`). The bookmarks are `spec.navbar.bookmarkUrls`.
+**Where the data lives (Verified).** Preferences exist at three levels. In the app-platform API the resource names are `namespace` (organization-wide), `team-<uid>` and `user-<uid>` (read with `resource.ParseOwnerFromName` in `pkg/registry/apis/preferences/legacy/preferences.go`). The bookmarks are `spec.navbar.bookmarkUrls`.
 
 **What the stock UI does today (Verified).**
 
-- It reads only the user's own resource: `usePinnedItems` lists preferences with `metadata.name=user-<uid>` (`MegaMenu/hooks.ts:38-48`).
-- It writes by patching that same resource with `spec.navbar.bookmarkUrls` through `useUpdatePreferencesMutation` (`hooks.ts:105,121-124`).
+- It reads only the user's own resource: `usePinnedItems` lists preferences with `metadata.name=user-<uid>` (`MegaMenu/hooks.ts:45-55`).
+- It writes by patching that same resource with `spec.navbar.bookmarkUrls` through `useUpdatePreferencesMutation` (`public/app/core/components/AppChrome/MegaMenu/hooks.ts:112,128-131`).
 - It never reads the `namespace` resource for bookmarks, so the stock menu does not apply an organization default (Inferred from the read path).
 
 **Two server-side merges exist, with different rules (Verified by reading).**
 
 | Path | Rule | Source |
 | --- | --- | --- |
-| Legacy service `GetWithDefaults` | Order is organization, teams, user (`ORDER BY user_id ASC, team_id ASC`). A non-nil `bookmarkUrls` **replaces** the earlier value, so an empty non-nil list overrides. | `prefimpl/pref.go:79-81`, `xorm_store.go:52-54` |
-| App-platform route `preferences/merged` (frontend hook `useMergedPreferencesQuery`) | Per field, the first non-nil value wins, using `mergo.Merge` without override; configured defaults fill the rest. | `preferences_merged.go:131-148` |
+| Legacy service `GetWithDefaults` | Order is organization, teams, user (`ORDER BY user_id ASC, team_id ASC`). A non-nil `bookmarkUrls` **replaces** the earlier value, so an empty non-nil list overrides. | `prefimpl/pref.go:79-81`, `pkg/services/preference/prefimpl/xorm_store.go:52-54` |
+| App-platform route `preferences/merged` (frontend hook `useMergedPreferencesQuery`) | Per field, the first non-nil value wins, using `mergo.Merge` without override; configured defaults fill the rest. | `preferences_merged.go:134-151` |
 
 `mergo` treats an empty slice as "not set". If that holds here, an intentionally empty user dock would be filled from the organization list on the merged route. This is **Inferred** from how `mergo` handles empty values and has not been tested.
 
@@ -968,7 +976,7 @@ Why: only client-side resolution can express "this user deliberately emptied the
 
 - Read: the list call used by `usePinnedItems`, widened to return the `namespace` item as well. Whether a normal user's list returns the `namespace` resource is **Not verified**. The merged handler calls `ListPreferences` with no options and merges the result, which suggests it does (Inferred).
 - Write, user: patch `user-<uid>` with `{"spec":{"navbar":{"bookmarkUrls":[...]}}}` using the same mutation as the stock flow (Verified in stock code).
-- Write, organization default: the same patch on the `namespace` resource as an org admin. **Not exercised** (permissions, create-if-missing). The legacy `PUT /api/org/preferences` also carries `navbar` (`pkg/api/dtos/prefs.go:21,38`; stored by `Save`, `pref.go:187-191`) and is not exercised either.
+- Write, organization default: the same patch on the `namespace` resource as an org admin. **Not exercised** (permissions, create-if-missing). The legacy `PUT /api/org/preferences` also carries `navbar` (`pkg/api/dtos/prefs.go:21,38`; stored by `Save`, `pkg/services/preference/prefimpl/pref.go:187-191`) and is not exercised either.
 - Reset to default: remove the user's `navbar` value or delete the user resource. Which one works through the API is **Not verified**.
 - Fallback if the organization write does not work: the default stays computed from `ui.show.dock`, with no write.
 
@@ -976,7 +984,7 @@ Consequences to document for admins:
 
 1. A user who customizes the dock stores a full list. Later organization changes do not reach that user until they reset.
 2. Shells share the user's list: the stock customise flow patches the same `bookmarkUrls`, so bookmarks stay consistent when switching shells (Inferred). The stock menu will not show the organization default.
-3. The stock customise flow keeps hidden items and section order in `localStorage` (per browser, `hooks.ts:50-69`). The dock does not use them.
+3. The stock customise flow keeps hidden items and section order in `localStorage` (per browser, `public/app/core/components/AppChrome/MegaMenu/hooks.ts:57-76`). The dock does not use them.
 4. `userstorage.grafana.app` (SM11) is available for small UI-only per-user settings such as dock position. It is a string-to-string map per user (Verified) and is optional.
 
 ## 12. Backend
@@ -1018,13 +1026,13 @@ Read in the Grafana v13.3.0 source and its bundled docs on 2026-11-17, to design
 | Part | Where | What it does in OSS |
 | --- | --- | --- |
 | Audit package | `pkg/apiserver/auditing/` (`event.go`, `logger.go`, `policy.go`, `noop.go`, `middleware.go`) | Types and interfaces only. Every implementation that OSS wires is a no-op |
-| Kubernetes audit backend | `pkg/registry/apis/wireset.go:47-48` wires `ProvideNoopBackend` and `ProvideNoopPolicyRuleProvider`; `pkg/services/apiserver/service.go:444-445` passes them to the API server config | Events of the Kubernetes-style APIs (`/apis/...`) go to a backend whose `ProcessEvents` drops them |
-| Policy per API group | `APIGroupAuditor.GetPolicyRuleEvaluator()` (`pkg/services/apiserver/builder/common.go:65-70`), collected by `EvaluatorPolicyRuleFromBuilders` (`builder/helper.go:473`) | An API group must opt in. Only dashboards (`pkg/registry/apis/dashboard/register.go:1741`) and provisioning (`pkg/registry/apis/provisioning/register.go:1862 in v13.3.0, `:1870` in v13.3.1`) do, with the default evaluator |
+| Kubernetes audit backend | `pkg/registry/apis/wireset.go:51-52` wires `ProvideNoopBackend` and `ProvideNoopPolicyRuleProvider`; `pkg/services/apiserver/service.go:462-463` passes them to the API server config | Events of the Kubernetes-style APIs (`/apis/...`) go to a backend whose `ProcessEvents` drops them |
+| Policy per API group | `APIGroupAuditor.GetPolicyRuleEvaluator()` (`pkg/services/apiserver/builder/common.go:67-72`), collected by `EvaluatorPolicyRuleFromBuilders` (`builder/helper.go:469`) | An API group must opt in. Only dashboards (`pkg/registry/apis/dashboard/register.go:1711`) and provisioning (`pkg/registry/apis/provisioning/register.go:1752`) do, with the default evaluator |
 | Default policy | `NewDefaultGrafanaPolicyRuleEvaluator` (`policy.go`) | Skips non-resource and `watch` requests, and requests from the privileged loopback group (to avoid duplicates from `/api` calls). Level Metadata; RequestResponse for `create` (to get the new object's name). Logs only at stage ResponseComplete |
 | Event shape | `auditing.Event` (`event.go`) | `namespace`, `observedAt` (RFC3339Nano, UTC), `subjectUID`, `verb`, `object`, `apiGroup`, `apiVersion`, `resource`, `subResource`, `outcome` (`success`, `failure_unauthorized`, `failure_not_found`, `failure_generic`, `unknown`), `extra` (map). It can be written as JSON (`MarshalJSON`) or as key-value pairs (`KVPairs`, with `audit=true`) |
 | Logger interface | `auditing.Logger` (`logger.go`): `Log(Sinkable)`, `Close()`, `Type()`; `FromContext(ctx)` | `DefaultLogger = &NoopLogger{}`. A real logger can be put in the request context or set as the default |
-| Service identity | `HTTPInjectAuditAnnotationMiddleware` (`middleware.go`, used in `builder/helper.go:101`) | Adds the innermost service identity to the audit event, so a backend can suppress service-to-service noise |
-| Feature flag | `auditLoggingAppPlatform` (`pkg/services/featuremgmt/registry.go:822`, public preview, on) | Turns on audit hooks for the app platform. In OSS the hooks still lead to the no-op backend |
+| Service identity | `HTTPInjectAuditAnnotationMiddleware` (`middleware.go`, used in `builder/helper.go:93`) | Adds the innermost service identity to the audit event, so a backend can suppress service-to-service noise |
+| Feature flag | `auditLoggingAppPlatform` (`pkg/services/featuremgmt/registry.go:897`, public preview, on) | Turns on audit hooks for the app platform. In OSS the hooks still lead to the no-op backend |
 | Configuration | `conf/defaults.ini` | OSS has no `[auditing]` section at all |
 | Loki clients | `pkg/components/loki/lokihttp`, `pkg/components/loki/lokigrpc` (derived from Promtail, see its `README`) | Push clients with batching, tenant ID and Prometheus metrics. No OSS code calls them; they are imported for the Enterprise build (`pkg/extensions/enterprise_imports.go`). We can reuse them |
 | Rotating file writer | `pkg/infra/log/file.go` (`FileLogWriter`), settings `[log.file]` | Rotation by lines, size and day, and deletion after `max_days` (default 7). Used for the server log; reusable for an audit file |
@@ -1073,14 +1081,14 @@ These follow Grafana's behaviour, so our module can later sit next to Enterprise
 One-time setup: `upstream` remote (push URL disabled) and `git config rerere.enabled true`.
 
 **Every Grafana release** (patch 13.3.1 → 13.3.2, or minor 13.3.x → 13.4.0): one `update/<tag>` branch from `orbit` and one pull request. Nothing is rebased and the default branch stays `orbit`. Procedure for agents: the `orbit-upstream-update` skill.
-1. `git fetch upstream tag v13.3.2 --no-tags`; read the release notes. Look for changes to the chrome, navigation, Preferences and plugin loading.
+1. `git fetch upstream tag v13.3.2 --no-tags`; run `node .orbit/scripts/check-grafana.mjs --to v13.3.2` and read the release notes. Give the owner the result before merging.
 2. `git switch -c update/v13.3.2 orbit`; save the list of our files: `node .orbit/scripts/list-ours.mjs > /tmp/orbit-ours.list`.
 3. Merge the tag without solving conflicts: `git merge --no-ff --no-commit v13.3.2`, then `git read-tree --reset -u v13.3.2` (every file equals the tag), then restore our files (`xargs -0 git checkout HEAD -- < /tmp/orbit-ours.list`) and re-apply each seam as a patch from `<old base>..HEAD`. Set `"base": "v13.3.2"` in `.orbit/seams.json` and commit the merge. **Verified 2026-11-19** on a copy of Orbit at v13.2.6 merged with v13.3.1: a plain merge gave 245 conflicts, all in Grafana's files; with this method the result had two parents, 0 Grafana files different from the tag, our files unchanged, and `check-seams` passed. Re-applying a non-empty seam patch is Not verified yet (no seam is written).
 4. Drift guard: `node .orbit/scripts/check-seams.mjs`. It must report no modified upstream file outside `.orbit/seams.json`. A wrong `<old base>` turns a seam patch into a revert of Grafana's code; this check catches it (seen in the same test).
 5. Boundary and namespace checks: `node .orbit/scripts/check-boundaries.mjs`, `node .orbit/scripts/check-namespace.mjs`.
 6. Contract tests: run the tests under `public/app/orbit/__tests__/contract`. A failure points at one `upstream/` function; fix the adapter, not the callers.
-7. **Parity watch**: `git diff <old base> <new tag> -- public/app/core/components/AppChrome/ public/app/routes/ public/app/AppWrapper.tsx pkg/services/navtree/`. Triage every difference against the parity table (section 9.2) and the nav tree contract tests.
-8. `make gen-go` must leave `pkg/server/wire_gen.go` unchanged; `go test ./pkg/orbit/...`; typecheck, lint and Jest with the package manager of the new tag (`yarn` on 13.3, see `packageManager` in `package.json`).
+7. **Parity watch**: `node .orbit/scripts/check-grafana.mjs --from <old base> --plan` lists, part by part, what changed (`!`) and what is gone (`✘`). Fix every ✘, and write the plan to `.orbit/docs/updates/<tag>.md`. Rules: `.claude/rules/orbit-update.md`. Example: `.orbit/docs/updates/v13.4.0.md`.
+8. `make gen-go` must leave `pkg/server/wire_gen.go` unchanged; `go test ./pkg/orbit/...`; typecheck, lint and Jest with the package manager of the new tag (`packageManager` in `package.json`; pnpm since 13.4).
 9. Optional test build: a release candidate tag on the update branch (`v13.3.2+orbit.1.rc.1`); `orbit-release.yml` builds its image.
 10. Playwright smoke test against a built instance: sign in, home, dashboards list, open a dashboard, apps view, bookmark a page, check it shows in the dock, reload and check it persists, toggle the stock shell on and off.
 11. Pull request into `orbit`, merged with **a merge commit**, never squashed. Then release `v13.3.2+orbit.1` with the `orbit-release` skill. Default branch, rulesets and settings do not change.
@@ -1093,6 +1101,7 @@ For a patch release, steps 7 and 10 can be short: the diff is small. For a minor
 | --- | --- | --- |
 | Seam allow-list (`.orbit/scripts/check-seams.mjs`) | Every changed path outside `public/app/orbit/`, `pkg/orbit/`, `.orbit/` and new fork workflow files must be listed in `.orbit/seams.json` with a maximum number of changed lines. Files under `generated` (only `pkg/server/wire_gen.go`) must equal the output of `make gen-go`. Deleted or renamed upstream files fail. | Accidental upstream edits |
 | Import boundaries (`.orbit/scripts/check-boundaries.mjs`) | Rules in section 8 | Leaking Grafana internals into the overlay |
+| Grafana contracts (`.orbit/scripts/check-grafana.mjs`) | Everything in `.orbit/contracts.json` is still in Grafana's files at the base tag: frontend, backend and infrastructure | An update that silently removes what Orbit relies on |
 | Contract tests | One per `upstream/` function | Silent breakage on upgrade |
 | Deletable check | Remove `public/app/orbit/`, `pkg/orbit/`, `.orbit/` and our AI files (section 13.6), revert the seam commits (SM01, SM06, SM13, SM14) and regenerate `wire_gen.go`; `git diff --quiet <base tag>` must pass | Hidden coupling to upstream files |
 | Namespace check (`check-namespace.mjs`) | No upstream path, `.ini` section, table, route or skill named `orbit` (section 13.4) | A future upstream collision with our name |
@@ -1163,7 +1172,7 @@ Three version numbers, kept apart.
 | Orbit API version (what apps depend on) | SemVer | `1.4.0` | `.orbit/VERSION`, embedded into `pkg/orbit` and `public/app/orbit` from our own files |
 | Each app | SemVer of its own | `0.4.0` | `plugin.json` `info.version` |
 
-**Why Grafana's version stays exactly upstream (Verified).** The build sets it from `BUILD_VERSION` (`Makefile:27`, `-X main.version`). Grafana sends it to the plugin catalog as the `grafana-version` header to choose compatible plugin versions (`pkg/plugins/repo/client.go:218-219`, the value comes from `cfg.BuildVersion`, `pkg/services/pluginsintegration/pluginconfig/config.go:138`), and an app's `grafanaDependency` range is checked against it. Grafana uses the Masterminds/semver library (`go.mod:64-65`).
+**Why Grafana's version stays exactly upstream (Verified).** The build sets it from `BUILD_VERSION` (`Makefile:27`, `-X main.version`). Grafana sends it to the plugin catalog as the `grafana-version` header to choose compatible plugin versions (`pkg/plugins/repo/client.go:255-256`, the value comes from `cfg.BuildVersion`, `pkg/services/pluginsintegration/pluginconfig/config.go:154`), and an app's `grafanaDependency` range is checked against it. Grafana uses the Masterminds/semver library (`go.mod:64-65`).
 
 **Why `+orbit.<n>` and not `-patch.<n>` or `-custom.<n>`.** In SemVer, anything after `-` is a pre-release: `13.3.0-patch.4` sorts before `13.3.0`, and semver libraries leave pre-releases out of ranges such as `>=13.0.0`. "patch" is also the name of the third SemVer number. Anything after `+` is build metadata and is ignored when versions are compared, so `13.3.0+orbit.4` counts as Grafana 13.3.0. This is the usual pattern for a distribution built on an upstream release (for example k3s tags `v1.28.3+k3s1`). Docker tags cannot contain `+`, so images use `-orbit.<n>`.
 
@@ -1205,7 +1214,7 @@ Three version numbers, kept apart.
 Tests:
 
 - Write tests for new functionality (`AGENTS.md`). The repository has a `frontend-testing-strategy` skill with its conventions; apply it when the tests are written.
-- Run Jest once with `yarn jest --no-watch <path>` (the `yarn test` script watches by default).
+- Run Jest once with `pnpm exec jest --no-watch <path>` (the `pnpm test` script watches by default).
 - Whether the root Jest configuration discovers tests under `public/app/orbit/` is **Not verified** (expected yes, because the folder is under `public/app`). Check in v0.1.
 - Contract tests use the real upstream modules wherever possible, not mocks. Their job is to fail when upstream changes.
 - Custom e2e selectors live in `orbit/` (their own selectors file), so the shared `@grafana/e2e-selectors` package is not edited.
@@ -1225,18 +1234,18 @@ Tests:
 | RK07 | `@grafana/runtime/internal` is not a public API | Inferred risk | Isolated in `upstream/plugins.ts`; contract test per upgrade | every upgrade |
 | RK08 | Chrome behaviour drifts between tags | Verified (`AppChrome.tsx` already differs on `main`) | Parity watch in the runbook | every upgrade |
 | RK09 | Nav tree shape drifts | Verified (`applinks.go`, 96 lines) | Nav tree contract tests | every upgrade |
-| RK10 | `StrictMode` on `main` | Verified | StrictMode-safe code; tests wrapped in StrictMode | v0.1 onward |
+| RK10 | `StrictMode` around the whole page since v13.4.0 (`AppWrapper.tsx:136`) | Verified | StrictMode-safe code; tests wrapped in StrictMode | v0.1 onward |
 | RK11 | Enterprise loader volatility | Verified | Avoided by design (section 7). Do not create any `extensions/index.ts` under `public/app/`, because the v13.3.0 loader matches that name anywhere. | permanent |
 | RK12 | Churn numbers come from `main`, not from tags | Known limit | Recompute on tags during the rehearsal | v0.6 |
 | RK13 | Jest, `tsconfig` and the bundler (rspack) pick up `public/app/orbit` | Not verified | Run them | v0.1 |
 | RK14 | Licensing and trademark: Grafana is AGPL-3.0-only by default (`LICENSING.md`; some packages Apache-2.0). Offering a modified version to users over a network carries a source-offer duty. Trademark rules for forks were not researched. | Not legal advice | Legal review before any external release | v0.6 |
 | RK15 | Cost of one `ui.json` fetch per app and the bundle size of the overlay | Not measured | Measure | v0.6 |
 | RK16 | Accessibility parity of the new shell | Not verified | Keyboard and screen-reader audit | v0.2, v0.6 |
-| RK18 | Several stock top-bar parts have no place in the custom top bar (OD5) | Verified (`SingleTopBar.tsx:91-118`, R01) | Owner decision, then update the parity table | v0.2 |
+| RK18 | Several stock top-bar parts have no place in the custom top bar (OD5) | Verified (`SingleTopBar.tsx:133-160`, R01) | Owner decision, then update the parity table | v0.2 |
 | RK19 | Built-in apps: grouping and names of Grafana's own sections are not defined (OD13) | Not verified | Decide, then add contract tests on the nav section ids | v0.4 |
 | RK20 | Per-bookmark options cannot be stored in `bookmarkUrls` (OD8) | Verified for the data type | Option A in section 11 | v0.3 |
 | RK21 | Header geometry and dock clearance are undecided (OD6, OD7) | Design | Owner decision | v0.2 |
-| RK22 | App health can be read only for an app that is enabled in Grafana's plugin settings | Verified (`api.go:437`, `plugin_checks.go:13`) | **Resolved 2026-11-16**: health runs after Enable (section 10.9) | v0.4 |
+| RK22 | App health can be read only for an app that is enabled in Grafana's plugin settings | Verified (`pkg/api/api.go:434`, `plugin_checks.go:13`) | **Resolved 2026-11-16**: health runs after Enable (section 10.9) | v0.4 |
 | RK23 | A lifecycle kept only in the frontend can be bypassed through Grafana's own endpoints; "hidden page" and "hidden button" are not access control | Design | Server-side state and gates (T6); permissions decide access | v0.4 |
 | RK24 | `pkg/orbit` registration: the SM13 provider line and the regenerated `wire_gen.go` build, and the SM14 migration creates `orbit_*` tables on a new database and on an upgraded one | Pattern Verified (query history); our lines Not verified | Build the module in the v0.4 spike; run Grafana's migration tests on SQLite, MySQL and PostgreSQL; rebase onto a newer tag once to see the conflict surface | v0.4 |
 
@@ -1363,6 +1372,7 @@ Revision 4 (2026-11-04):
 93. 2026-12-10: C23 on the app pages and in the Prototype (design/c23-app-headers, approved by the owner on the live canvas, version 1796898288-fd84). The view components C17 AppManageView, C20 AppLifecycleView, C12 AppsView and C08 DockPagesView mount C23 in place of their own headers, so S11, S12, S15, S16, S18, S21 and the same views of S23 share one page header; this closes the open item of note 92. C23 gains the app icon (the C13 icons, 32px, next to the title), a StatusChip and an update note in the subtitle, the real LifecycleActionButton, button icons and a warning counter on a tab. On S15 the tabs run over the full width, above the content and the right panel, as on Grafana's plugin page. The header's primary button is white, as section 10.11 says (it was blue); other primary buttons drawn on the templates, such as Save, are still blue. Home and app content pages of S23 have no page header; dashboards keep their own toolbar. Correction to note 92: the templates that mount C23 are P03, P05, P06 and P07.
 94. 2026-12-10: Grafana base v13.4.0 (update/v13.4.0; from v13.3.1). Grafana's files equal the tag; no seam is written yet, so none was re-applied. Verified by comparing the two tags: the package manager is now pnpm 12 and Node 26 (`package.json`, `.nvmrc`), so the `yarn` commands in this document are out of date; `AppChromeService` gains `sidePanel` and `megaMenuPeek` and loses `fullscreenWorkspace` and `onToggleKioskMode` (SM02); a new `SectionSidePanel` in `RoutesWrapper.tsx` fills that side panel for Administration behind a feature flag, so `AppShell` must draw `sidePanel` or those pages lose their section menu; the SM01 spot in `RoutesWrapper.tsx` is unchanged; the stock menu reads the nav tree with `useNavTree` instead of `state.navBarTree`; `pkg/registry/apis/preferences/utils/names.go` (SM08) is gone; of the 34 exact `file:line` references in this document, 18 no longer point at the same line. Not done: correcting those references, the parity table (9.2), and the smoke test of 13.2 step 10.
 95. 2026-12-11: dark blue frame and blurred glass (design/frame-dark-blue, approved by the owner on the live canvas, version 1796985765-e55a). Replaces the look in revision 90: the C21 banner is a dark blue gradient instead of orange and pink, and the main container is dark glass (rgba(10,11,14,.45), border rgba(255,255,255,.10), blur 40px) instead of a solid surface. C02 TopBar: the Orbit icon, search and add button use the same glass at blur 16px; the icon loses its white tile. On board C21 the Dock is centred again (the board lacked the `.dkh` host the screens have). The frame rules reach the 24 framed screens through `tools/lc_frame.py`; layout, behaviour and the Dock itself do not change. R06 and R09 still draw the old top bar by hand (open item X1).
+96. 2026-12-11: this document read against Grafana v13.4.0 (DOC-61), and a checker for updates (UPD-60). New: `.orbit/contracts.json`, `.orbit/scripts/check-grafana.mjs` (in CI), `.claude/rules/orbit-update.md`, `.orbit/docs/updates/v13.4.0.md`. Corrected: every `file:line` reference outside sections 7 and 17, the state fields (9.1), the parity tables (9.2, 9.2.1), `pnpm` commands. Closed: OD3, because v13.4.0 has no fullscreen workspace in the frame. New findings: the SM04 hooks must not be called while `orbit/entry` loads (section 6); Orbit must replace the header height and draw the page anchors (9.2). Correction to note 94: `onToggleKioskMode` is still there, as a method of `AppChromeService` (`:272`). Also fixed: `check-namespace.mjs` never checked Grafana's file names, because the list was larger than Node's output limit (BUG-59); with the fix it passes. Read in the source only; nothing was built or run.
 
 ## 18. Security and performance
 
@@ -1375,7 +1385,7 @@ Status labels here are **Proposed**: they are design rules for the code that wil
 | Manifest is untrusted input | `ui.json` comes from a plugin directory. Parse it by hand, ignore unknown keys, reject a body over a fixed size (proposal: 64 KB), render every string as text (no `dangerouslySetInnerHTML`). | Proposed |
 | `accent` | Accept only `#rgb` or `#rrggbb` before the value reaches a CSS variable. A contrast check is also needed (standard still open, section 10.7). | Proposed |
 | Icons and logos | Icons are Grafana icon names only in v1. Logos come from `info.logos.small` through the plugin's own static route. No external URLs. | Proposed |
-| Bookmarked URLs | `bookmarkUrls` is user-controlled text. Accept only same-origin paths that start with a single `/`; reject `javascript:` and absolute URLs. Render with `TextLink` (the repository lint rule `@grafana/no-plain-links` is an error, `eslint.config.js:241`). | Proposed; lint rule Verified |
+| Bookmarked URLs | `bookmarkUrls` is user-controlled text. Accept only same-origin paths that start with a single `/`; reject `javascript:` and absolute URLs. Render with `TextLink` (the repository lint rule `@grafana/no-plain-links` is an error, `eslint.config.js:240`). | Proposed; lint rule Verified |
 | Authorization | The overlay never decides who may see a page. Visibility comes from the nav tree that the server builds for the request's user (Inferred, section 10.5). A bookmark to a URL that is not in the tree is hidden and kept, not deleted. | Inferred |
 | Org default write | Only an organization admin may write the `namespace` Preferences resource. The server must enforce it; the UI only hides the control. Behaviour is not exercised yet. | Not verified (RK04) |
 | Kill switch | The local override changes only which view renders for that browser. It grants nothing. | Proposed |
@@ -1403,7 +1413,7 @@ Nothing below has been measured (RK15). No budget number is claimed; v0.6 sets b
 
 | Environment | What runs | Shell default | Plugins | Notes |
 | --- | --- | --- | --- | --- |
-| Development | `make run` and `yarn start` (`AGENTS.md`) | New shell on | Local app plugins; unsigned loading is controlled by `allow_loading_unsigned_plugins` in `conf/defaults.ini` | Development-only settings must not be copied to staging or production |
+| Development | `make run` and `pnpm start` (`AGENTS.md`) | New shell on | Local app plugins; unsigned loading is controlled by `allow_loading_unsigned_plugins` in `conf/defaults.ini` | Development-only settings must not be copied to staging or production |
 | CI | Lint, typecheck, Jest, contract tests, seam, boundary and deletable checks, Playwright smoke test on a built instance | Both values are tested | Reference app plugin | Runs on every pull request |
 | Staging | A built image tagged as a release candidate of `<upstream tag>+orbit.<n>` | New shell on | Same plugin set as production (recommended), signed | Where the upgrade rehearsal runs |
 | Production | A released image | Decided at release (OD11) | Signed plugins unless policy says otherwise (RK06) | The stock shell stays reachable until v1 is declared stable |
@@ -1424,7 +1434,7 @@ Everything the document cannot settle alone. "Recommended" is my proposal, not a
 | --- | --- | --- | --- | --- |
 | OD1 | Kill switch mechanism | A: build-time default plus local override. B: legacy `[feature_toggles]` key. C: real OpenFeature flag. | A, with B kept ready in `upstream/flags.ts` | v0.1 |
 | OD2 | Team-level bookmarks | Ignore in v1, or resolve user, team, org | Ignore in v1 | v0.3 |
-| OD3 | Fullscreen workspace | Render the upstream shell while it is active, or support it in `AppShell` | Delegate to the upstream shell | v0.2 |
+| OD3 | Fullscreen workspace | **Closed 2026-12-11:** Grafana v13.4.0 removed it from the frame; it is now a page of the Assistant app (section 9.2) | Closed | v0.2 |
 | OD4 | Version slicing (section 16) | Approve, or change | Approve, then derive `ROADMAP.md` | Now |
 | OD5 | Places for the top-bar parts that have none (Help, page actions, scopes selector, extension items, conditional buttons, second header level; section 9.2) | Top bar, breadcrumb row, page, or a menu | Design decision for the owner | v0.2 |
 | OD6 | Header geometry | The design's shell (63px top bar plus 36px breadcrumb row, per R06) versus the "40/48px height" row marked "Decision needed" in R01 | Owner to confirm | v0.2 |
@@ -1447,7 +1457,7 @@ Everything the document cannot settle alone. "Recommended" is my proposal, not a
 | OD24 | Contract for app self-tests | **Decided 2026-11-17 (owner accepted the proposal):** two kinds. Before Enable our module runs checks that need no app backend: the manifest is valid, the routes and pages it declares exist in `plugin.json`, the data sources it needs exist and answer. After Enable the app may offer backend self-tests through one standard resource route; they run in Manage › Health and on "Run checks" | Decided; route name and result format to define with the reference app | v0.4 |
 | OD25 | Contract for app migrations | Follows OD28 (a): the manifest declares the schema version the app needs; our module compares it with the stored version (OD23 table) and shows Migration required. The app runs its own migration after Enable, while in maintenance mode. No rollback promise in v1 | Proposal, to confirm with the reference app | v0.4 |
 | OD26 | Card statuses | Whether every transitional state (Initializing, Validation in progress, Migration in progress, Updating / Uninstalling) gets its own card status, and the exact labels and recovery actions | Keep all 13 as drawn on R10 until the first build shows which are visible long enough to matter | v0.4 |
-| OD27 | Activity (user audit) in Manage | **Decided 2026-11-17 (owner): not in v1.** Checked twice in Grafana v13.3.0: OSS has no audit log. The audit backend and logger are no-ops (`pkg/apiserver/auditing/noop.go`, `logger.go`: `DefaultLogger = &NoopLogger{}`), wired in `pkg/registry/apis/wireset.go:47-48`; the Enterprise build only imports the package (`pkg/extensions/enterprise_imports.go:162`, a blank import); its real backend is not in this repository. Per the bundled docs, Enterprise writes files or Loki, not tables (details in section 12.1). What OSS does have is not an audit: request logging (`router_logging`, off by default) writes each request with `userId`, `orgId` and `uname` to the server log only (`pkg/middleware/loggermw/logger.go`, `contexthandler.go:154`); dashboard versions, annotations, alert state history, query history and login attempts each cover one feature. The Activity tab is removed from S15. The app's own logs stay in the server logs | Decided | v0.4 |
+| OD27 | Activity (user audit) in Manage | **Decided 2026-11-17 (owner): not in v1.** Checked twice in Grafana v13.3.0: OSS has no audit log. The audit backend and logger are no-ops (`pkg/apiserver/auditing/noop.go`, `logger.go`: `DefaultLogger = &NoopLogger{}`), wired in `pkg/registry/apis/wireset.go:51-52`; the Enterprise build only imports the package (`pkg/extensions/enterprise_imports.go:181`, a blank import); its real backend is not in this repository. Per the bundled docs, Enterprise writes files or Loki, not tables (details in section 12.1). What OSS does have is not an audit: request logging (`router_logging`, off by default) writes each request with `userId`, `orgId` and `uname` to the server log only (`pkg/middleware/loggermw/logger.go`, `contexthandler.go:154`); dashboard versions, annotations, alert state history, query history and login attempts each cover one feature. The Activity tab is removed from S15. The app's own logs stay in the server logs | Decided | v0.4 |
 | OD30 | One audit log for the whole fork | Added 2026-11-17 (owner): a later, global feature, not an apps feature. Follow Grafana's behaviour (section 12.1): records written to rotating files and optionally to Loki, not to database tables; retention by file rotation or by Loki; the same JSON fields as Grafana Enterprise; its own isolated module, settings section and one wiring line, off by default, and switched off when Grafana Enterprise auditing is used. Per-object views (such as an app's Activity) read from Loki | Open, after v1 | later |
 | OD31 | What happens after an app update | **Decided 2026-11-17 (owner):** classify the change (A same version, B simple update, C needs an admin, D new schema, downgrade) instead of returning every updated app to Not initialized; B passes by itself; C and D use maintenance mode (section 10.9, S21) | Decided | v0.4 |
 | OD32 | Icon pack for apps, pages and menu items | **Decided 2026-11-17 (owner):** Grafana's own icons (Unicons, 317 usable names) plus Tabler Icons (MIT), with one icon picker and prefixed names (section 10.12). Font Awesome was considered: its Classic Regular style is mostly Pro, Free Solid is filled and needs CC BY 4.0 attribution, and Pro cannot be included in an open-source project | Decided | v0.4 |
@@ -1531,7 +1541,7 @@ Source: the design canvas (36 boards: R01-R11, S01-S21 without S05, S09 and S17,
 
 Sources:
 
-- Grafana v13.3.0 source tree (checkout of the tag) for every `file:line` reference.
+- Grafana v13.3.0 source tree (checkout of the tag), and v13.4.0 since revision note 96, for every `file:line` reference.
 - Upstream `main` at `578a5dbc8` (2026-11-03), from a blobless clone limited to history since 2025-11-03, for churn and the dry run.
 - `git ls-remote` for branch and tag names (`main`, `release-13.0.x`, tags up to `v13.3.0`).
 - Grafana UI Storybook (https://developers.grafana.com/ui/latest/index.html?path=/docs/docs-overview-intro--docs), the reference for components and design language (section 4.1).
@@ -1541,7 +1551,7 @@ Method:
 
 - **Churn**: number of commits that touched each path in that clone over one year and over the last 90 days. The clone is shallow, so counts can be off by one at the boundary.
 - **Dry run**: `git show main:<path>` compared with the v13.3.0 file using `diff`, counting changed lines.
-- **Line numbers**: read from the v13.3.0 files at the time of writing.
+- **Line numbers**: read from the v13.3.0 files at the time of writing, moved to v13.4.0 in revision note 96.
 - **Completeness audit (revision 2)**: the document was checked against the design boards R01, R02, R03, S13 and P01 (and parts of R06, R07, S11), and against the top-bar code. The gaps found are listed in section 17.
 
 Files opened for this document (non-exhaustive): `RoutesWrapper.tsx`, `AppWrapper.tsx`, `routes.tsx`, `app.ts`, `AppChrome.tsx`, `TopBar/SingleTopBar.tsx`, `AppChromeService.tsx`, `AppChromeExtensionPoint.tsx`, `MegaMenu/hooks.ts`, `Branding.tsx`, `i18next.config.ts`, `eslint.config.js`, `navtree.go`, `navtree/models.go`, `applinks.go`, `hooks.go`, `plugins.go`, `api.go`, `pref.go`, `xorm_store.go`, `model.go`, `dtos/prefs.go`, `preferences.cue`, `preferences_merged.go`, `utils/names.go`, `featuremgmt/service.go`, `manager.go`, `bootdata.go`, `config.ts`, `legacyFeatureToggles.ts`, `internal/openFeature/index.ts`, `pluginMeta/apps.ts`, `userStorage.tsx`, `no-restricted-syntax.cjs`, `Dockerfile`, `Makefile`, `conf/defaults.ini`, `AGENTS.md`, `LICENSING.md`.

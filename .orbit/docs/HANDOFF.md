@@ -1,16 +1,16 @@
 # Orbit handoff
 
-Read this first in a new session. It replaces the design chat on claude.ai (2026-10-31 to 2026-11-19), which cannot be moved. Details and every decision: `ARCHITECTURE.md` (revision notes 1-86).
+Read this first in a new session. It replaces the design chat on claude.ai (2026-10-31 to 2026-11-19), which cannot be moved. Details and every decision: `ARCHITECTURE.md` (revision notes 1-96).
 
 ## What Orbit is
 
 A fork of Grafana OSS (`github.com/amirtaherkhani/orbit`, public) for a production-line monitoring product. It replaces Grafana's frame (side menu, top bar) with a new shell: a dock, a menu sheet, an app switcher and a breadcrumb. It adds **apps** (Grafana app plugins with an Orbit lifecycle: Initialize, Review, Setup, Validate, Enable, Migrate) and page **bookmarks**. Grafana itself stays as shipped: our code is in `public/app/orbit/` and `pkg/orbit/`, and Grafana files change only at the seams in `.orbit/seams.json`.
 
-## Where it stands (2026-11-19)
+## Where it stands (2026-12-11)
 
 | Area | Status |
 | --- | --- |
-| Architecture (`ARCHITECTURE.md`) | ✔ Written and checked against Grafana v13.3.0; cited files compared with v13.3.1 (51 of 52 identical, one line number moved) |
+| Architecture (`ARCHITECTURE.md`) | ✔ Read against Grafana v13.4.0 (revision note 96). What the update changes, part by part: `updates/v13.4.0.md` |
 | Design canvas, 62 boards on six pages (claude.ai) | ✔ Done for this phase; source in `.orbit/design/`, live version in `.orbit/artifacts.json` |
 | Architecture map (claude.ai) | ✔ Current to revision note 85 (version `1795095482-b6a7`); source in `.orbit/map/` |
 | Repository rules, skills, hooks, CI | ✔ In `orbit` (PR #1, #2); guard has 69 passing tests; `orbit-ci / guards` ran green on PR #1 and #2 |
@@ -24,7 +24,7 @@ A fork of Grafana OSS (`github.com/amirtaherkhani/orbit`, public) for a producti
 2. v0.4 spike: `pkg/orbit` wiring (SM13, SM14) and `orbit_app_lifecycle`; prove RK24 on SQLite, MySQL and PostgreSQL.
 3. Write the deletable check script and the contract-test folder (`public/app/orbit/__tests__/contract`), both described in 13.3 but not written.
 
-Open decisions with the version that needs them: ARCHITECTURE.md section 20 (OD1, OD3-OD9, OD13, OD16, OD19, OD22, OD25, OD26, OD30). Unverified items: section 15 (RK01-RK24).
+Open decisions with the version that needs them: ARCHITECTURE.md section 20 (OD1, OD4-OD9, OD13, OD16, OD19, OD22, OD25, OD26, OD30). Unverified items: section 15 (RK01-RK24).
 
 ## How the owner works (keep doing this)
 
@@ -49,7 +49,7 @@ Claude Code in a Terminal session (signed in with `/login`) reads and publishes 
 
 ## Known gaps
 
-- The architecture map's footer and some board tags say "v13.3.0": correct for what was checked; the line itself is now based on v13.3.1.
+- Some board tags say "Verified in v13.3.0": correct for what was read then; `check-grafana.mjs` checks at each update what Orbit relies on.
 - `orbit-ci.yml` has no deletable check yet, and actions are pinned to major versions, not commit SHAs.
 - Design tools need Python 3.13 with `playwright` and `Pillow` (`.orbit/docs/README.md`, Tools); they run through `sh .orbit/design/tools/py`, never with an activated environment.
 - One-off scripts in `.orbit/design/tools/oneoff/` were used once (ID rename, 2026-11-17) and are kept for the record; do not run them.
