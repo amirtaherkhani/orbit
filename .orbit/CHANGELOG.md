@@ -31,6 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - Work branches are pushed and their pull requests into `orbit` opened without asking, once every check passes; PR titles are checked by the guard. Tags, releases, settings and merges still need the owner.
 
 ### Fixed
+- The Claude app can save its auto-verify setting: `.claude/launch.json` is in the repository, with auto-verify on.
 - The guard and the seam check accept `.claude/launch.json`, where the Claude app saves its auto-verify setting; the owner approves each agent edit.
 - The weekly Grafana release check no longer fails when issues are off: it reports in its run summary.
 - The release workflow no longer fails on every push: its tag pattern was invalid.
