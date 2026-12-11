@@ -11,11 +11,13 @@ export const OURS = [
   '.orbit/',
   '.claude/skills/orbit-',
   '.claude/rules/orbit-',
+  '.claude/launch.json',
   '.github/workflows/orbit-',
 ];
 // Files of ours that only change with the owner's approval (they define the rules themselves).
 export const OURS_GUARDED = [
   '.claude/settings.json',
+  '.claude/launch.json',
   '.claude/rules/',
   '.orbit/scripts/',
   '.orbit/seams.json',

@@ -10,6 +10,7 @@ Design and architecture work for a custom UI layered on **Grafana v13.3.1** (che
 | --- | --- |
 | `.orbit/design/project/` | The design canvas: `canvas.json` (board positions, row titles, order) and 36 board files (`*.dc.html`; R01-R11, S01-S21 without S05, S09 and S17, P01-P07). Same files as the live claude.ai artifact (`.orbit/published/`, `.orbit/artifacts.json`). |
 | `.orbit/docs/ARCHITECTURE.md` | Overlay architecture, upstream sync, apps model, seams, risks, open decisions (OD1 onwards), revision notes, and a traceability table from boards to modules (section 21). |
+| `.orbit/docs/TASKS.md` | Task IDs, issues and statuses explained. |
 | `.orbit/design/tools/` | The build chain for the generated boards (`build_all.sh`) and its helpers; base files in `.orbit/design/pre_lifecycle/`. One-off scripts in `tools/oneoff/`: do not run. |
 | `.orbit/map/` | The architecture map builder (`build_map.py`). |
 | `.orbit/scripts/`, `.claude/`, `.github/workflows/orbit-*` | Guards, agent rules and skills, hooks, CI. See `.claude/rules/orbit-git.md`. |

@@ -86,6 +86,7 @@ const cases = [
   ['deny', 'Edit', { file_path: join(repo, 'pkg/server/wire_gen.go') }, null],
   ['ask', 'Edit', { file_path: join(repo, 'public/app/routes/RoutesWrapper.tsx') }, null],
   ['ask', 'Edit', { file_path: join(repo, '.claude/settings.json') }, null],
+  ['ask', 'Edit', { file_path: join(repo, '.claude/launch.json') }, null],
   ['ask', 'Edit', { file_path: join(repo, '.orbit/seams.json') }, null],
   ['allow', 'Write', { file_path: join(repo, 'public/app/orbit/shell/AppShell.tsx') }, null],
   ['allow', 'Write', { file_path: join(repo, 'pkg/orbit/service.go') }, null],

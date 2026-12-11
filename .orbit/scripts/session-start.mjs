@@ -14,7 +14,7 @@ const dirty = (git(['status', '--porcelain'], root) || '').split('\n').filter(Bo
 const tags = (git(['tag', '--list', 'v[0-9]*', '--sort=-v:refname'], root) || '').split('\n').filter((t) => t && !t.includes('+orbit') && !/-/.test(t));
 const newest = tags[0];
 const lines = [
-  'Orbit project (Grafana fork). Rules: .claude/rules/orbit-*.md. Skills: orbit-git-workflow, orbit-upstream-update, orbit-seam-change, orbit-release, orbit-artifacts-sync.',
+  'Orbit project (Grafana fork). Rules: .claude/rules/orbit-*.md. Skills: orbit-git-workflow, orbit-upstream-update, orbit-seam-change, orbit-release, orbit-artifacts-sync, orbit-task-board.',
   `Branch: ${branch}${dirty ? ` (${dirty} uncommitted change(s))` : ''}. Grafana base: ${seams.base ?? 'unknown'}.`,
 ];
 if (PROTECTED_BRANCH.test(branch) || branch === 'HEAD') {
