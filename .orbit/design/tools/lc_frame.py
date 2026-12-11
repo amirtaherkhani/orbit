@@ -13,13 +13,13 @@ FRAME_CSS=(MARK+
  '.a{position:relative!important;height:900px!important;min-height:0!important;padding:0!important;background:#0a0b0e!important;overflow:hidden}'
  '.s{position:relative;z-index:1;height:900px!important;min-height:0!important;padding:12px 16px 16px!important;border-radius:0!important;'
  'background:transparent!important;border:0!important;box-shadow:none!important}'
- '.r{flex:1 1 0!important;min-height:0!important;overflow:auto;scrollbar-width:none;border-radius:10px!important;background:rgba(17,18,23,.94)!important;'
- 'border:1px solid rgba(204,204,220,.12)!important;box-shadow:0 24px 60px rgba(0,0,0,.55)!important}')
+ '.r{flex:1 1 0!important;min-height:0!important;overflow:auto;scrollbar-width:none;border-radius:10px!important;background:rgba(10,11,14,.45)!important;'
+ '-webkit-backdrop-filter:blur(40px) saturate(140%);backdrop-filter:blur(40px) saturate(140%);border:1px solid rgba(255,255,255,.10)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.55)!important}')
 BANNER=('<div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:260px;pointer-events:none;z-index:0;background:'
  'linear-gradient(180deg,rgba(10,11,14,0) 46%,#0a0b0e 100%),'
- 'radial-gradient(520px 300px at 10% 30%,rgba(255,179,71,.8),transparent 70%),'
- 'radial-gradient(640px 320px at 55% -10%,rgba(255,61,110,.67),transparent 70%),'
- 'radial-gradient(520px 300px at 95% 40%,rgba(255,122,69,.6),transparent 70%)"></div>')
+ 'radial-gradient(520px 300px at 10% 30%,rgba(30,64,150,.85),transparent 70%),'
+ 'radial-gradient(640px 320px at 55% -10%,rgba(23,52,130,.8),transparent 70%),'
+ 'radial-gradient(520px 300px at 95% 40%,rgba(18,62,140,.7),transparent 70%)"></div>')
 MOUNT='<dc-import name="CmpAppShell" part="banner" hint-size="1440px,260px"></dc-import>'
 STYLE_RE=re.compile(r'<style>'+re.escape(MARK)+r'.*?</style>',re.S)
 
@@ -44,7 +44,7 @@ PAGE=('<main class="mn" style="display:flex;flex:1"><div style="flex:1;min-heigh
       'border:1px dashed rgba(204,204,220,.25);border-radius:6px;color:#9fa7b3;text-align:center">'
       '<div><b style="color:#eceef1;font-weight:500">Page content (children)</b><br>Scrolls inside the container; the Dock stays at the bottom</div></div></main>')
 body=(f'<sc-if value="{{{{ full }}}}"><div class="a">{BANNER}<div class="s"><dc-import name="CmpTopBar" hint-size="1412px,64px"></dc-import>'
-      f'<div class="r">{PAGE}<dc-import name="CmpDock" selected="home" hint-size="760px,58px"></dc-import></div></div></div></sc-if>'
+      f'<div class="r">{PAGE}<div class="dkh"><dc-import name="CmpDock" selected="home" hint-size="760px,58px"></dc-import></div></div></div></div></sc-if>'
       f'<sc-if value="{{{{ bannerOnly }}}}">{BANNER}</sc-if>')
 props=json.dumps({"part":{"editor":"enum","options":["frame","banner"],"default":"frame"},"$preview":{"width":1440,"height":900}},separators=(',',':'))
 board=('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>AppShell</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n'
