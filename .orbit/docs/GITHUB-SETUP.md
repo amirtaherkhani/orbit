@@ -25,7 +25,16 @@ gh workflow list --repo amirtaherkhani/orbit --all --limit 400 --json path,state
 while read -r p; do gh workflow disable "$(basename "$p")" --repo amirtaherkhani/orbit; done
 ```
 
-Run it again after step 3, because the list follows the default branch.
+Run it again after step 3, because the list follows the default branch, and **after every Grafana update** (an `update/*` pull request merged into `orbit`): GitHub turns new workflow files on, and the v13.4.0 update turned 9 Grafana workflows back on. The `orbit-upstream-update` skill reminds you.
+
+Check that only ours are on:
+
+```bash
+gh workflow list --repo amirtaherkhani/orbit --all --limit 400 --json path,state \
+  --jq '.[] | select(.state=="active") | .path'
+```
+
+It must list only `orbit-ci.yml`, `orbit-release.yml` and `orbit-upstream-watch.yml` (under `.github/workflows/`).
 
 ## 3. Default branch and merge buttons
 
