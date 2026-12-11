@@ -14,6 +14,10 @@ const BOARD = '5';
 // shortcut: reads at most 500 rows, raise it when the board gets near that.
 const LIMIT = '500';
 export const STATUSES = ['Proposed', 'Approved', 'In progress', 'Waiting for PR', 'Done'];
+// The repository is public: only the owner's own issues count, and the UPD issues that orbit-upstream-watch.yml opens
+// with the repository's own token (no one outside can write as github-actions here; Grafana's workflows are off).
+const WATCH = new Set(['app/github-actions', 'github-actions', 'github-actions[bot]']);
+export const isOwners = ({ author, title }) => author === OWNER || (WATCH.has(author) && /^UPD-\d+: Bring Grafana v\d/.test(title));
 
 // What GitHub proves about each task. It never proves an approval, so sync never sets Approved or In progress.
 export function plan({ items, issues, prs }) {
@@ -24,7 +28,7 @@ export function plan({ items, issues, prs }) {
   const notes = [];
   for (const { number, title, state, stateReason, author } of issues) {
     const from = status.get(number);
-    if (author !== OWNER) {
+    if (!isOwners({ author, title })) {
       if (state === 'OPEN') {
         notes.push(`#${number} was opened by someone else; left alone`);
       }
@@ -56,7 +60,7 @@ export function select({ items, issues }, query = '') {
   const status = new Map(items.map((i) => [i.number, i.status]));
   const q = query.toLowerCase().replace(/^#/, '');
   return issues
-    .filter((i) => i.author === OWNER)
+    .filter(isOwners)
     .map((i) => ({ ...i, status: status.get(i.number) || 'not on the board', id: i.title.match(/^[A-Z]+-\d+(?=:)/)?.[0] || '' }))
     .filter((t) => {
       if (/^\d+$/.test(q)) {

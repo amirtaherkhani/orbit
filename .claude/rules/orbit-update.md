@@ -4,6 +4,10 @@ What to check and change in Orbit when its Grafana version changes. Branches, me
 
 `.orbit/contracts.json` lists what Orbit relies on in Grafana. `node .orbit/scripts/check-grafana.mjs` compares it with a Grafana version: ✔ holds, ! changed (read it again), ✘ gone (Orbit must change).
 
+## The task for an update
+
+The weekly `orbit-upstream-watch` workflow opens one `UPD` issue for each Grafana release newer than `base` ("UPD-<n>: Bring Grafana <tag> into Orbit"), unless one exists; `board.mjs sync` adds it as `Proposed`. That issue is the task for the update: work starts only after the owner's yes (`orbit-tasks.md`), and the `update/<tag>` pull request closes it (`Closes #<n>`). If no issue exists, create one first (`orbit-task-board` skill). The watch never copies Grafana's issues.
+
 ## Every update, in this order
 
 1. **Before the merge:** run the checker with `--to <new tag>` and give the owner the result.

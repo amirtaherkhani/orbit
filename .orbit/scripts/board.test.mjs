@@ -17,6 +17,9 @@ assert.equal(to('In progress', issue(1), [pr(1)]), 'Waiting for PR');
 assert.equal(to('In progress', issue(1), [pr(1, { isDraft: true })]), undefined);
 assert.equal(to('Proposed', issue(1), [pr(1, { isCrossRepository: true })]), undefined, "a stranger's pull request moves nothing");
 assert.equal(to(null, issue(1, { author: 'stranger' })), undefined, "a stranger's issue is not added");
+const watch = { author: 'app/github-actions', title: 'UPD-1: Bring Grafana v13.4.1 into Orbit' };
+assert.equal(to(null, issue(1, watch)), 'Proposed', "the upstream watch's UPD issue is added as Proposed");
+assert.equal(to(null, issue(1, { ...watch, title: 'BUG-1: spam' })), undefined, 'any other issue from a workflow is not added');
 assert.equal(to('Approved', issue(1, { state: 'CLOSED', stateReason: 'NOT_PLANNED' })), undefined);
 assert.equal(to('Done', issue(1), [pr(1)]), undefined, 'a Done task that is open is only reported');
 const data = {
