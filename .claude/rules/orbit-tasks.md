@@ -20,6 +20,7 @@ The issue's status follows the work. The owner's decision, 2026-12-11 (OPS-66). 
 2. The pull request is open: move the issue to `Waiting for PR`, in the same step that reports the pull request.
 3. The owner merged it: check that the issue is closed and shows `Done` on the board. If it is closed but not `Done`, move it to `Done`. If it is still open, the pull request body lacked `Closes #<issue number>`: tell the owner, and do not close it yourself (only the owner closes a task without a merge).
 - The board's built-in workflows "Item closed" and "Pull request merged", both set to `Done`, move a closed issue to `Done` on their own. They are a board setting: the owner switches them on, never an agent. The check in step 3 still runs.
+- The `orbit-board-sync` workflow runs the same `sync` on GitHub when an issue or a pull request into `orbit` changes, and once a day, with the owner's token in the secret `ORBIT_BOARD_TOKEN`. Starting a task (`In progress`) and approving it are still the agent's and the owner's moves.
 - If you cannot reach the board, say so in your report and name the status the issue should have; the owner or a session that can reach the board moves it.
 
 ## Task IDs

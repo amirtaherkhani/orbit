@@ -53,7 +53,7 @@ jobs:
 
           **Change:** Bring $TAG into Orbit in the order of \`orbit-update.md\`: run \`node .orbit/scripts/check-grafana.mjs --to $TAG\` and give the owner the result before merging; merge the tag on \`update/$TAG\`; fix every ✘; write \`.orbit/docs/updates/$TAG.md\`; correct the docs and the design; then the owner switches Grafana's new workflows off again. An update adds no features: new work is a separate issue.
 
-          **Done when:** the \`update/$TAG\` pull request is merged with "Create a merge commit" (not squashed), \`check-grafana.mjs\` shows no ✘, the plan is in \`.orbit/docs/updates/\`, and only the three Orbit workflows are on.
+          **Done when:** the \`update/$TAG\` pull request is merged with "Create a merge commit" (not squashed), \`check-grafana.mjs\` shows no ✘, the plan is in \`.orbit/docs/updates/\`, and only the Orbit workflows (\`orbit-*.yml\`) are on.
 
           Opened by the weekly \`orbit-upstream-watch\` workflow. This is a proposal, not an approval: work starts only after the owner's yes (\`.claude/rules/orbit-tasks.md\`).
           EOF
