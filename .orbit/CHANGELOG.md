@@ -34,6 +34,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 
 ### Fixed
 - The agent guard test passes on macOS, where the temp folder is a symlink.
+- The Claude app can start the Grafana preview on macOS: `.claude/launch.json` runs `go`, because macOS blocks `make` from the Documents folder.
 - The Claude app can save its auto-verify setting: `.claude/launch.json` is in the repository, with auto-verify on.
 - The guard and the seam check accept `.claude/launch.json`, where the Claude app saves its auto-verify setting; the owner approves each agent edit.
 - The weekly Grafana release check no longer fails when issues are off: it reports in its run summary.
