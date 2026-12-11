@@ -71,6 +71,12 @@ for (const l of status.split('\n').filter(Boolean)) {
     seamHits.push(`${seam.id} ${path}: ${n}/${seam.maxChangedLines} lines`);
   }
 }
+// `go run` skips the build step that sets Grafana's version, so the preview passes it by hand.
+const launch = git(['show', `${head}:.claude/launch.json`], root);
+const preview = launch === null ? base : `v${/main\.version=([^\s"]+)/.exec(launch)?.[1]}`;
+if (preview !== base) {
+  problems.push(`.claude/launch.json starts Grafana as ${preview}, not ${base}: set main.version`);
+}
 console.log(`Seam check against ${base}: ${ours} file(s) in our folders`);
 seamHits.forEach((s) => console.log(`✔ ${s}`));
 problems.forEach((p) => console.log(`✘ ${p}`));

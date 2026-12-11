@@ -30,6 +30,7 @@ What to check and change in Orbit when its Grafana version changes. Branches, me
 ## Infrastructure
 
 - Use the Node, Go and package manager versions of the new tag.
+- Set `main.version` in `.claude/launch.json` to the new tag without the `v`, so that the preview reports the right version. `check-seams.mjs` fails until it matches `base`.
 - Grafana's new workflows must be switched off again: remind the owner, who does it.
 
 ## Keeping the checker right
