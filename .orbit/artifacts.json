@@ -6,7 +6,7 @@
    "kind": "design canvas",
    "slug": "f1d7d2fc-9095-468d-afaa-961ec6b8a2fd",
    "url": "https://claude.ai/artifact/Ws6sBN15bhF8SpMd1nbUEY",
-   "version": "1796985765-e55a",
+   "version": "1796997973-c917",
    "published": "2026-12-11",
    "source": ".orbit/design/project/",
    "copy": ".orbit/published/design/project/",
@@ -56,14 +56,14 @@
     "project/PageDashboard.dc.html": "35fd845a8e9915b32a192f6f4dada09476424e308657157751426d777e173a19",
     "project/PageDetail.dc.html": "f4b12b20f86ad843d162f333c9fbbac6e48de5baece6527bb5101d0161c43e9e",
     "project/PageList.dc.html": "cfa1a6fc3c1eea04330f3af7bf029a4aa57c6940312743f44bf48f2f719d595f",
-    "project/PageSettings.dc.html": "fad571acc45f388aead7422c5f1539b53fd76a059e87182e42d6f6dea66f0afd",
+    "project/PageSettings.dc.html": "389b603fcb383c55967fafa77f0f9baf2eb8d9443d68d53049df5011020e708c",
     "project/PageShell.dc.html": "2ad4209eecc9489964e9fb8877030d1c98196d3b4e3b42fcab0a101e62170ed7",
     "project/PageSpec.dc.html": "70b6fb8ec846f3b911a9bcc9a984809443ace05d589809aca7ef3e345c13168a",
     "project/PageStates.dc.html": "fd92f3b5f45a53cc570d8ca6b3d93b2f59fabe52cdfbd1a640bcff483e509e7e",
     "project/Prototype.dc.html": "aad9381da773edfe5d526d9a3d05f33634e17aaa482d6c0200683ee8fb814b93",
     "project/RefApps.dc.html": "d02937b990c529b7b241fb0f5d75827bc15b162fa345a34eac016202148736b4",
     "project/RefBreadcrumb.dc.html": "2bf5b1c8e576c17d45475eef2c5f7c37edc4bea4d30e620b467331a1f08d0fc5",
-    "project/RefChanges.dc.html": "756fea627ec0f41a56e89706f28913935df1f2f1131fa80a4dcea070d6ca9bdd",
+    "project/RefChanges.dc.html": "8d94fcfbad22c54698eed2213c9f1c736fb08b62afaa710143ab3be1b44ab872",
     "project/RefComponents.dc.html": "8165bbc189202d90873a6524522d1a4f504509df64d15999907d91144095c435",
     "project/RefDock.dc.html": "feae8367c2549f0fb4a2d55ed49c53000f9052e7a2cb50de5b9374ad8714ab8f",
     "project/RefFoundations.dc.html": "56f0d0d76d5d4c0bd5aad36981bc70e787b0a93770f9cf008c7239a9ee5d3c24",
@@ -81,12 +81,12 @@
    "kind": "html page",
    "slug": "6c655dd6-2895-4ffd-9406-611f4ae91e41",
    "url": "https://claude.ai/artifact/EPLoHu8XdqusP6VrmsUVUU",
-   "version": "1795095482-b6a7",
-   "published": "2026-11-19",
+   "version": "1796996432-38bb",
+   "published": "2026-12-11",
    "source": ".orbit/map/build_map.py",
    "copy": ".orbit/published/map/index.html",
    "files": {
-    "index.html": "d3859d4f2a3bffa93276255a6e126052a3ea7180a042aac490cf4a06a6142ca8"
+    "index.html": "056df7900119191a9bddd5e8a8531468e7062f55a2074e94183adf2556052276"
    }
   }
  ]
