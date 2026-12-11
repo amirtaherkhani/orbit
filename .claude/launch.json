@@ -4,8 +4,8 @@
   "configurations": [
     {
       "name": "grafana",
-      "runtimeExecutable": "make",
-      "runtimeArgs": ["run"],
+      "runtimeExecutable": "go",
+      "runtimeArgs": ["run", "./pkg/cmd/grafana", "server", "-packaging=dev", "cfg:app_mode=development"],
       "port": 3000
     },
     {
