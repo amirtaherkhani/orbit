@@ -42,7 +42,7 @@ done
 
 - `"$OLD"` must be the base that `orbit` really has. A wrong base turns the seam patch into a revert of Grafana's code. `check-seams` catches that (too many changed lines).
 - A seam patch that does not apply means Grafana changed that spot: open the file, keep Grafana's new code, put our line back by hand, and tell the owner.
-- Set `"base": "v13.3.2"` in `.orbit/seams.json` (the owner approves the edit), then `make gen-go` if a backend seam exists.
+- Set `"base": "v13.3.2"` in `.orbit/seams.json` and `main.version=13.3.2` (no `v`) in `.claude/launch.json` (the owner approves both edits; `check-seams` fails when they differ), then `make gen-go` if a backend seam exists.
 - `git add -A && git commit -m "orbit(update): merge Grafana v13.3.2"`. Check that it is a merge commit: `git log -1 --format=%P` shows two parents.
 
 ## 3. Check
@@ -52,7 +52,7 @@ node .orbit/scripts/check-seams.mjs          # Grafana files equal the tag, exce
 node .orbit/scripts/check-namespace.mjs
 node .orbit/scripts/check-boundaries.mjs
 node .orbit/scripts/check-grafana.mjs        # what Orbit relies on is still there: no ✘
-git diff --quiet HEAD^1 HEAD -- $(tr '\0' ' ' < /tmp/orbit-ours.list) && echo "our files unchanged"   # except seams.json base
+git diff --quiet HEAD^1 HEAD -- $(tr '\0' ' ' < /tmp/orbit-ours.list) && echo "our files unchanged"   # except seams.json base and launch.json version
 make gen-go && git diff --exit-code pkg/server/wire_gen.go
 pnpm run typecheck && pnpm run lint && pnpm exec jest --no-watch public/app/orbit     # the package manager of the new tag
 go test ./pkg/orbit/...

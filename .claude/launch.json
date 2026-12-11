@@ -5,7 +5,7 @@
     {
       "name": "grafana",
       "runtimeExecutable": "go",
-      "runtimeArgs": ["run", "./pkg/cmd/grafana", "server", "-packaging=dev", "cfg:app_mode=development"],
+      "runtimeArgs": ["run", "-ldflags=-X main.version=13.4.0", "./pkg/cmd/grafana", "server", "-packaging=dev", "cfg:app_mode=development"],
       "port": 3000
     },
     {
