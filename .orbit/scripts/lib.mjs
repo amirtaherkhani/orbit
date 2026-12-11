@@ -41,7 +41,8 @@ export const TITLE_RE = new RegExp(`^orbit\\((${TITLE_SCOPES.join('|')})\\): \\S
 
 export function git(args, cwd) {
   try {
-    return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    // Grafana's file list alone is over Node's default limit of 1 MB; past the limit this would return null.
+    return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 }).trim();
   } catch {
     return null;
   }
