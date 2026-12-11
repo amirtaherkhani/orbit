@@ -44,6 +44,8 @@ wr(f,css(s))
 
 # P05 Settings: Grafana puts the submit button after the fields, left aligned; not sticky.
 f='PageSettings.dc.html'; s=rd(f)
+s=one(s,'<td><code>Page.tsx</code> renders no side section nav. <code>sectionNav</code> only feeds the chrome</td><td><span class="rtg tv">Verified in v13.3.0</span></td>',
+        '<td><code>Page.tsx</code> renders no side section nav. Since v13.4.0 Grafana’s frame can draw a section side panel for Administration (<code>SectionSidePanel</code>, off by default). Place in the new shell open: DES-63</td><td><span class="rtg tv">Verified in v13.4.0</span></td>')
 s=one(s,'<div class="rg dc" style="padding:12px 16px"><span class="pgl">Save bar · Decision needed</span><div style="display:flex;justify-content:flex-end;gap:8px"><span class="pgph-btn">Discard</span><span class="pgph-btn pr">Save changes</span></div></div>',
         '<div class="rg pgph" style="padding:12px 16px"><span class="pgl">Save row · Grafana, end of the form</span><div style="display:flex;gap:8px"><span class="pgph-btn pr">Save changes</span><span class="pgph-btn">Discard</span></div></div>')
 s=one(s,'<td>Sticky save bar</td><td><span class="rtg td">Decision needed</span></td><td>A bar pinned to the bottom of the page sits under the floating dock. Keep it above the dock, put it in the header, or place it at the end of the form.</td>',

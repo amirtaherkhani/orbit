@@ -278,9 +278,9 @@ CSS += r"""
 def codecard():
     return """
 <div class="codecard">
-  <div class="path"><span>public/app/routes/RoutesWrapper.tsx</span><span>SM01, line 9 of v13.3.0</span></div>
+  <div class="path"><span>public/app/routes/RoutesWrapper.tsx</span><span>SM01, line 9 of v13.4.0</span></div>
 <pre aria-label="One-line change to the import of AppChrome"><span class="ln ctx">import { ModalRoot, Stack } from '@grafana/ui';</span><span class="ln ctx"> </span><span class="ln del">import { AppChrome } from '../core/components/AppChrome/AppChrome';</span><span class="ln add">import { AppChrome } from '../orbit/entry';</span><span class="ln ctx">import { AppChromeExtensionPoint } from '../core/components/AppChrome/AppChromeExtensionPoint';</span></pre>
-  <div class="cap">The JSX on lines 35 and 47 stays as it is. <code>orbit/entry</code> exports an <code>AppChrome</code> that renders the new shell or, as the safe default, the stock one.</div>
+  <div class="cap">The JSX on lines 36 and 49 stays as it is. <code>orbit/entry</code> exports an <code>AppChrome</code> that renders the new shell or, as the safe default, the stock one.</div>
 </div>"""
 
 def becards():
@@ -289,7 +289,7 @@ def becards():
 <div class="codecard">
   <div class="path"><span>pkg/server/wire_core.go</span><span>SM13</span></div>
 <pre aria-label="Seam SM13: an import and one provider line"><span class="ln ctx">	"github.com/grafana/grafana/pkg/services/queryhistory"</span><span class="ln add">	"github.com/grafana/grafana/pkg/orbit"</span><span class="ln ctx"> </span><span class="ln ctx">	queryhistory.ProvideService,</span><span class="ln add">	orbit.ProvideService,</span></pre>
-  <div class="cap">Same pattern as query history (lines 150 and 260). <code>wire_gen.go</code> is regenerated with <code>make gen-go</code>, never edited by hand.</div>
+  <div class="cap">Same pattern as query history (lines 152 and 260). <code>wire_gen.go</code> is regenerated with <code>make gen-go</code>, never edited by hand.</div>
 </div>
 <div class="codecard">
   <div class="path"><span>pkg/services/sqlstore/migrations/migrations.go</span><span>SM14</span></div>
@@ -297,7 +297,7 @@ def becards():
   <div class="cap">A leaf package that imports only <code>migrator</code>, like <code>anonservice</code>. Anything more would be an import cycle, because <code>sqlstore</code> imports <code>migrations</code>.</div>
 </div>
 </div>
-<p class="cap">Pattern {ev("V")} read in v13.3.0. Our lines {ev("P")}: not built yet (RK24). Where the lines sit in each list is illustrative.</p>"""
+<p class="cap">Pattern {ev("V")} read in v13.4.0. Our lines {ev("P")}: not built yet (RK24). Where the lines sit in each list is illustrative.</p>"""
 
 # ------------------------------------------------------------------ layers
 LAYERS = [
@@ -551,7 +551,6 @@ DECIDED = [
 OPEN = [
  ("OD1", "Kill switch: build-time default plus local override (A), or a legacy flag (B)", "v0.1"),
  ("OD4", "Version slicing (section 16)", "now"),
- ("OD3", "Fullscreen workspace: delegate to the upstream shell, or support it in AppShell", "v0.2"),
  ("OD5", "Places for the top-bar parts that have none (Help, page actions, scopes selector, extension items)", "v0.2"),
  ("OD6", "Header geometry: 63px top bar plus 36px breadcrumb row, or the 40/48px row", "v0.2"),
  ("OD7", "Who reserves room for the dock and which element scrolls", "v0.2"),
@@ -580,7 +579,7 @@ BODY = f"""
 <header class="hero">
  <div><h1>One import line decides who draws Grafana's frame</h1>
  <p class="lead">The new UI lives in new files under one name, <code>orbit</code>, and stock Grafana stays as shipped. The fork swaps the shell at a single import, and every page keeps working because pages talk to the shell through the state they already write. On the server, one isolated module keeps the app lifecycle.</p>
- <p class="facts"><b>Required upstream edits:</b> 3, all in the seam list: SM01 (frontend, one line), SM13 and SM14 (backend module, an import and one line each). <b>Optional:</b> SM06, one line. <b>Backend:</b> one module, <code>pkg/orbit</code>. Based on Grafana v13.3.0, read but not yet built.</p></div>
+ <p class="facts"><b>Required upstream edits:</b> 3, all in the seam list: SM01 (frontend, one line), SM13 and SM14 (backend module, an import and one line each). <b>Optional:</b> SM06, one line. <b>Backend:</b> one module, <code>pkg/orbit</code>. Based on Grafana v13.4.0, read but not yet built.</p></div>
  {codecard()}
 </header>
 <div class="ask3">
@@ -593,7 +592,7 @@ BODY = f"""
   <li><span class="sw"></span>Grafana as shipped</li><li><span class="sw ours"></span>Ours: new files, new tables, new routes</li>
   <li><span class="sw seam"></span>A seam: where we touch Grafana</li><li><span class="sw ext"></span>Outside the fork, or only when triggered</li></ul></div>
  <div><h3>How sure the claim is</h3><ul>
-  <li>{ev("V")} read in the v13.3.0 source</li><li>{ev("I")} deduced from code, not run</li>
+  <li>{ev("V")} read in the Grafana source</li><li>{ev("I")} deduced from code, not run</li>
   <li>{ev("N")} unknown, with a named check</li><li>{ev("P")} a rule for code not yet written</li></ul></div>
 </div>
 
@@ -644,7 +643,7 @@ BODY = f"""
 <section id="fork"><h2>One name, three versions, two sets of AI files</h2>
 <p>The fork has to survive every upstream upgrade. Three rules keep our files apart from Grafana's: one name for everything we add, version numbers that never touch Grafana's own, and agent files that live only in our folders.</p>
 <div class="sub2"><h3>One name: orbit</h3>
-<p>One search finds all our code, nothing upstream is called <code>orbit</code> (checked in v13.3.0 and on <code>main</code>), and deleting the <code>orbit</code> paths gives stock Grafana again. The earlier name <code>custom</code> matched 1,899 Grafana files.</p>
+<p>One search finds all our code, nothing upstream is called <code>orbit</code> (checked in v13.4.0 and on <code>main</code>), and deleting the <code>orbit</code> paths gives stock Grafana again. The earlier name <code>custom</code> matched 1,899 Grafana files.</p>
 <ul class="ns">{''.join(f"<li><code>{esc(a)}</code><span>{esc(b)}</span></li>" for a, b in NS)}</ul></div>
 <div class="sub2"><h3>Three version numbers, kept apart</h3>
 <div class="tw"><table class="tbl"><thead><tr><th>What</th><th>Format</th><th>Example</th><th>Where and why</th></tr></thead><tbody>
@@ -669,7 +668,7 @@ BODY = f"""
 </section>
 
 <section id="status"><h2>Where things stand</h2>
-<p>The design canvas has 36 boards. The architecture is read against Grafana v13.3.0, but nothing has been built yet. Ten decisions were settled on 2026-11-17; the rest wait for the version that needs them.</p>
+<p>The design canvas has 62 boards. The architecture is read against Grafana v13.4.0, but nothing has been built yet. Ten decisions were settled on 2026-11-17; the rest wait for the version that needs them.</p>
 <div class="two">
  <div><h3>Decided, 2026-11-17</h3>
   <table class="tbl dec"><thead><tr><th>ID</th><th>Decision</th></tr></thead><tbody>
@@ -681,7 +680,7 @@ BODY = f"""
 </div>
 <div class="sub2"><h3>Still unverified</h3><ul class="plain">{''.join(f"<li>{esc(u)}</li>" for u in UNVERIFIED)}</ul></div>
 </section>
-<p class="foot">Source: ARCHITECTURE.md up to revision note 83 (2026-11-19): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. Grafana v13.3.0; file and line references were read from that tag. Nothing here has been built or run.</p>
+<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. Grafana v13.4.0; file and line references point at that tag. Nothing here has been built or run.</p>
 </div>
 """
 

@@ -71,6 +71,8 @@ d.rep('min-height:6830px','min-height:7020px'); d.rep('"height":6830','"height":
 d.save()
 # ---------------- R01 ----------------
 d=Doc('RefChanges.dc.html')
+d.rep('fullscreen workspace, ','')
+d.rep('<tr><td>Second header level</td>','<tr><td>Section side panel</td><td><code>SectionSidePanel</code>, new in v13.4.0</td><td>Kept by the rule; off by default. Needs a place</td></tr><tr><td>Second header level</td>')
 d.rep('Add app view, bookmark pages view','Apps view, bookmark pages view')
 d.rep('Card status toggle and status icons','App status icon, bookmark toggle and status icons')
 d.rep('AppsView and DockPagesView cards: one icon button at the top right bookmarks or adds at once; “In dock” and “In the menu” icons in the meta row at the bottom of the card; Manage (sliders icon) and Setup (gear icon) actions','App cards: a lifecycle status icon at the top right (not a button) and the buttons for that status below the meta row. Page cards: one bookmark toggle at the top right that acts at once. “In dock” and “In the menu” icons in the meta row')
