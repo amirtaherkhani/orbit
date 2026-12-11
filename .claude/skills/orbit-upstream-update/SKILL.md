@@ -14,10 +14,10 @@ The method, tested on 2026-11-19 by merging v13.3.1 into a copy of Orbit on v13.
 ```bash
 git fetch upstream tag <new> --no-tags                 # e.g. v13.3.2
 node -p "require('./.orbit/seams.json').base"           # current base, e.g. v13.3.1
-git diff --stat <base> <new> -- $(node -p "require('./.orbit/seams.json').edits.map(e=>e.file).join(' ')") public/app/core/components/AppChrome/ public/app/routes/ public/app/AppWrapper.tsx pkg/services/navtree/
+node .orbit/scripts/check-grafana.mjs --to <new>        # what it changes for Orbit: ✔ holds, ! read again, ✘ gone
 ```
 
-Report to the owner: which seam files changed upstream, and release-note items that touch the chrome, navigation, Preferences or plugin loading.
+Report to the owner: every ✘ and !, and release-note items that touch the chrome, navigation, Preferences or plugin loading. Rules for what to do with each: `.claude/rules/orbit-update.md`.
 
 ## 1. Update branch
 
@@ -51,13 +51,22 @@ done
 node .orbit/scripts/check-seams.mjs          # Grafana files equal the tag, except seam lines
 node .orbit/scripts/check-namespace.mjs
 node .orbit/scripts/check-boundaries.mjs
+node .orbit/scripts/check-grafana.mjs        # what Orbit relies on is still there: no ✘
 git diff --quiet HEAD^1 HEAD -- $(tr '\0' ' ' < /tmp/orbit-ours.list) && echo "our files unchanged"   # except seams.json base
 make gen-go && git diff --exit-code pkg/server/wire_gen.go
-yarn typecheck && yarn lint && yarn jest --no-watch public/app/orbit     # the package manager of the new tag
+pnpm run typecheck && pnpm run lint && pnpm exec jest --no-watch public/app/orbit     # the package manager of the new tag
 go test ./pkg/orbit/...
 ```
 
-A failing contract test under `public/app/orbit/__tests__/contract` points at one `upstream/` adapter: fix the adapter, not its callers, in a new commit on the same branch. For a minor or major release, also run the parity watch (ARCHITECTURE.md 13.2) and re-check the line references that ARCHITECTURE.md marks Verified.
+A failing contract test under `public/app/orbit/__tests__/contract` points at one `upstream/` adapter: fix the adapter, not its callers, in a new commit on the same branch.
+Then write the plan and bring the docs up to date, on the same branch:
+
+```bash
+mkdir -p .orbit/docs/updates
+node .orbit/scripts/check-grafana.mjs --from "$OLD" --plan > .orbit/docs/updates/v13.3.2.md
+```
+
+That is the raw list. Read Grafana's change behind every ! and ✘, then replace each entry with what it means for Orbit and the fix or issue ID (`.orbit/docs/updates/v13.4.0.md` is the example). Correct the references it lists under Docs, then set `docsCheckedAt` in `.orbit/contracts.json` to the new tag.
 
 ## 4. Test build (when the owner wants)
 

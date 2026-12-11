@@ -4,7 +4,12 @@
 import { git, repoRoot, isOurs } from './lib.mjs';
 
 const root = repoRoot(process.cwd());
-const files = (git(['ls-files'], root) || '').split('\n').filter(Boolean);
+const list = git(['ls-files'], root);
+if (!list) {
+  console.error('✘ could not read the list of files');
+  process.exit(2);
+}
+const files = list.split('\n');
 const hits = [];
 for (const f of files) {
   if (!isOurs(f) && f !== '.claude/settings.json' && /(^|[/_.-])orbit([/_.-]|$)/i.test(f)) {

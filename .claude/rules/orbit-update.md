@@ -1,0 +1,38 @@
+# Orbit: rules for a Grafana update
+
+What to check and change in Orbit when its Grafana version changes. Branches, merging and tags: `orbit-git.md`. Commands: the `orbit-upstream-update` skill.
+
+`.orbit/contracts.json` lists what Orbit relies on in Grafana. `node .orbit/scripts/check-grafana.mjs` compares it with a Grafana version: ✔ holds, ! changed (read it again), ✘ gone (Orbit must change).
+
+## Every update, in this order
+
+1. **Before the merge:** run the checker with `--to <new tag>` and give the owner the result.
+2. **Merge** the tag on `update/<tag>`.
+3. **Fix every ✘** on the same branch. An update with a ✘ is never ready.
+4. **Plan:** write `.orbit/docs/updates/<tag>.md` from `--from <old tag> --plan`. Every ! and ✘ gets one line: what changed for Orbit, and the fix or the issue ID.
+5. **Docs:** correct `ARCHITECTURE.md`, add a revision note, then set `docsCheckedAt` in `contracts.json` to the new tag.
+6. **Design:** changed boards go through `orbit-artifacts-sync` in a `design/` pull request.
+7. **New work** is an issue on the board, `Proposed`. An update adds no features.
+
+## Frontend
+
+- Fix a Grafana change in `public/app/orbit/upstream/`, never in the code that calls it.
+- A new part in Grafana's frame (top bar, side panel, page area) needs a decision: keep, replace or leave out. If it needs a place on screen, the owner decides on the canvas first.
+- A Grafana feature flag that becomes on by default counts as a new part.
+- `AppShell` draws the same page anchors as Grafana's frame (`main-view`, `floating-boundary`, `pageContent`).
+
+## Backend
+
+- Seam lines go back into Grafana's new code; `wire_gen.go` only through `make gen-go`.
+- A released Orbit migration is never edited or reordered: add a new one. Test it on SQLite, MySQL and PostgreSQL.
+- Orbit's API and tables do not change because Grafana's did. If they must, the Orbit API version goes up (`orbit-git.md`).
+
+## Infrastructure
+
+- Use the Node, Go and package manager versions of the new tag.
+- Grafana's new workflows must be switched off again: remind the owner, who does it.
+
+## Keeping the checker right
+
+- Code that starts using a new part of Grafana adds it to `contracts.json` in the same pull request.
+- Never remove or loosen a `needs` line just to get rid of a ✘: change it only together with the Orbit code or docs that relied on it.

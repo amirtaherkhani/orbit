@@ -48,6 +48,10 @@ jobs:
         run: node .orbit/scripts/agent-guard.test.mjs
       - name: Artifact sync test
         run: node .orbit/scripts/artifacts.test.mjs
+      - name: Grafana contract test
+        run: node .orbit/scripts/check-grafana.test.mjs
+      - name: What Orbit relies on in Grafana
+        run: node .orbit/scripts/check-grafana.mjs
       - name: Task board test
         run: node .orbit/scripts/board.test.mjs
       - name: Pull request title
