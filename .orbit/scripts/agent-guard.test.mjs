@@ -2,13 +2,14 @@
 // Tests for agent-guard.mjs. Run: node .orbit/scripts/agent-guard.test.mjs  (CI runs it in orbit-ci.yml)
 // Builds a throw-away git repository with a seams.json and checks the decision for each case.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const guard = join(dirname(fileURLToPath(import.meta.url)), 'agent-guard.mjs');
-const repo = mkdtempSync(join(tmpdir(), 'orbit-guard-'));
+// macOS's temp folder is a symlink, and git reports real paths.
+const repo = realpathSync(mkdtempSync(join(tmpdir(), 'orbit-guard-')));
 const g = (...a) => execFileSync('git', a, { cwd: repo, stdio: 'ignore' });
 g('init', '-q', '-b', 'orbit');
 g('config', 'user.email', 't@example.com');
