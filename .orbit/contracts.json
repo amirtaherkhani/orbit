@@ -1,0 +1,170 @@
+{
+  "note": "What Orbit relies on in Grafana. Read by .orbit/scripts/check-grafana.mjs; rules in .claude/rules/orbit-update.md. needs: text that must be in Grafana's file. watch: files or folders to read again when they change. imports: files whose new or removed imports matter. flags: Grafana feature flags that change what Orbit draws.",
+  "docsCheckedAt": "v13.4.0",
+  "contracts": [
+    {
+      "area": "frontend", "concept": "Frame swap (SM01)",
+      "needs": { "public/app/routes/RoutesWrapper.tsx": ["import { AppChrome } from '../core/components/AppChrome/AppChrome';", "<AppChrome>"] },
+      "do": "Move the SM01 line to wherever Grafana now imports the frame.",
+      "docs": "6 (SM01), 5.3", "boards": "map", "code": "public/app/orbit/entry.ts"
+    },
+    {
+      "area": "frontend", "concept": "Frame state (SM02)",
+      "needs": {
+        "public/app/core/components/AppChrome/AppChromeService.tsx": ["chromeless?:", "sectionNav:", "pageNav?:", "actions?:", "breadcrumbActions?:", "sidePanel?:", "megaMenuOpen:", "megaMenuDocked:", "kioskMode:", "layout:", "returnToPrevious?:", "setMegaMenuOpen", "setMegaMenuDocked", "setKioskModeFromUrl", "clearReturnToPrevious", "onToggleKioskMode", "useState("],
+        "public/app/core/components/AppChrome/SectionNav/SectionSidePanel.tsx": ["chrome.setSidePanel("],
+        "public/app/core/components/Page/Page.tsx": ["chrome.update("],
+        "public/app/core/context/GrafanaContext.ts": ["export function useGrafana"]
+      },
+      "watch": ["public/app/core/components/AppChrome/AppChromeService.tsx"],
+      "do": "Read the AppChromeState interface again: map each new field to a part of the Orbit frame and drop removed ones.",
+      "docs": "9.1", "boards": "C21, C02, C22", "code": "public/app/orbit/upstream/chrome.ts"
+    },
+    {
+      "area": "frontend", "concept": "Parts of the frame",
+      "watch": ["public/app/core/components/AppChrome/"],
+      "imports": ["public/app/core/components/AppChrome/AppChrome.tsx", "public/app/core/components/AppChrome/TopBar/SingleTopBar.tsx", "public/app/routes/RoutesWrapper.tsx"],
+      "flags": ["grafana.visualDesignRefresh", "grafana.megaMenuPeekAndDock", "grafana.scopesDashboardsMegaMenu", "grafana.assistantPageCanvas", "grafana.navigationAdminSubNav", "grafana.navigationInfoArchRefresh", "assistant.fullscreenWorkspace", "grafana.extensionSidebarPlacements", "grafana.extensionSidebarFloating", "unifiedNavbars"],
+      "do": "Decide for each new or removed part: keep, replace or leave out. A part that needs a place on screen goes to the owner first.",
+      "docs": "9.2, 9.2.1", "boards": "R01, R06, C02, C21", "code": "public/app/orbit/shell/"
+    },
+    {
+      "area": "frontend", "concept": "Page anchors",
+      "needs": {
+        "public/app/core/components/AppChrome/AppChrome.tsx": ["id={floatingUtils.BOUNDARY_ELEMENT_ID}", "'main-view'", "id=\"pageContent\""],
+        "packages/grafana-ui/src/components/Drawer/Drawer.tsx": ["getContainer={'.main-view'}"],
+        "packages/grafana-ui/src/utils/floating.ts": ["BOUNDARY_ELEMENT_ID = 'floating-boundary'"],
+        "public/app/core/constants.ts": ["MEGA_MENU_TOGGLE_ID"]
+      },
+      "do": "Draw the same ids and classes in AppShell, or drawers, dropdowns and the skip link break.",
+      "docs": "9.2", "code": "public/app/orbit/shell/AppShell.tsx"
+    },
+    {
+      "area": "frontend", "concept": "Header height",
+      "needs": {
+        "packages/grafana-runtime/src/utils/chromeHeaderHeight.ts": ["export const setChromeHeaderHeightHook"],
+        "public/app/app.ts": ["setChromeHeaderHeightHook(useChromeHeaderHeight)"]
+      },
+      "do": "Check that Orbit can still replace Grafana's header height after app.ts sets it, or sticky bars sit in the wrong place.",
+      "docs": "9.2", "boards": "C21", "code": "public/app/orbit/upstream/chrome.ts"
+    },
+    {
+      "area": "frontend", "concept": "Pages and routes (SM03)",
+      "needs": {
+        "public/app/routes/routes.tsx": ["export const extraRoutes", "...extraRoutes"],
+        "public/app/AppWrapper.tsx": ["getAppRoutes()", "<StrictMode>"],
+        "public/app/core/components/Breadcrumbs/utils.ts": ["export function buildBreadcrumbs("]
+      },
+      "watch": ["public/app/core/components/Page/"],
+      "do": "Check that routes added at load time are still read when Grafana renders, and that page templates still match Grafana's Page.",
+      "docs": "6 (SM03), 5.3", "boards": "C22, C23, P01-P07", "code": "public/app/orbit/routes.ts, public/app/orbit/pages/"
+    },
+    {
+      "area": "frontend", "concept": "Grafana's hooks (SM04, SM05)",
+      "needs": {
+        "public/app/AppWrapper.tsx": ["export function addEnterpriseProviders", "export function addBodyRenderHook", "export function addPageBanner"],
+        "public/app/core/components/Branding/Branding.tsx": ["export class Branding"]
+      },
+      "do": "Find the replacement hook, or build it in AppShell. Never call SM04 hooks while orbit/entry loads.",
+      "docs": "6 (SM04, SM05)", "code": "public/app/orbit/entry.ts"
+    },
+    {
+      "area": "frontend", "concept": "Menu and bookmarks (SM08)",
+      "needs": {
+        "public/app/core/components/AppChrome/MegaMenu/hooks.ts": ["export const usePinnedItems", "navbar?.bookmarkUrls", "metadata.name=user-", "useUpdatePreferencesMutation"],
+        "public/app/core/navtree/useNavTree.ts": ["export function useNavTree"]
+      },
+      "do": "Fix how the dock and menu read the nav tree and bookmarks.",
+      "docs": "11", "boards": "C01, R07, R08", "code": "public/app/orbit/upstream/prefs.ts, public/app/orbit/upstream/nav.ts"
+    },
+    {
+      "area": "frontend", "concept": "App list and user storage (SM09, SM11)",
+      "needs": {
+        "packages/grafana-runtime/src/internal/index.ts": ["getAppPluginMetas", "useAppPluginMetas"],
+        "packages/grafana-runtime/src/utils/userStorage.tsx": ["usePluginUserStorage"]
+      },
+      "do": "Fix how Orbit lists apps and stores bookmark details.",
+      "docs": "10.2, 11", "boards": "R10", "code": "public/app/orbit/upstream/plugins.ts"
+    },
+    {
+      "area": "frontend", "concept": "Lint, tests and translations (SM06)",
+      "needs": {
+        "i18next.config.ts": ["'public/app/extensions/**/*',"],
+        "eslint.config.js": ["@grafana/no-config-feature-toggles", "@grafana/no-config-apps", "@grafana/i18n/no-untranslated-strings"],
+        "jest.config.js": ["'<rootDir>/public/app'"],
+        "tsconfig.json": ["\"public/app/**/*.ts*\""]
+      },
+      "do": "Run lint, typecheck and Jest on public/app/orbit and fix what the new rules reject.",
+      "docs": "14", "code": "public/app/orbit/"
+    },
+    {
+      "area": "backend", "concept": "Orbit service (SM13)",
+      "needs": {
+        "pkg/server/wire_core.go": ["queryhistory.ProvideService,"],
+        "pkg/services/queryhistory/queryhistory.go": ["func ProvideService(", "routing.RouteRegister"]
+      },
+      "do": "Read how Grafana registers a service with its own routes and follow it. Then run make gen-go.",
+      "docs": "6 (SM13), 12", "boards": "map", "code": "pkg/orbit/"
+    },
+    {
+      "area": "backend", "concept": "Orbit tables (SM14)",
+      "needs": {
+        "pkg/services/sqlstore/migrations/migrations.go": ["func (oss *OSSMigrations) AddMigration(", "anonservice.AddMigration(mg)"],
+        "pkg/services/sqlstore/migrations/anonservice/migrations.go": ["pkg/services/sqlstore/migrator\""]
+      },
+      "watch": ["pkg/services/sqlstore/migrator/"],
+      "do": "Keep Orbit's line after Grafana's last migration and run the migration on SQLite, MySQL and PostgreSQL.",
+      "docs": "6 (SM14), 12", "boards": "map", "code": "pkg/orbit/migrations/"
+    },
+    {
+      "area": "backend", "concept": "Menu built by the server (SM09)",
+      "needs": {
+        "pkg/services/navtree/navtreeimpl/navtree.go": ["GetNavTree("],
+        "pkg/services/navtree/navtreeimpl/applinks.go": ["func (s *ServiceImpl) processAppPlugin(", "attachPendingIncludes", "plugin-page-"]
+      },
+      "watch": ["pkg/services/navtree/"],
+      "flags": ["grafana.pluginPathNesting"],
+      "do": "Check the menu Grafana sends for an app: its pages, sub pages and order.",
+      "docs": "10.2, 10.10", "boards": "C22, S02, S10", "code": "public/app/orbit/apps/nest.ts"
+    },
+    {
+      "area": "backend", "concept": "App files and app backends (SM10)",
+      "needs": {
+        "pkg/api/api.go": ["/public/plugins/:pluginId/*", "checkAppEnabled(hs.pluginStore, hs.PluginSettings), routing.Wrap(hs.CheckHealth)"],
+        "pkg/plugins/plugins.go": ["func ReadPluginJSON("],
+        "pkg/api/plugin_checks.go": ["func checkAppEnabled("]
+      },
+      "watch": ["pkg/plugins/manager/signature/"],
+      "do": "Check that ui.json still loads and that Grafana still answers an app's backend only when the app is enabled.",
+      "docs": "10.3, 10.9", "boards": "R10, S13", "code": "public/app/orbit/apps/manifest/, pkg/orbit/"
+    },
+    {
+      "area": "backend", "concept": "Stored preferences (SM08)",
+      "needs": {
+        "apps/preferences/kinds/preferences.cue": ["bookmarkUrls"],
+        "pkg/registry/apis/preferences/legacy/preferences.go": ["resource.UserResourceOwner", "resource.NamespaceResourceOwner", "p.Spec.Navbar.BookmarkUrls"]
+      },
+      "watch": ["pkg/registry/apis/preferences/", "apps/preferences/kinds/"],
+      "do": "Check the preference names, who may write them and how they are merged.",
+      "docs": "11", "boards": "R07", "code": "public/app/orbit/upstream/prefs.ts"
+    },
+    {
+      "area": "infrastructure", "concept": "Tools and build",
+      "needs": {
+        "Makefile": ["gen-go:"],
+        "package.json": ["\"typecheck\":", "\"lint\":"],
+        ".github/actions/install-frontend-deps/action.yml": ["pnpm/setup@"],
+        "Dockerfile": ["FROM"]
+      },
+      "watch": [".nvmrc", "Dockerfile", ".github/actions/install-frontend-deps/"],
+      "do": "Use the new tag's Node, Go and package manager versions, and test an image build.",
+      "docs": "13, 14, 19", "code": ".github/workflows/orbit-*.yml"
+    },
+    {
+      "area": "infrastructure", "concept": "Grafana's workflows",
+      "added": ".github/workflows/",
+      "do": "GitHub switches new workflows on. The owner switches Grafana's off again (OPS-56).",
+      "docs": "GITHUB-SETUP.md step 2"
+    }
+  ]
+}

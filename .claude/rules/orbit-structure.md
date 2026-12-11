@@ -49,7 +49,7 @@ Imports point down. Only `public/app/orbit/upstream/` (L5, the anti-corruption l
 
 | What | Language | How to run |
 | --- | --- | --- |
-| Product code (`public/app/orbit/`, `pkg/orbit/`) | TypeScript, Go (Grafana's standards) | Grafana's own commands (`yarn …`, `go test …`) |
+| Product code (`public/app/orbit/`, `pkg/orbit/`) | TypeScript, Go (Grafana's standards) | Grafana's own commands (`pnpm …`, `go test …`) |
 | Guards and checks (`.orbit/scripts/`) | Node (`.mjs`) | `node .orbit/scripts/<script>.mjs` |
 | Design and map builders (`.orbit/design/tools/`, `.orbit/map/`) | Python 3.13 with `playwright` 1.63, `Pillow` and Chromium | **Always through the launcher:** `sh .orbit/design/tools/py <script.py> [args]`. `build_all.sh` uses it by itself |
 
