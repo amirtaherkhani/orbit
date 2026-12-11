@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Moves tasks on the Orbit project board. Rules: .claude/rules/orbit-tasks.md.
 //   board.mjs move <issue number> "<status>"   move one task, adding it to the board if needed
+//   board.mjs list [group | status | task]     list tasks; open ones unless you ask for done or one task
 //   board.mjs check                            list tasks whose status does not match GitHub; changes nothing
 //   board.mjs sync                             fix what check lists
 import { execFileSync } from 'node:child_process';
@@ -50,6 +51,28 @@ export function plan({ items, issues, prs }) {
   return { moves, notes };
 }
 
+// Tasks that match a group (bug), a status word (approved, pr), an issue number (46) or an ID (DES-25).
+export function select({ items, issues }, query = '') {
+  const status = new Map(items.map((i) => [i.number, i.status]));
+  const q = query.toLowerCase().replace(/^#/, '');
+  return issues
+    .filter((i) => i.author === OWNER)
+    .map((i) => ({ ...i, status: status.get(i.number) || 'not on the board', id: i.title.match(/^[A-Z]+-\d+(?=:)/)?.[0] || '' }))
+    .filter((t) => {
+      if (/^\d+$/.test(q)) {
+        return t.number === Number(q);
+      }
+      if (/^[a-z]+-\d+$/.test(q)) {
+        return t.id.toLowerCase() === q;
+      }
+      if (t.status.toLowerCase() === q || t.status.toLowerCase().split(' ').includes(q)) {
+        return true;
+      }
+      return t.state === 'OPEN' && (!q || t.id.toLowerCase().startsWith(`${q}-`));
+    })
+    .sort((a, b) => a.id.split('-')[0].localeCompare(b.id.split('-')[0]) || a.number - b.number);
+}
+
 const gh = (...a) => execFileSync('gh', a, { encoding: 'utf8', maxBuffer: 1 << 26 });
 const ghJson = (...a) => JSON.parse(gh(...a));
 const project = (cmd, ...a) => ghJson('project', cmd, BOARD, '--owner', OWNER, '--format', 'json', ...a);
@@ -57,14 +80,23 @@ const project = (cmd, ...a) => ghJson('project', cmd, BOARD, '--owner', OWNER, '
 function setter() {
   const { id: projectId } = project('view');
   const field = project('field-list').fields.find((f) => f.name === 'Status');
-  return (number, to) => {
+  return (number, to, onlyIfUnset = false) => {
     const option = field.options.find((o) => o.name === to);
     if (!option) {
       throw new Error(`the board has no status "${to}"`);
     }
     // Adding an issue that is already on the board only returns its item.
     const { id } = project('item-add', '--url', `https://github.com/${REPO}/issues/${number}`);
+    // The board list lags behind new items, so a task that looks missing may already have a status: ask the item itself.
+    if (onlyIfUnset) {
+      const query = `query{node(id:"${id}"){... on ProjectV2Item{fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}`;
+      const now = ghJson('api', 'graphql', '-f', `query=${query}`).data.node.fieldValueByName?.name;
+      if (now) {
+        return now;
+      }
+    }
     gh('project', 'item-edit', '--id', id, '--project-id', projectId, '--field-id', field.id, '--single-select-option-id', option.id);
+    return to;
   };
 }
 
@@ -88,19 +120,25 @@ function main([cmd, ...args]) {
     }
     setter()(number, to);
     console.log(`✔ #${number} → ${to}`);
+  } else if (cmd === 'list') {
+    const tasks = select(read(), args.join(' '));
+    tasks.forEach((t) => console.log(`#${t.number} | ${t.title} | ${t.status}`));
+    if (!tasks.length) {
+      console.log('○ no task matches');
+    }
   } else if (cmd === 'check' || cmd === 'sync') {
     const { moves, notes } = plan(read());
     const set = cmd === 'sync' && moves.length ? setter() : null;
     for (const m of moves) {
-      set?.(m.number, m.to);
-      console.log(`${set ? '✔' : '✘'} #${m.number} ${m.title}: ${m.from} → ${m.to}`);
+      const to = set ? set(m.number, m.to, m.to === 'Proposed') : m.to;
+      console.log(`${set ? '✔' : '✘'} #${m.number} ${m.title}: ${m.from} → ${to}`);
     }
     notes.forEach((n) => console.log(`? ${n}`));
     if (!moves.length) {
       console.log('✔ the board matches GitHub');
     }
   } else {
-    throw new Error('use: board.mjs move | check | sync');
+    throw new Error('use: board.mjs move | list | check | sync');
   }
 }
 

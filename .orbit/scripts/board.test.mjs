@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Tests for board.mjs. Run: node .orbit/scripts/board.test.mjs  (CI runs it in orbit-ci.yml)
 import assert from 'node:assert/strict';
-import { plan } from './board.mjs';
+import { plan, select } from './board.mjs';
 
 const issue = (number, over = {}) => ({ number, title: `T${number}`, state: 'OPEN', stateReason: '', author: 'amirtaherkhani', ...over });
 const pr = (n, over = {}) => ({ isCrossRepository: false, isDraft: false, closes: [n], ...over });
@@ -19,4 +19,23 @@ assert.equal(to('Proposed', issue(1), [pr(1, { isCrossRepository: true })]), und
 assert.equal(to(null, issue(1, { author: 'stranger' })), undefined, "a stranger's issue is not added");
 assert.equal(to('Approved', issue(1, { state: 'CLOSED', stateReason: 'NOT_PLANNED' })), undefined);
 assert.equal(to('Done', issue(1), [pr(1)]), undefined, 'a Done task that is open is only reported');
+const data = {
+  items: [{ number: 46, status: 'Proposed' }, { number: 30, status: 'Waiting for PR' }, { number: 56, status: 'Done' }],
+  issues: [
+    issue(46, { title: 'DES-25: a' }),
+    issue(30, { title: 'BUG-09: b' }),
+    issue(56, { title: 'OPS-56: c', ...closed }),
+    issue(80, { title: 'BUG-80: spam', author: 'stranger' }),
+  ],
+};
+const ids = (q) => select(data, q).map((t) => t.id).join();
+assert.equal(ids(), 'BUG-09,DES-25');
+assert.equal(ids('bug'), 'BUG-09');
+assert.equal(ids('pr'), 'BUG-09');
+assert.equal(ids('waiting for pr'), 'BUG-09');
+assert.equal(ids('done'), 'OPS-56');
+assert.equal(ids('#46'), 'DES-25');
+assert.equal(ids('des-25'), 'DES-25');
+assert.equal(ids('56'), 'OPS-56');
+assert.equal(ids('zzz'), '');
 console.log('✔ board: all cases pass');
