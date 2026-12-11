@@ -1,5 +1,6 @@
 # Weekly: is there a Grafana release newer than the base of the orbit branch? Each release comes in through one update/<tag> pull request.
-# Reports in the run's summary and a notice, because issues are off in this repository. Changes nothing in the repository.
+# For each newer release it opens one UPD issue (the task for that update), unless one already exists; Grafana's own issues are never copied.
+# The issue is a proposal, never an approval: work starts after the owner's yes. Rules: .claude/rules/orbit-update.md, .claude/rules/orbit-tasks.md.
 name: orbit-upstream-watch
 
 on:
@@ -9,16 +10,26 @@ on:
 
 permissions:
   contents: read
+  issues: write
+
+concurrency:
+  group: orbit-upstream-watch
+  cancel-in-progress: false
 
 jobs:
   watch:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - name: Compare with Grafana's tags
+      - name: Compare with Grafana's tags and open UPD issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
+          set -euo pipefail
           BASE=$(node -p "require('./.orbit/seams.json').base")
           TAGS=$(git ls-remote --tags --refs https://github.com/grafana/grafana.git 'v*' | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V)
           NEWER=$(printf '%s\n%s\n' "$TAGS" "$BASE" | sort -V -u | sed -n "/^${BASE//./\\.}\$/,\$p" | tail -n +2)
@@ -26,8 +37,29 @@ jobs:
             echo "Grafana base of orbit: \`$BASE\`"
             echo "Newer Grafana releases: $(echo $NEWER | sed 's/ /, /g')"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ -n "$NEWER" ]; then
-            NEXT=$(echo "$NEWER" | head -1)
-            printf '\n\nAsk Claude Code: "bring Grafana %s into Orbit" (skill orbit-upstream-update: branch update/%s from orbit, merge the tag, pull request with a merge commit). Default branch and settings stay as they are.\n' "$NEXT" "$NEXT" >> "$GITHUB_STEP_SUMMARY"
-            echo "::notice title=Grafana $NEXT is available::The base of orbit is $BASE."
-          fi
+          [ -n "$NEWER" ] || exit 0
+          # Titles of every UPD issue, open or closed, so that a release never gets a second issue.
+          KNOWN=$(gh issue list --repo "$REPO" --label UPD --state all --limit 500 --json title --jq '.[].title')
+          # shortcut: at most 3 new issues per run, so that a long gap does not flood the board; the rest come on the next runs.
+          for TAG in $(echo "$NEWER" | head -3); do
+            if printf '%s\n' "$KNOWN" | tr -c 'A-Za-z0-9.\n' ' ' | tr ' ' '\n' | grep -qxF "$TAG"; then
+              echo "- \`$TAG\`: issue already exists" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            cat > body.md <<EOF
+          **Where:** a branch \`update/$TAG\` from \`orbit\` and one pull request into \`orbit\`. Steps: \`.claude/rules/orbit-update.md\` and the \`orbit-upstream-update\` skill.
+
+          **Issue:** Grafana published [$TAG](https://github.com/grafana/grafana/releases/tag/$TAG). Orbit is on \`$BASE\`. Read the release notes; do not skip a release without reading them.
+
+          **Change:** Bring $TAG into Orbit in the order of \`orbit-update.md\`: run \`node .orbit/scripts/check-grafana.mjs --to $TAG\` and give the owner the result before merging; merge the tag on \`update/$TAG\`; fix every ✘; write \`.orbit/docs/updates/$TAG.md\`; correct the docs and the design; then the owner switches Grafana's new workflows off again. An update adds no features: new work is a separate issue.
+
+          **Done when:** the \`update/$TAG\` pull request is merged with "Create a merge commit" (not squashed), \`check-grafana.mjs\` shows no ✘, the plan is in \`.orbit/docs/updates/\`, and only the three Orbit workflows are on.
+
+          Opened by the weekly \`orbit-upstream-watch\` workflow. This is a proposal, not an approval: work starts only after the owner's yes (\`.claude/rules/orbit-tasks.md\`).
+          EOF
+            URL=$(gh issue create --repo "$REPO" --label UPD --title "Bring Grafana $TAG into Orbit" --body-file body.md)
+            N=${URL##*/}
+            gh issue edit "$N" --repo "$REPO" --title "UPD-$N: Bring Grafana $TAG into Orbit" > /dev/null
+            echo "- \`$TAG\`: opened [UPD-$N]($URL)" >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=Grafana $TAG is available::Opened UPD-$N. The base of orbit is $BASE."
+          done

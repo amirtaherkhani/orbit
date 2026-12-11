@@ -17,6 +17,8 @@ node -p "require('./.orbit/seams.json').base"           # current base, e.g. v13
 node .orbit/scripts/check-grafana.mjs --to <new>        # what it changes for Orbit: ✔ holds, ! read again, ✘ gone
 ```
 
+The task is the release's `UPD` issue, opened by the weekly `orbit-upstream-watch` workflow: find it with `gh issue list --repo amirtaherkhani/orbit --label UPD --state all --search "<new> in:title"`. If there is none, create it (`orbit-task-board` skill). Start only after the owner's yes to that issue, and move it to `In progress`.
+
 Report to the owner: every ✘ and !, and release-note items that touch the chrome, navigation, Preferences or plugin loading. Rules for what to do with each: `.claude/rules/orbit-update.md`.
 
 ## 1. Update branch
@@ -74,7 +76,7 @@ A release candidate can be tagged on the update branch before it reaches `orbit`
 
 ## 5. Pull request
 
-When every check passes, push and run `gh pr create --base orbit --title "orbit(update): merge Grafana v13.3.2"`. The body must say: **merge with "Create a merge commit", do not squash**. The merge commit is what tells Git that `orbit` contains Grafana's tag.
+When every check passes, push and run `gh pr create --base orbit --title "orbit(update): merge Grafana v13.3.2"`. The body must say: **merge with "Create a merge commit", do not squash**, and `Closes #<n>` for the release's `UPD` issue. Move that issue to `Waiting for PR`. The merge commit is what tells Git that `orbit` contains Grafana's tag.
 
 **Remind the owner in chat, every time** (owner's decision, 2026-12-10: GitHub offers "Squash and merge" and the owner sometimes forgets to change it). Every message that says an `update/*` pull request is open, ready or waiting ends with this, in the owner's language:
 
