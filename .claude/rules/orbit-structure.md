@@ -19,7 +19,7 @@ Grafana stays as shipped. Everything we add lives in our own folders, under one 
 | Design boards (source of the claude.ai design canvas) | `.orbit/design/project/` (62 `*.dc.html` on six canvas pages + `canvas.json`), builders in `.orbit/design/tools/`, base files in `.orbit/design/pre_lifecycle/` |
 | Architecture map (source of its artifact) | `.orbit/map/` |
 | Exact copies of the live artifacts | `.orbit/published/`, indexed in `.orbit/artifacts.json` |
-| Agent files of ours | `.claude/rules/orbit-*.md`, `.claude/skills/orbit-*/`, `.claude/settings.json`, and `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) inside our folders |
+| Agent files of ours | `.claude/rules/orbit-*.md`, `.claude/skills/orbit-*/`, `.claude/settings.json`, `.claude/launch.json`, and `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) inside our folders |
 | CI of ours | `.github/workflows/orbit-*.yml` |
 
 ## Never
