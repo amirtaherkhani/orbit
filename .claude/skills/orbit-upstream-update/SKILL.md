@@ -81,4 +81,12 @@ git fetch origin && git merge-base --is-ancestor v13.3.2 origin/orbit && echo "m
 
 If that fails, look at the pull request on GitHub. Still open: repeat the reminder. Merged: it was squashed. Tell the owner and repair it: from `origin/orbit`, which already has the tag's files, make `update/v13.3.2-history`, run `git merge -s ours --no-ff -m "orbit(update): record the merge of Grafana v13.3.2" v13.3.2`, check that `check-seams` passes, and open a second pull request. It needs the same reminder.
 
+**Turn Grafana's workflows off again.** A Grafana update can add workflow files, and GitHub turns new workflow files on (v13.4.0 turned on 9 of them; one failed on every closed pull request). Only Orbit workflows run in the fork (ARCHITECTURE.md note 82). Switching workflows off is a repository setting, so the owner runs it: ask the owner to run the command in `.orbit/docs/GITHUB-SETUP.md` step 2 again. Never run it yourself, and never delete or edit a Grafana workflow file. When the owner says it is done, check:
+
+```bash
+gh api 'repos/amirtaherkhani/orbit/actions/workflows?per_page=100&page=1' --jq '.workflows[] | select(.state=="active") | .path'   # repeat with page=2, 3, … until a page has no workflows
+```
+
+Only `.github/workflows/orbit-ci.yml`, `orbit-release.yml` and `orbit-upstream-watch.yml` may be listed. Any other path: tell the owner which ones are still on.
+
 Then release `v13.3.2+orbit.1` with `orbit-release`. Nothing else changes.
