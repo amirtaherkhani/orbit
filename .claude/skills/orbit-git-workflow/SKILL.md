@@ -68,7 +68,7 @@ git push -u origin <type>/<topic>
 gh pr create --base orbit --title "orbit(<scope>): <summary>" --body-file <file>
 ```
 
-Body: `Closes #<issue number>` when it finishes a task (`.claude/rules/orbit-tasks.md`), what and why, IDs touched (boards, seams, ODs), checks run, what was not checked. Move the task's issue to `Waiting for PR` on the board, and after the owner's merge check that it shows `Done` ("Keeping the status in sync" in `.claude/rules/orbit-tasks.md`). Then report branch, commits (`git log --oneline origin/orbit..HEAD`), changed files (`git diff --stat origin/orbit...HEAD`), check results with ✔ ✘ ? ○ and the PR link, and stop with a **Status: Waiting for PR** block. Never merge; the owner squash-merges. An `update/*` pull request must not be squashed: end the message with the merge-button reminder from the `orbit-upstream-update` skill.
+Body: `Closes #<issue number>` when it finishes a task (`.claude/rules/orbit-tasks.md`), what and why, IDs touched (boards, seams, ODs), checks run, what was not checked. Move the task's issue to `Waiting for PR` on the board (`orbit-task-board` skill), and after the owner's merge check that it shows `Done` ("Keeping the status in sync" in `.claude/rules/orbit-tasks.md`). Then report branch, commits (`git log --oneline origin/orbit..HEAD`), changed files (`git diff --stat origin/orbit...HEAD`), check results with ✔ ✘ ? ○ and the PR link, and stop with a **Status: Waiting for PR** block. Never merge; the owner squash-merges. An `update/*` pull request must not be squashed: end the message with the merge-button reminder from the `orbit-upstream-update` skill.
 
 ## When something is blocked
 
