@@ -56,18 +56,26 @@ jobs:
         run: node .orbit/scripts/check-grafana.mjs
       - name: Task board test
         run: node .orbit/scripts/board.test.mjs
+      - name: Branch name test
+        run: node .orbit/scripts/check-branch.test.mjs
+      # OPS-105: work branches are orbit-<type>/<issue>-<topic>, so cloud sessions are checked too. hotfix/* and bot branches pass.
+      - name: Work branch name
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: node .orbit/scripts/check-branch.mjs "$HEAD_REF"
       - name: Pull request title
         if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: node .orbit/scripts/check-title.mjs "$TITLE"
       - name: Commit subjects
-        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'update/')
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'orbit-update/')
         env:
           RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
         run: node .orbit/scripts/check-title.mjs --range "$RANGE"
       - name: Changelog line
-        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'update/') && !startsWith(github.head_ref, 'release/')
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'orbit-update/') && !startsWith(github.head_ref, 'orbit-release/')
         env:
           RANGE: ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}
         run: |

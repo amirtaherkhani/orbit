@@ -32,7 +32,7 @@ Claude Code in a Terminal session, signed in with `/login` to the owner's claude
 
 ## Change a board or the map (owner's decision, 2026-11-19: review on the live canvas before implementation)
 
-1. Work branch `design/<topic>`.
+1. Work branch `orbit-design/<topic>`.
 2. Edit the builder in `.orbit/design/tools/` (boards start from `.orbit/design/pre_lifecycle/`), never only the output: the next build would overwrite a hand edit.
 3. Build twice; the second build must change nothing. Render and look: `sh tools/py tools/shot.py <Board>.dc.html` from `.orbit/design/`; the map: `sh .orbit/design/tools/py .orbit/map/shot_map.py`.
 4. Check the live version against `.orbit/artifacts.json` (`list_files`, sha256). Different means changes on claude.ai: bring them back first (below).
@@ -45,8 +45,8 @@ Claude Code in a Terminal session, signed in with `/login` to the owner's claude
 
 At session start, `session-start.mjs` compares the files merged into `orbit` with `.orbit/published/` and says when claude.ai is behind. For those files only, publish without asking: the merge was the approval. Files on an unmerged branch still need the review above.
 
-1. An open pull request from a `design/sync-*` branch that covers the files means another session did this: stop.
-2. Start `design/sync-<date>` from `origin/orbit`.
+1. An open pull request from an `orbit-design/sync-*` branch that covers the files means another session did this: stop.
+2. Start `orbit-design/sync-<date>` from `origin/orbit`.
 3. Read the live files. If a file to publish differs from both `.orbit/published/` and `origin/orbit`, or any other live file differs from `.orbit/published/`, the owner changed it on claude.ai: publish nothing and ask the owner.
 4. Read the files in full, then publish the ones that differ from live, with the version just read as the base version. Files that already match need no publish.
 5. Copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), commit, run the checks, push and open the pull request. Tell the owner in one line.
@@ -55,7 +55,7 @@ If this session has no tool that publishes artifacts, tell the owner in one line
 
 ## Bring back changes made on claude.ai
 
-The owner may move boards or leave comments on claude.ai. When asked, or when step 4 finds a difference: read the live file list (`list_files`), compare hashes with `artifacts.json`, copy changed files into `.orbit/published/` and, for `canvas.json` positions, into `.orbit/design/project/`, then commit on `design/sync-<date>`. Comments stay on claude.ai; list open ones in the PR body. A new live version number with identical files only needs the number updated in `artifacts.json`.
+The owner may move boards or leave comments on claude.ai. When asked, or when step 4 finds a difference: read the live file list (`list_files`), compare hashes with `artifacts.json`, copy changed files into `.orbit/published/` and, for `canvas.json` positions, into `.orbit/design/project/`, then commit on `orbit-design/sync-<date>`. Comments stay on claude.ai; list open ones in the PR body. A new live version number with identical files only needs the number updated in `artifacts.json`.
 
 ## Never
 

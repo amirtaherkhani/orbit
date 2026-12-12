@@ -41,8 +41,8 @@ Next free ID after the highest in the file. Same commit: the seam table in `.orb
 node .orbit/scripts/check-seams.mjs     # shows SM15 <path>: n/limit lines
 ```
 
-Then the normal checks and PR from `orbit-git-workflow`, on a `seam/<topic>` branch.
+Then the normal checks and PR from `orbit-git-workflow`, on an `orbit-seam/<topic>` branch.
 
 ## Changing or removing a seam
 
-Same steps. Lowering `maxChangedLines` or removing a seam needs only the owner's approval. When Grafana changes a seam line in an update, re-apply our line in the `update/*` branch (`orbit-upstream-update`).
+Same steps. Lowering `maxChangedLines` or removing a seam needs only the owner's approval. When Grafana changes a seam line in an update, re-apply our line in the `orbit-update/*` branch (`orbit-upstream-update`).

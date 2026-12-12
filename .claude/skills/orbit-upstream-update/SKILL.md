@@ -5,7 +5,7 @@ description: Use when Grafana publishes a new release (patch, minor or major, e.
 
 # Bring a new Grafana release into Orbit
 
-There is one product branch, `orbit`. A new Grafana release comes in through one branch `update/<tag>` and one pull request, merged with a merge commit. Nothing is rebased, nothing is force-pushed, and the default branch never changes. Only start when the owner asks. Rules: `.claude/rules/orbit-git.md`.
+There is one product branch, `orbit`. A new Grafana release comes in through one branch `orbit-update/<tag>` and one pull request, merged with a merge commit. Nothing is rebased, nothing is force-pushed, and the default branch never changes. Only start when the owner asks. Rules: `.claude/rules/orbit-git.md`.
 
 The method, tested on 2026-11-19 by merging v13.3.1 into a copy of Orbit on v13.2.6: a plain `git merge` gives hundreds of conflicts in Grafana's own files (245 there), because Grafana's release tags sit on separate release branches. We never solve those by hand. Grafana's files are taken **exactly** as the new tag has them, our files are kept, and only the seam lines are applied again.
 
@@ -25,7 +25,7 @@ Report to the owner: every ✘ and !, and release-note items that touch the chro
 
 ```bash
 git fetch origin
-git switch -c update/v13.3.2 origin/orbit
+git switch -c orbit-update/v13.3.2 origin/orbit
 OLD=$(node -p "require('./.orbit/seams.json').base")     # v13.3.1
 node .orbit/scripts/list-ours.mjs > /tmp/orbit-ours.list # BEFORE read-tree: it removes our scripts from the disk
 ```
@@ -78,11 +78,11 @@ A release candidate can be tagged on the update branch before it reaches `orbit`
 
 When every check passes, push and run `gh pr create --base orbit --title "orbit(update): merge Grafana v13.3.2"`. The body must say: **merge with "Create a merge commit", do not squash**, and `Closes #<n>` for the release's `UPD` issue. Move that issue to `Waiting for PR`. The merge commit is what tells Git that `orbit` contains Grafana's tag.
 
-**Remind the owner in chat, every time** (owner's decision, 2026-12-10: GitHub offers "Squash and merge" and the owner sometimes forgets to change it). Every message that says an `update/*` pull request is open, ready or waiting ends with this, in the owner's language:
+**Remind the owner in chat, every time** (owner's decision, 2026-12-10: GitHub offers "Squash and merge" and the owner sometimes forgets to change it). Every message that says an `orbit-update/*` pull request is open, ready or waiting ends with this, in the owner's language:
 
 ⚠ **Grafana update: choose "Create a merge commit", not "Squash and merge".** (PR link)
 
-Only this one line, only for `update/*` pull requests.
+Only this one line, only for `orbit-update/*` pull requests.
 
 When the owner says it is merged, check before anything else:
 
@@ -90,7 +90,7 @@ When the owner says it is merged, check before anything else:
 git fetch origin && git merge-base --is-ancestor v13.3.2 origin/orbit && echo "merged correctly"
 ```
 
-If that fails, look at the pull request on GitHub. Still open: repeat the reminder. Merged: it was squashed. Tell the owner and repair it: from `origin/orbit`, which already has the tag's files, make `update/v13.3.2-history`, run `git merge -s ours --no-ff -m "orbit(update): record the merge of Grafana v13.3.2" v13.3.2`, check that `check-seams` passes, and open a second pull request. It needs the same reminder.
+If that fails, look at the pull request on GitHub. Still open: repeat the reminder. Merged: it was squashed. Tell the owner and repair it: from `origin/orbit`, which already has the tag's files, make `orbit-update/v13.3.2-history`, run `git merge -s ours --no-ff -m "orbit(update): record the merge of Grafana v13.3.2" v13.3.2`, check that `check-seams` passes, and open a second pull request. It needs the same reminder.
 
 **Turn Grafana's workflows off again.** A Grafana update can add workflow files, and GitHub turns new workflow files on (v13.4.0 turned on 9 of them; one failed on every closed pull request). Only Orbit workflows run in the fork (ARCHITECTURE.md note 82). Switching workflows off is a repository setting, so the owner runs it: ask the owner to run the command in `.orbit/docs/GITHUB-SETUP.md` step 2 again. Never run it yourself, and never delete or edit a Grafana workflow file. When the owner says it is done, check:
 

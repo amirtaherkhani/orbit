@@ -6,12 +6,12 @@ What to check and change in Orbit when its Grafana version changes. Branches, me
 
 ## The task for an update
 
-The weekly `orbit-upstream-watch` workflow opens one `UPD` issue for each Grafana release newer than `base` ("UPD-<n>: Bring Grafana <tag> into Orbit"), unless one exists; `board.mjs sync` adds it as `Proposed`. That issue is the task for the update: work starts only after the owner's yes (`orbit-tasks.md`), and the `update/<tag>` pull request closes it (`Closes #<n>`). If no issue exists, create one first (`orbit-task-board` skill). The watch never copies Grafana's issues.
+The weekly `orbit-upstream-watch` workflow opens one `UPD` issue for each Grafana release newer than `base` ("UPD-<n>: Bring Grafana <tag> into Orbit"), unless one exists; `board.mjs sync` adds it as `Proposed`. That issue is the task for the update: work starts only after the owner's yes (`orbit-tasks.md`), and the `orbit-update/<tag>` pull request closes it (`Closes #<n>`). If no issue exists, create one first (`orbit-task-board` skill). The watch never copies Grafana's issues.
 
 ## Every update, in this order
 
 1. **Before the merge:** run the checker with `--to <new tag>` and give the owner the result.
-2. **Merge** the tag on `update/<tag>`.
+2. **Merge** the tag on `orbit-update/<tag>`.
 3. **Fix every ✘** on the same branch. An update with a ✘ is never ready.
 4. **Plan:** write `.orbit/docs/updates/<tag>.md` from `--from <old tag> --plan`. Every ! and ✘ gets one line: what changed for Orbit, and the fix or the issue ID.
 5. **Docs:** correct `ARCHITECTURE.md`, add a revision note, then set `docsCheckedAt` in `contracts.json` to the new tag.

@@ -1,4 +1,4 @@
-# Weekly: is there a Grafana release newer than the base of the orbit branch? Each release comes in through one update/<tag> pull request.
+# Weekly: is there a Grafana release newer than the base of the orbit branch? Each release comes in through one orbit-update/<tag> pull request.
 # For each newer release it opens one UPD issue (the task for that update), unless one already exists; Grafana's own issues are never copied.
 # The issue is a proposal, never an approval: work starts after the owner's yes. Rules: .claude/rules/orbit-update.md, .claude/rules/orbit-tasks.md.
 name: orbit-upstream-watch
@@ -48,13 +48,13 @@ jobs:
               continue
             fi
             cat > body.md <<EOF
-          **Where:** a branch \`update/$TAG\` from \`orbit\` and one pull request into \`orbit\`. Steps: \`.claude/rules/orbit-update.md\` and the \`orbit-upstream-update\` skill.
+          **Where:** a branch \`orbit-update/$TAG\` from \`orbit\` and one pull request into \`orbit\`. Steps: \`.claude/rules/orbit-update.md\` and the \`orbit-upstream-update\` skill.
 
           **Issue:** Grafana published [$TAG](https://github.com/grafana/grafana/releases/tag/$TAG). Orbit is on \`$BASE\`. Read the release notes; do not skip a release without reading them.
 
-          **Change:** Bring $TAG into Orbit in the order of \`orbit-update.md\`: run \`node .orbit/scripts/check-grafana.mjs --to $TAG\` and give the owner the result before merging; merge the tag on \`update/$TAG\`; fix every ✘; write \`.orbit/docs/updates/$TAG.md\`; correct the docs and the design; then the owner switches Grafana's new workflows off again. An update adds no features: new work is a separate issue.
+          **Change:** Bring $TAG into Orbit in the order of \`orbit-update.md\`: run \`node .orbit/scripts/check-grafana.mjs --to $TAG\` and give the owner the result before merging; merge the tag on \`orbit-update/$TAG\`; fix every ✘; write \`.orbit/docs/updates/$TAG.md\`; correct the docs and the design; then the owner switches Grafana's new workflows off again. An update adds no features: new work is a separate issue.
 
-          **Done when:** the \`update/$TAG\` pull request is merged with "Create a merge commit" (not squashed), \`check-grafana.mjs\` shows no ✘, the plan is in \`.orbit/docs/updates/\`, and only the Orbit workflows (\`orbit-*.yml\`) are on.
+          **Done when:** the \`orbit-update/$TAG\` pull request is merged with "Create a merge commit" (not squashed), \`check-grafana.mjs\` shows no ✘, the plan is in \`.orbit/docs/updates/\`, and only the Orbit workflows (\`orbit-*.yml\`) are on.
 
           Opened by the weekly \`orbit-upstream-watch\` workflow. This is a proposal, not an approval: work starts only after the owner's yes (\`.claude/rules/orbit-tasks.md\`).
           EOF
