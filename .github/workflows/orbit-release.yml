@@ -25,6 +25,8 @@ jobs:
       packages: write # push the image to GHCR, and read it back for the SBOM
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Read the tag
         id: tag
         env:
@@ -37,16 +39,19 @@ jobs:
             console.log('image=' + dockerTag(t)); console.log('grafana=' + m[1]); console.log('rc=' + (m[3] ? 'true' : 'false'));
           " >> "$GITHUB_OUTPUT"
       - name: Tag matches the Grafana base of the tagged commit
+        env:
+          GRAFANA: ${{ steps.tag.outputs.grafana }}
         run: |
           BASE=$(node -p "require('./.orbit/seams.json').base")
-          test "$BASE" = "v${{ steps.tag.outputs.grafana }}" || { echo "✘ tag is for v${{ steps.tag.outputs.grafana }}, but .orbit/seams.json base is $BASE"; exit 1; }
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+          test "$BASE" = "v$GRAFANA" || { echo "✘ tag is for v$GRAFANA, but .orbit/seams.json base is $BASE"; exit 1; }
+      # Third-party actions are pinned to a commit SHA (.github/zizmor.yml); the comment names its release.
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v7
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: Dockerfile
@@ -60,7 +65,7 @@ jobs:
             org.opencontainers.image.licenses=AGPL-3.0-only
       # The file is named after the image tag: GitHub renames release assets that contain a +.
       - name: SBOM of the image
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: ghcr.io/${{ github.repository_owner }}/orbit:${{ steps.tag.outputs.image }}
           registry-username: ${{ github.actor }}
@@ -86,10 +91,13 @@ jobs:
         run: |
           awk -v t="## [$TAG]" 'index($0,t)==1{f=1;next} /^## \[/{f=0} f' .orbit/CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "Release candidate. Changes since the last release: see ## [Unreleased] in .orbit/CHANGELOG.md." > notes.md
-          printf '\n\nImage: `%s`\n' "$IMAGE" >> notes.md
-          printf 'SBOM: `%s` (SPDX JSON, the packages in the image)\n' "$SBOM" >> notes.md
-          FLAG=""; [ "$RC" = "true" ] && FLAG="--prerelease"
-          gh release create "$TAG" "$SBOM" --verify-tag --title "Orbit $TAG" --notes-file notes.md $FLAG
+          {
+            printf '\n\nImage: `%s`\n' "$IMAGE"
+            printf 'SBOM: `%s` (SPDX JSON, the packages in the image)\n' "$SBOM"
+          } >> notes.md
+          FLAGS=()
+          if [ "$RC" = "true" ]; then FLAGS+=(--prerelease); fi
+          gh release create "$TAG" "$SBOM" --verify-tag --title "Orbit $TAG" --notes-file notes.md "${FLAGS[@]}"
 
   # Tests the SBOM steps on a pull request without building: Orbit's image is built from Grafana's Dockerfile,
   # so Grafana's own image of the same base version stands in for it. Keep its SBOM steps in step with the release job's.
@@ -101,11 +109,13 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Grafana image of the base version
         id: base
         run: echo "image=docker.io/grafana/grafana:$(node -p "require('./.orbit/seams.json').base.slice(1)")" >> "$GITHUB_OUTPUT"
       - name: SBOM of the image
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: ${{ steps.base.outputs.image }}
           format: spdx-json
