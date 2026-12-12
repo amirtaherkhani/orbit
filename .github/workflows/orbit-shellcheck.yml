@@ -1,0 +1,44 @@
+# OPS-92: shellcheck on Orbit's own shell scripts (modelled on Grafana's shellcheck.yml).
+# Checks every tracked file under .orbit/ and .claude/ that ends in .sh or starts with a sh/bash shebang,
+# such as .orbit/design/tools/py and build_all.sh. Grafana's own scripts are left to Grafana.
+name: orbit-shellcheck
+
+on:
+  pull_request:
+    branches: ['orbit', 'hotfix/**']
+    paths:
+      - '.orbit/**'
+      - '.claude/**'
+      - '.github/workflows/orbit-shellcheck.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbit-shellcheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Shell scripts
+        run: |
+          shellcheck --version | sed -n 2p
+          files=()
+          while IFS= read -r -d '' f; do
+            case "$f" in
+              *.sh) files+=("$f") ;;
+              *) if head -n1 -- "$f" | grep -qE '^#!.*[/ ](ba|da)?sh( |$)'; then files+=("$f"); fi ;;
+            esac
+          done < <(git ls-files -z -- .orbit .claude)
+          if [ "${#files[@]}" -eq 0 ]; then echo "○ no shell scripts"; exit 0; fi
+          printf '%s\n' "${files[@]}"
+          shellcheck -- "${files[@]}"
+          echo "✔ shellcheck: ${#files[@]} scripts"
