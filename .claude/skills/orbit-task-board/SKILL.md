@@ -34,7 +34,7 @@ node .orbit/scripts/board.mjs check   # list what is wrong, change nothing
 node .orbit/scripts/board.mjs sync    # fix it
 ```
 
-Run `sync` after the owner says a pull request is merged, and when they ask for the state of the board. Issues by the owner count, and the `UPD` issues that the `orbit-upstream-watch` workflow opens for new Grafana releases. It only sets what GitHub proves: `Done` for a completed issue, `Waiting for PR` for one that an open pull request closes, and `Proposed` for an issue missing from the board. It never approves or starts a task, and never opens or closes an issue. Report each `?` line to the owner.
+The `orbit-board-sync` workflow also runs `sync` on GitHub for every issue and pull request change, so the board is usually right already; if its run failed or the secret `ORBIT_BOARD_TOKEN` is missing, its notice says so. Run `sync` after the owner says a pull request is merged, and when they ask for the state of the board. Issues by the owner count, and the `UPD` issues that the `orbit-upstream-watch` workflow opens for new Grafana releases. It only sets what GitHub proves: `Done` for a completed issue, `Waiting for PR` for one that an open pull request closes, and `Proposed` for an issue missing from the board. It never approves or starts a task, and never opens or closes an issue. Report each `?` line to the owner.
 
 ## New task
 

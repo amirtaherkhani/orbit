@@ -34,7 +34,7 @@ gh workflow list --repo amirtaherkhani/orbit --all --limit 400 --json path,state
   --jq '.[] | select(.state=="active") | .path'
 ```
 
-It must list only `orbit-ci.yml`, `orbit-release.yml` and `orbit-upstream-watch.yml` (under `.github/workflows/`).
+It must list only `orbit-ci.yml`, `orbit-release.yml`, `orbit-upstream-watch.yml` and `orbit-board-sync.yml` (under `.github/workflows/`).
 
 ## 3. Default branch and merge buttons
 
@@ -65,6 +65,11 @@ Do not turn on "Require linear history": `update/*` pull requests need a merge c
 ## 5. Actions and packages
 
 - Settings → Actions → General → Workflow permissions: "Read repository contents and packages permissions" is enough; the Orbit workflows ask for more themselves where needed (release: contents and packages write; watch: issues write).
+- Board sync (`orbit-board-sync.yml`) needs a token that can change the board, because the workflow's own token can't change a board under a user account. Only the owner makes it, and nobody pastes it into a chat or a file:
+  1. github.com → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic). Note `orbit-board-sync`, an expiry (for example 90 days), scope **`project`** only.
+  2. Repository → Settings → Secrets and variables → Actions → New repository secret: name `ORBIT_BOARD_TOKEN`, value the token.
+  3. Actions → orbit-board-sync → Run workflow. The run's summary lists what it moved. Without the secret it skips with a notice.
+  4. When the token expires, make a new one and replace the secret.
 - After the first release, open the package `orbit` on your profile → Package settings → link it to this repository, and check its visibility.
 
 ## 6. Check

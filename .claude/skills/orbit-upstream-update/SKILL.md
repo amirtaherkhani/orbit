@@ -98,6 +98,6 @@ If that fails, look at the pull request on GitHub. Still open: repeat the remind
 gh api 'repos/amirtaherkhani/orbit/actions/workflows?per_page=100&page=1' --jq '.workflows[] | select(.state=="active") | .path'   # repeat with page=2, 3, … until a page has no workflows
 ```
 
-Only `.github/workflows/orbit-ci.yml`, `orbit-release.yml` and `orbit-upstream-watch.yml` may be listed. Any other path: tell the owner which ones are still on.
+Only `.github/workflows/orbit-ci.yml`, `orbit-release.yml`, `orbit-upstream-watch.yml` and `orbit-board-sync.yml` may be listed. Any other path: tell the owner which ones are still on.
 
 Then release `v13.3.2+orbit.1` with `orbit-release`. Nothing else changes.
