@@ -16,6 +16,7 @@ on:
       - 'pkg/orbit/**'
       - '.citools/src/govulncheck/**'
       - '.github/workflows/orbit-govulncheck.yml'
+      - '.orbit/scripts/govulncheck-report.jq'
   schedule:
     - cron: '23 5 * * 1' # Mondays 05:23 UTC
   workflow_dispatch:
@@ -46,42 +47,31 @@ jobs:
       # so the shipped binary is built and scanned in binary mode: the code linked into it, at far less memory.
       - name: Build the grafana binary
         run: go build -o "$RUNNER_TEMP/grafana" ./pkg/cmd/grafana
-      # Exit codes: 0 nothing found, 3 vulnerabilities found, anything else the tool failed.
+      # JSON output exits 0 with or without findings; any other exit means the tool failed and fails the step.
+      # .orbit/scripts/govulncheck-report.jq lists the findings and counts them.
       - name: What Orbit ships (report only)
         run: |
-          if "$GOVULNCHECK" -mode binary "$RUNNER_TEMP/grafana" > shipped.txt 2>&1; then code=0; else code=$?; fi
-          {
-            echo "## Go vulnerabilities reached from the grafana binary (report only)"
-            echo
-            echo '```'
-            head -c 400000 shipped.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          case $code in
-            0) echo "✔ no known vulnerabilities reached" ;;
-            3)
-              cat shipped.txt
-              n=$(grep -c '^Vulnerability #' shipped.txt || true)
-              echo "::warning title=govulncheck::${n} known vulnerabilities reached from Grafana's code, listed in the run summary. A Grafana update fixes them, so they don't fail this run." ;;
-            *) cat shipped.txt; echo "✘ govulncheck failed (exit $code)"; exit "$code" ;;
-          esac
+          set -o pipefail
+          "$GOVULNCHECK" -mode binary -format json "$RUNNER_TEMP/grafana" > shipped.json
+          R=.orbit/scripts/govulncheck-report.jq
+          { echo "## Go vulnerabilities in the grafana binary (report only)"; echo; jq -rs --arg out report -f "$R" shipped.json; } | tee -a "$GITHUB_STEP_SUMMARY"
+          n=$(jq -s --arg out count -f "$R" shipped.json)
+          if [ "$n" -gt 0 ]; then
+            echo "::warning title=govulncheck::${n} Go dependency advisories reached from Grafana's code, listed in the run summary. A Grafana update fixes them, so they don't fail this run."
+          fi
       - name: Orbit's own code in pkg/orbit (blocking)
         if: ${{ !cancelled() }}
         run: |
+          set -o pipefail
           if [ ! -d pkg/orbit ]; then
             echo "pkg/orbit does not exist yet: nothing to check." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          if "$GOVULNCHECK" ./pkg/orbit/... > orbit.txt 2>&1; then code=0; else code=$?; fi
-          {
-            echo "## Go vulnerabilities reached from pkg/orbit (blocking)"
-            echo
-            echo '```'
-            head -c 400000 orbit.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          case $code in
-            0) echo "✔ no known vulnerabilities reached from pkg/orbit" ;;
-            3) cat orbit.txt; echo "::error title=govulncheck::Known vulnerabilities reached from Orbit's own code in pkg/orbit, listed in the run summary."; exit 1 ;;
-            *) cat orbit.txt; echo "✘ govulncheck failed (exit $code)"; exit "$code" ;;
-          esac
+          "$GOVULNCHECK" -format json ./pkg/orbit/... > orbit.json
+          R=.orbit/scripts/govulncheck-report.jq
+          { echo "## Go vulnerabilities reached from pkg/orbit (blocking)"; echo; jq -rs --arg out report -f "$R" orbit.json; } | tee -a "$GITHUB_STEP_SUMMARY"
+          n=$(jq -s --arg out count -f "$R" orbit.json)
+          if [ "$n" -gt 0 ]; then
+            echo "::error title=govulncheck::${n} known vulnerabilities reached from Orbit's own code in pkg/orbit, listed in the run summary."
+            exit 1
+          fi
