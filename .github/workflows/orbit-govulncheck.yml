@@ -59,7 +59,10 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           case $code in
             0) echo "✔ no known vulnerabilities reached" ;;
-            3) echo "::warning title=govulncheck::Known vulnerabilities reached from Grafana's code, listed in the run summary. A Grafana update fixes them, so they don't fail this run." ;;
+            3)
+              cat shipped.txt
+              n=$(grep -c '^Vulnerability #' shipped.txt || true)
+              echo "::warning title=govulncheck::${n} known vulnerabilities reached from Grafana's code, listed in the run summary. A Grafana update fixes them, so they don't fail this run." ;;
             *) cat shipped.txt; echo "✘ govulncheck failed (exit $code)"; exit "$code" ;;
           esac
       - name: Orbit's own code in pkg/orbit (blocking)
