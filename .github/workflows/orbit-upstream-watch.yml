@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 1
+          persist-credentials: false
       - name: Compare with Grafana's tags and open UPD issues
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,7 +36,7 @@ jobs:
           NEWER=$(printf '%s\n%s\n' "$TAGS" "$BASE" | sort -V -u | sed -n "/^${BASE//./\\.}\$/,\$p" | tail -n +2)
           {
             echo "Grafana base of orbit: \`$BASE\`"
-            echo "Newer Grafana releases: $(echo $NEWER | sed 's/ /, /g')"
+            echo "Newer Grafana releases: ${NEWER//$'\n'/, }"
           } >> "$GITHUB_STEP_SUMMARY"
           [ -n "$NEWER" ] || exit 0
           # Titles of every UPD issue, open or closed, so that a release never gets a second issue.

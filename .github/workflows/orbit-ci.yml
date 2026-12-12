@@ -23,11 +23,13 @@ jobs:
     outputs:
       frontend: ${{ steps.changes.outputs.frontend }}
       backend: ${{ steps.changes.outputs.backend }}
+      workflows: ${{ steps.changes.outputs.workflows }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           filter: tree:0 # full commit history, trees and files fetched on demand
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -79,8 +81,12 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then R="${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}"; else R="$BASE...HEAD"; fi
           FILES=$(git diff --name-only "$R")
-          echo "frontend=$(echo "$FILES" | grep -qE '^public/app/orbit/|^public/app/routes/RoutesWrapper.tsx$' && echo true || echo false)" >> "$GITHUB_OUTPUT"
-          echo "backend=$(echo "$FILES" | grep -qE '^pkg/orbit/|^pkg/server/wire_core.go$|^pkg/services/sqlstore/migrations/migrations.go$' && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          {
+            echo "frontend=$(echo "$FILES" | grep -qE '^public/app/orbit/|^public/app/routes/RoutesWrapper.tsx$' && echo true || echo false)"
+            echo "backend=$(echo "$FILES" | grep -qE '^pkg/orbit/|^pkg/server/wire_core.go$|^pkg/services/sqlstore/migrations/migrations.go$' && echo true || echo false)"
+            # Orbit workflows this change adds or edits (not deleted ones), space-separated, for the workflows job.
+            echo "workflows=$(git diff --name-only --diff-filter=d "$R" | grep -E '^\.github/workflows/orbit-[A-Za-z0-9._-]+\.ya?ml$' | tr '\n' ' ')"
+          } >> "$GITHUB_OUTPUT"
 
   frontend:
     name: frontend
@@ -90,10 +96,13 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - uses: ./.github/actions/install-frontend-deps
+      # GitHub's newer `$/` form is not understood by actionlint 1.7.12 yet; switch when it is.
+      - uses: ./.github/actions/install-frontend-deps # zizmor: ignore[self-repository]
       - run: pnpm run typecheck
       # A Grafana update runs these jobs even before public/app/orbit and pkg/orbit exist.
       - run: pnpm exec eslint --no-error-on-unmatched-pattern public/app/orbit
@@ -107,9 +116,52 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: if [ -d pkg/orbit ]; then go test ./pkg/orbit/...; fi
       - name: wire_gen.go equals the generator output
         run: make gen-go && git diff --exit-code pkg/server/wire_gen.go
+
+  # OPS-89: a pull request that adds or changes an Orbit workflow (orbit-*.yml) gets those files checked by actionlint
+  # (syntax, expressions, shellcheck on run blocks) and zizmor (unsafe patterns). Grafana's workflows stay as shipped and
+  # are not linted. zizmor reads its rules from Grafana's .github/zizmor.yml: third-party actions pinned to a commit SHA.
+  workflows:
+    name: workflows
+    needs: guards
+    if: github.event_name == 'pull_request' && needs.guards.outputs.workflows != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 # actionlint_<version>_linux_amd64.tar.gz
+      ZIZMOR_VERSION: 1.33.1
+      ZIZMOR_SHA256: 49eb92a95347e7da58c3123e4d5b297dbb6fe8ecc328e9db68df14c08e25e151 # zizmor-<version>-py3-none-manylinux_2_28_x86_64.whl
+      FILES: ${{ needs.guards.outputs.workflows }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install actionlint and zizmor
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -sSfLO "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" | sha256sum -c -
+          tar xzf "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" actionlint
+          python3 -m venv zizmor
+          echo "zizmor==${ZIZMOR_VERSION} --hash=sha256:${ZIZMOR_SHA256}" > zizmor.txt
+          zizmor/bin/pip install --quiet --only-binary=:all: --require-hashes -r zizmor.txt
+      - name: actionlint
+        run: |
+          read -ra F <<< "$FILES"
+          "$RUNNER_TEMP/actionlint" "${F[@]}"
+      - name: zizmor
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -ra F <<< "$FILES"
+          "$RUNNER_TEMP/zizmor/bin/zizmor" --format github "${F[@]}"
