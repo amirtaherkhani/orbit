@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ### Added
 - The weekly upstream watch opens one `UPD` issue for each new Grafana release, and the task board adds it as `Proposed`.
 - Grafana update checker (`check-grafana.mjs`, in CI) and rules: lists what a new Grafana version changes or breaks for Orbit, with a plan per part.
+- Go vulnerability check (`orbit-govulncheck.yml`, weekly and on Go module changes): lists known vulnerabilities in the Go dependencies of the shipped binary, and fails only for those reached from `pkg/orbit/`.
 - Session start reports merged design files that claude.ai does not show yet, and the agent publishes them.
 - Tasks are GitHub Issues on the Orbit board, with IDs by group such as `BUG-09` and `DES-15`. They replace `.orbit/TASKS.md`.
 - `.orbit/scripts/board.mjs` and the `orbit-task-board` skill move tasks on the board and fix statuses that do not match GitHub; `.orbit/docs/TASKS.md` explains task IDs.

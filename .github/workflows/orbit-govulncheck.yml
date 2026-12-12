@@ -1,0 +1,77 @@
+# Known vulnerabilities in the Go code Orbit ships (OPS-91), modelled on Grafana's govulncheck.yml (disabled in the fork).
+# Grafana's findings are listed in the run summary but don't fail the run: a Grafana update fixes them.
+# Findings reached from Orbit's own code in pkg/orbit/ fail it. Rules: .claude/rules/orbit-git.md.
+name: orbit-govulncheck
+
+on:
+  pull_request:
+    branches: ['orbit', 'hotfix/**']
+    paths:
+      - 'go.mod'
+      - 'go.sum'
+      - 'go.work'
+      - 'go.work.sum'
+      - '**/go.mod'
+      - '**/go.sum'
+      - 'pkg/orbit/**'
+      - '.citools/src/govulncheck/**'
+      - '.github/workflows/orbit-govulncheck.yml'
+      - '.orbit/scripts/govulncheck-report.jq'
+  schedule:
+    - cron: '23 5 * * 1' # Mondays 05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbit-govulncheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  govulncheck:
+    name: govulncheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      # Same govulncheck version as Grafana: pinned in Grafana's .citools, updated with each Grafana update.
+      - name: Install govulncheck
+        run: echo "GOVULNCHECK=$(GOWORK=off go tool -n -modfile="$GITHUB_WORKSPACE/.citools/src/govulncheck/go.mod" govulncheck)" >> "$GITHUB_ENV"
+      # A source scan of the whole server runs a standard runner out of memory (Grafana uses a large runner),
+      # so the shipped binary is built and scanned in binary mode: the code linked into it, at far less memory.
+      - name: Build the grafana binary
+        run: go build -o "$RUNNER_TEMP/grafana" ./pkg/cmd/grafana
+      # JSON output exits 0 with or without findings; any other exit means the tool failed and fails the step.
+      # .orbit/scripts/govulncheck-report.jq lists the findings and counts them.
+      - name: What Orbit ships (report only)
+        run: |
+          set -o pipefail
+          "$GOVULNCHECK" -mode binary -format json "$RUNNER_TEMP/grafana" > shipped.json
+          R=.orbit/scripts/govulncheck-report.jq
+          { echo "## Go vulnerabilities in the grafana binary (report only)"; echo; jq -rs --arg out report -f "$R" shipped.json; } | tee -a "$GITHUB_STEP_SUMMARY"
+          n=$(jq -s --arg out count -f "$R" shipped.json)
+          if [ "$n" -gt 0 ]; then
+            echo "::warning title=govulncheck::${n} Go dependency advisories reached from Grafana's code, listed in the run summary. A Grafana update fixes them, so they don't fail this run."
+          fi
+      - name: Orbit's own code in pkg/orbit (blocking)
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          if [ ! -d pkg/orbit ]; then
+            echo "pkg/orbit does not exist yet: nothing to check." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          "$GOVULNCHECK" -format json ./pkg/orbit/... > orbit.json
+          R=.orbit/scripts/govulncheck-report.jq
+          { echo "## Go vulnerabilities reached from pkg/orbit (blocking)"; echo; jq -rs --arg out report -f "$R" orbit.json; } | tee -a "$GITHUB_STEP_SUMMARY"
+          n=$(jq -s --arg out count -f "$R" orbit.json)
+          if [ "$n" -gt 0 ]; then
+            echo "::error title=govulncheck::${n} known vulnerabilities reached from Orbit's own code in pkg/orbit, listed in the run summary."
+            exit 1
+          fi
