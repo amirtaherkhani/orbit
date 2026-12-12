@@ -1,0 +1,80 @@
+# Known vulnerabilities in the Go code Orbit ships (OPS-91), modelled on Grafana's govulncheck.yml (disabled in the fork).
+# Grafana's findings are listed in the run summary but don't fail the run: a Grafana update fixes them.
+# Findings reached from Orbit's own code in pkg/orbit/ fail it. Rules: .claude/rules/orbit-git.md.
+name: orbit-govulncheck
+
+on:
+  pull_request:
+    branches: ['orbit', 'hotfix/**']
+    paths:
+      - 'go.mod'
+      - 'go.sum'
+      - 'go.work'
+      - 'go.work.sum'
+      - '**/go.mod'
+      - '**/go.sum'
+      - 'pkg/orbit/**'
+      - '.citools/src/govulncheck/**'
+      - '.github/workflows/orbit-govulncheck.yml'
+  schedule:
+    - cron: '23 5 * * 1' # Mondays 05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbit-govulncheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  govulncheck:
+    name: govulncheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      # Same govulncheck version as Grafana: pinned in Grafana's .citools, updated with each Grafana update.
+      - name: Install govulncheck
+        run: echo "GOVULNCHECK=$(GOWORK=off go tool -n -modfile="$GITHUB_WORKSPACE/.citools/src/govulncheck/go.mod" govulncheck)" >> "$GITHUB_ENV"
+      # Exit codes: 0 nothing found, 3 vulnerabilities found, anything else the tool failed.
+      - name: What Orbit ships (report only)
+        run: |
+          if "$GOVULNCHECK" ./pkg/cmd/grafana > shipped.txt 2>&1; then code=0; else code=$?; fi
+          {
+            echo "## Go vulnerabilities reached from the grafana binary (report only)"
+            echo
+            echo '```'
+            head -c 400000 shipped.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          case $code in
+            0) echo "✔ no known vulnerabilities reached" ;;
+            3) echo "::warning title=govulncheck::Known vulnerabilities reached from Grafana's code, listed in the run summary. A Grafana update fixes them, so they don't fail this run." ;;
+            *) cat shipped.txt; echo "✘ govulncheck failed (exit $code)"; exit "$code" ;;
+          esac
+      - name: Orbit's own code in pkg/orbit (blocking)
+        if: ${{ !cancelled() }}
+        run: |
+          if [ ! -d pkg/orbit ]; then
+            echo "pkg/orbit does not exist yet: nothing to check." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if "$GOVULNCHECK" ./pkg/orbit/... > orbit.txt 2>&1; then code=0; else code=$?; fi
+          {
+            echo "## Go vulnerabilities reached from pkg/orbit (blocking)"
+            echo
+            echo '```'
+            head -c 400000 orbit.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          case $code in
+            0) echo "✔ no known vulnerabilities reached from pkg/orbit" ;;
+            3) cat orbit.txt; echo "::error title=govulncheck::Known vulnerabilities reached from Orbit's own code in pkg/orbit, listed in the run summary."; exit 1 ;;
+            *) cat orbit.txt; echo "✘ govulncheck failed (exit $code)"; exit "$code" ;;
+          esac
