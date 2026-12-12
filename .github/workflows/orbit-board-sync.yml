@@ -28,12 +28,12 @@ jobs:
     timeout-minutes: 10
     steps:
       # The script always comes from orbit, never from a pull request's branch, because the job holds the board token.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: orbit
           fetch-depth: 1
           sparse-checkout: .orbit/scripts
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - name: Sync the board
