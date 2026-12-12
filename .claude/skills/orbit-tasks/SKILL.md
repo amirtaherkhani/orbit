@@ -18,7 +18,7 @@ Only the owner can run this command, so `approve` and `start` are the owner's ye
 | a status: `proposed`, `approved`, `progress`, `pr`, `done` | `node .orbit/scripts/board.mjs list <status>` |
 | a task: `46`, `#46` or `DES-25` | `node .orbit/scripts/board.mjs list <task>`, then `gh issue view <issue number> --repo amirtaherkhani/orbit`. Show its status and its four parts |
 | `approve <task>` | Find it with `list <task>`, then move it to `Approved` if it is `Proposed`. Do not start it |
-| `start <task>` | Find it, read the whole issue, check that it is still true, then do it, from the branch to the pull request (`orbit-git-workflow`). If it is already `In progress`, `Waiting for PR` or `Done`, say so and stop |
+| `start <task>` | Find it, read the whole issue, check that it is still true, then do it, from the branch to the pull request (`orbit-git-workflow`). If it is already `In progress`, `Waiting for PR` or `Done`, or has the `in progress` label, say so and stop |
 | `new <text>` | Show the owner the title, group and four parts, then create it as `Proposed` after their yes |
 | `sync` | `node .orbit/scripts/board.mjs sync` |
 

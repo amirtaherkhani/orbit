@@ -61,7 +61,7 @@ Task `DES-15` makes board `C24`. Board R03 explains the IDs that are not tasks.
 | --- | --- |
 | `Proposed` | Suggested; waiting for the owner's yes |
 | `Approved` | The owner said yes; nobody has started |
-| `In progress` | A session is working on it |
+| `In progress` | A session is working on it. The session adds the label `in progress` to the issue; any session can see it, and board sync shows the issue here |
 | `Waiting for PR` | The pull request is open; the owner merges it |
 | `Done` | Merged |
 

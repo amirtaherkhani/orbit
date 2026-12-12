@@ -1,13 +1,14 @@
 # Keeps the Orbit board (users/amirtaherkhani/projects/5) in step with GitHub: runs `board.mjs sync` when an issue or a
 # pull request into orbit changes, once a day, and on demand. sync only sets what GitHub proves (Done, Waiting for PR,
-# Proposed); it never approves or starts a task. Rules: .claude/rules/orbit-tasks.md.
+# Proposed, and In progress for an issue a session labeled `in progress` when it started); it never approves a task.
+# Rules: .claude/rules/orbit-tasks.md.
 # A user-level board can't be changed with the workflow's own token, so it uses the repository secret ORBIT_BOARD_TOKEN
 # (a classic token with the `project` scope, made and stored by the owner: .orbit/docs/GITHUB-SETUP.md). Without it, it skips.
 name: orbit-board-sync
 
 on:
   issues:
-    types: [opened, edited, closed, reopened]
+    types: [opened, edited, closed, reopened, labeled, unlabeled]
   pull_request:
     branches: ['orbit']
     types: [opened, edited, reopened, ready_for_review, converted_to_draft, closed]
@@ -24,6 +25,9 @@ concurrency:
 
 jobs:
   sync:
+    # Of the label changes, only the `in progress` label moves a task; the prefix label added with a new issue would only
+    # queue a second run.
+    if: github.event_name != 'issues' || !endsWith(github.event.action, 'labeled') || github.event.label.name == 'in progress'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
