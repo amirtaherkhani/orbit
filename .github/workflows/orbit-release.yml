@@ -15,6 +15,10 @@ on:
 
 permissions: {}
 
+env:
+  # Shown on the GHCR package page and in `docker inspect`. Replaces Grafana's "Grafana Labs" labels from its Dockerfile.
+  IMAGE_DESCRIPTION: Orbit, dashboards and apps for observability
+
 jobs:
   release:
     if: github.event_name == 'push'
@@ -64,10 +68,19 @@ jobs:
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/orbit:${{ steps.tag.outputs.image }}
           labels: |
+            maintainer=Orbit <${{ github.server_url }}/${{ github.repository }}>
             org.opencontainers.image.title=Orbit
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
+            org.opencontainers.image.vendor=Orbit
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ github.ref_name }}
             org.opencontainers.image.licenses=AGPL-3.0-only
+          # The provenance attestation makes the pushed image an index. GHCR shows the description of such an image
+          # from the index annotation, and an index annotation fails the build if there is no index: keep both.
+          provenance: mode=min
+          annotations: |
+            index,manifest:org.opencontainers.image.title=Orbit
+            index,manifest:org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
       # The file is named after the image tag: GitHub renames release assets that contain a +.
       - name: SBOM of the image
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
@@ -129,6 +142,7 @@ jobs:
           image: ${{ steps.base.outputs.image }}
           format: spdx-json
           output-file: orbit-dry-run.spdx.json
+          artifact-name: orbit-dry-run.spdx.json
           upload-release-assets: false
       - name: SBOM lists the image's packages
         env:
