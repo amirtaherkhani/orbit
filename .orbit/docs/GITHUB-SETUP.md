@@ -34,7 +34,7 @@ gh workflow list --repo amirtaherkhani/orbit --all --limit 400 --json path,state
   --jq '.[] | select(.state=="active") | .path'
 ```
 
-It must list only `orbit-ci.yml`, `orbit-release.yml`, `orbit-upstream-watch.yml`, `orbit-board-sync.yml` and `orbit-secrets.yml` (under `.github/workflows/`).
+It must list only `orbit-ci.yml`, `orbit-release.yml`, `orbit-upstream-watch.yml`, `orbit-board-sync.yml`, `orbit-secrets.yml`, `orbit-docker.yml`, `orbit-shellcheck.yml` and `orbit-govulncheck.yml` (under `.github/workflows/`).
 
 ## 3. Default branch and merge buttons
 
@@ -70,7 +70,7 @@ Do not turn on "Require linear history": `update/*` pull requests need a merge c
   2. Repository → Settings → Secrets and variables → Actions → New repository secret: name `ORBIT_BOARD_TOKEN`, value the token.
   3. Actions → orbit-board-sync → Run workflow. The run's summary lists what it moved. Without the secret it skips with a notice.
   4. When the token expires, make a new one and replace the secret.
-- Go vulnerability check (`orbit-govulncheck.yml`, OPS-91) needs no secret and stays on, like the four workflows in section 2. It runs on Mondays, on pull requests that change Go modules or `pkg/orbit/`, and on demand. Its run summary lists the known vulnerabilities in Go dependencies reached from the `grafana` binary; they only warn (a Grafana update fixes them), while those reached from `pkg/orbit/` fail the run. Grafana's own advisories are listed apart and not counted, because Grafana updates bring their fixes.
+- Go vulnerability check (`orbit-govulncheck.yml`, OPS-91) needs no secret and stays on, like the other workflows in section 2. It runs on Mondays, on pull requests that change Go modules or `pkg/orbit/`, and on demand. Its run summary lists the known vulnerabilities in Go dependencies reached from the `grafana` binary; they only warn (a Grafana update fixes them), while those reached from `pkg/orbit/` fail the run. Grafana's own advisories are listed apart and not counted, because Grafana updates bring their fixes.
 - After the first release, open the package `orbit` on your profile → Package settings → link it to this repository, and check its visibility.
 
 ## 6. Check
