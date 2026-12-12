@@ -31,6 +31,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false # no cache in a release workflow (zizmor cache-poisoning)
       - name: Read the tag
         id: tag
         env:
@@ -96,8 +97,8 @@ jobs:
           awk -v t="## [$TAG]" 'index($0,t)==1{f=1;next} /^## \[/{f=0} f' .orbit/CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "Release candidate. Changes since the last release: see ## [Unreleased] in .orbit/CHANGELOG.md." > notes.md
           {
-            printf '\n\nImage: `%s`\n' "$IMAGE"
-            printf 'SBOM: `%s` (SPDX JSON, the packages in the image)\n' "$SBOM"
+            printf "\n\nImage: \`%s\`\n" "$IMAGE"
+            printf "SBOM: \`%s\` (SPDX JSON, the packages in the image)\n" "$SBOM"
           } >> notes.md
           FLAGS=()
           if [ "$RC" = "true" ]; then FLAGS+=(--prerelease); fi
@@ -118,6 +119,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false # no cache in a release workflow (zizmor cache-poisoning)
       - name: Grafana image of the base version
         id: base
         run: echo "image=docker.io/grafana/grafana:$(node -p "require('./.orbit/seams.json').base.slice(1)")" >> "$GITHUB_OUTPUT"
