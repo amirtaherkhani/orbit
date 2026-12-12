@@ -12,8 +12,10 @@ Rules: `.claude/rules/orbit-git.md`. The guard hook enforces them; this is the p
 ```bash
 git status --short                      # must be clean; if not, ask the owner what to do with the changes
 git fetch origin
-git switch -c <type>/<topic> origin/orbit   # feat, fix, seam, design, docs, update, release, ci, tooling; works in a worktree too
+git switch -c orbit-<type>/<issue>-<topic> origin/orbit   # e.g. orbit-ci/91-govulncheck; orbit-<type>/<topic> without an issue
 ```
+
+Types: feat, fix, seam, design, docs, update, release, ci, tooling. In a worktree (desktop app or `claude --worktree`) the session starts on Claude's own branch name: rename it before the first commit, `git branch -m orbit-ci/91-govulncheck`. The guard blocks commits and pushes on a branch without the `orbit-` prefix, and CI fails the pull request.
 
 Every task starts from `orbit`, the default branch. The Grafana version it holds is `base` in `.orbit/seams.json`.
 
@@ -59,7 +61,7 @@ make gen-go && git diff --exit-code pkg/server/wire_gen.go   # only if pkg/orbit
 No question to the owner for a work branch (owner's decision, 2026-11-21). A failing check stops here.
 
 ```bash
-git push -u origin <type>/<topic>
+git push -u origin orbit-<type>/<issue>-<topic>
 ```
 
 ## 6. Pull request
@@ -68,7 +70,7 @@ git push -u origin <type>/<topic>
 gh pr create --base orbit --title "orbit(<scope>): <summary>" --body-file <file>
 ```
 
-Body: `Closes #<issue number>` when it finishes a task (`.claude/rules/orbit-tasks.md`), what and why, IDs touched (boards, seams, ODs), checks run, what was not checked. Move the task's issue to `Waiting for PR` on the board (`orbit-task-board` skill), and after the owner's merge check that it shows `Done` ("Keeping the status in sync" in `.claude/rules/orbit-tasks.md`). Then report branch, commits (`git log --oneline origin/orbit..HEAD`), changed files (`git diff --stat origin/orbit...HEAD`), check results with ✔ ✘ ? ○ and the PR link, and stop with a **Status: Waiting for PR** block. Never merge; the owner squash-merges. An `update/*` pull request must not be squashed: end the message with the merge-button reminder from the `orbit-upstream-update` skill.
+Body: `Closes #<issue number>` when it finishes a task (`.claude/rules/orbit-tasks.md`), what and why, IDs touched (boards, seams, ODs), checks run, what was not checked. Move the task's issue to `Waiting for PR` on the board (`orbit-task-board` skill), and after the owner's merge check that it shows `Done` ("Keeping the status in sync" in `.claude/rules/orbit-tasks.md`). Then report branch, commits (`git log --oneline origin/orbit..HEAD`), changed files (`git diff --stat origin/orbit...HEAD`), check results with ✔ ✘ ? ○ and the PR link, and stop with a **Status: Waiting for PR** block. Never merge; the owner squash-merges. An `orbit-update/*` pull request must not be squashed: end the message with the merge-button reminder from the `orbit-upstream-update` skill.
 
 ## When something is blocked
 
