@@ -42,10 +42,14 @@ jobs:
       # Same govulncheck version as Grafana: pinned in Grafana's .citools, updated with each Grafana update.
       - name: Install govulncheck
         run: echo "GOVULNCHECK=$(GOWORK=off go tool -n -modfile="$GITHUB_WORKSPACE/.citools/src/govulncheck/go.mod" govulncheck)" >> "$GITHUB_ENV"
+      # A source scan of the whole server runs a standard runner out of memory (Grafana uses a large runner),
+      # so the shipped binary is built and scanned in binary mode: the code linked into it, at far less memory.
+      - name: Build the grafana binary
+        run: go build -o "$RUNNER_TEMP/grafana" ./pkg/cmd/grafana
       # Exit codes: 0 nothing found, 3 vulnerabilities found, anything else the tool failed.
       - name: What Orbit ships (report only)
         run: |
-          if "$GOVULNCHECK" ./pkg/cmd/grafana > shipped.txt 2>&1; then code=0; else code=$?; fi
+          if "$GOVULNCHECK" -mode binary "$RUNNER_TEMP/grafana" > shipped.txt 2>&1; then code=0; else code=$?; fi
           {
             echo "## Go vulnerabilities reached from the grafana binary (report only)"
             echo
