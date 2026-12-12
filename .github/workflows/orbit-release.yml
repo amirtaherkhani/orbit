@@ -1,21 +1,28 @@
 # Release on a tag v<grafana>+orbit.<n> or v<grafana>+orbit.<n>.rc.<m> (.claude/rules/orbit-git.md).
 # Builds Grafana with Orbit from Grafana's Dockerfile, pushes ghcr.io/<owner>/orbit:<grafana>-orbit.<n>[-rc.<m>],
-# and creates the GitHub release from .orbit/CHANGELOG.md. Release candidates are marked pre-release.
+# makes an SPDX SBOM of that image with Syft (OPS-93), and creates the GitHub release from .orbit/CHANGELOG.md
+# with the SBOM attached. Release candidates are marked pre-release.
+# A pull request that changes this file runs only sbom-dry-run: no tag, image push or release.
 name: orbit-release
 
 on:
   push:
     # An unescaped + is a quantifier in GitHub's patterns, and after * it makes the whole file invalid.
     tags: ['v*\+orbit.*']
+  pull_request:
+    branches: [orbit]
+    paths: ['.github/workflows/orbit-release.yml']
 
-permissions:
-  contents: write
-  packages: write
+permissions: {}
 
 jobs:
   release:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: write # the GitHub release and its SBOM asset
+      packages: write # push the image to GHCR, and read it back for the SBOM
     steps:
       - uses: actions/checkout@v7
       - name: Read the tag
@@ -51,15 +58,63 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ github.ref_name }}
             org.opencontainers.image.licenses=AGPL-3.0-only
+      # The file is named after the image tag: GitHub renames release assets that contain a +.
+      - name: SBOM of the image
+        uses: anchore/sbom-action@v0
+        with:
+          image: ghcr.io/${{ github.repository_owner }}/orbit:${{ steps.tag.outputs.image }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          format: spdx-json
+          output-file: orbit-${{ steps.tag.outputs.image }}.spdx.json
+          upload-artifact: false
+          upload-release-assets: false # attached by the next step, which creates the release
+      - name: SBOM lists the image's packages
+        env:
+          SBOM: orbit-${{ steps.tag.outputs.image }}.spdx.json
+        run: |
+          N=$(jq '.packages | length' "$SBOM")
+          [ "$N" -gt 0 ] || { echo "✘ $SBOM lists no packages"; exit 1; }
+          echo "✔ $SBOM lists $N packages"
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           IMAGE: ghcr.io/${{ github.repository_owner }}/orbit:${{ steps.tag.outputs.image }}
           RC: ${{ steps.tag.outputs.rc }}
+          SBOM: orbit-${{ steps.tag.outputs.image }}.spdx.json
         run: |
           awk -v t="## [$TAG]" 'index($0,t)==1{f=1;next} /^## \[/{f=0} f' .orbit/CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "Release candidate. Changes since the last release: see ## [Unreleased] in .orbit/CHANGELOG.md." > notes.md
           printf '\n\nImage: `%s`\n' "$IMAGE" >> notes.md
+          printf 'SBOM: `%s` (SPDX JSON, the packages in the image)\n' "$SBOM" >> notes.md
           FLAG=""; [ "$RC" = "true" ] && FLAG="--prerelease"
-          gh release create "$TAG" --verify-tag --title "Orbit $TAG" --notes-file notes.md $FLAG
+          gh release create "$TAG" "$SBOM" --verify-tag --title "Orbit $TAG" --notes-file notes.md $FLAG
+
+  # Tests the SBOM steps on a pull request without building: Orbit's image is built from Grafana's Dockerfile,
+  # so Grafana's own image of the same base version stands in for it. Keep its SBOM steps in step with the release job's.
+  sbom-dry-run:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Grafana image of the base version
+        id: base
+        run: echo "image=docker.io/grafana/grafana:$(node -p "require('./.orbit/seams.json').base.slice(1)")" >> "$GITHUB_OUTPUT"
+      - name: SBOM of the image
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ steps.base.outputs.image }}
+          format: spdx-json
+          output-file: orbit-dry-run.spdx.json
+          upload-release-assets: false
+      - name: SBOM lists the image's packages
+        env:
+          SBOM: orbit-dry-run.spdx.json
+        run: |
+          N=$(jq '.packages | length' "$SBOM")
+          [ "$N" -gt 0 ] || { echo "✘ $SBOM lists no packages"; exit 1; }
+          echo "✔ $SBOM lists $N packages"
