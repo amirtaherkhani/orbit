@@ -41,6 +41,8 @@ The guard refuses tags that do not match the format, `--tags`, and deleting or m
 
 `orbit-release.yml` builds Grafana with Orbit from the tag (`Dockerfile`), pushes `ghcr.io/amirtaherkhani/orbit:13.3.1-orbit.1` (`-rc.<m>` for candidates), and creates the GitHub release with the changelog section; candidates are marked pre-release. Report the run with a **Status: Waiting for CI** block and the run link; do not re-run or delete anything without the owner.
 
+The release also carries `orbit-<image tag>.spdx.json`, an SPDX SBOM of the image made with Syft (OPS-93). If the SBOM step fails, the release is not created: report it, do not re-tag.
+
 ## If a release is broken
 
 Never move or delete the tag. Fix on a `fix/` branch and release `n + 1`.
