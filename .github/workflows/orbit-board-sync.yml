@@ -1,7 +1,7 @@
 # Keeps the Orbit board (users/amirtaherkhani/projects/5) in step with GitHub: runs `board.mjs sync` when an issue or a
 # pull request into orbit changes, once a day, and on demand. sync only sets what GitHub proves (Done, Waiting for PR,
 # Proposed, and In progress for an issue a session labeled `in progress` when it started); it never approves a task.
-# Rules: .claude/rules/orbit-tasks.md.
+# When an issue with that label closes, the `unlabel` job removes the label. Rules: .claude/rules/orbit-tasks.md.
 # A user-level board can't be changed with the workflow's own token, so it uses the repository secret ORBIT_BOARD_TOKEN
 # (a classic token with the `project` scope, made and stored by the owner: .orbit/docs/GITHUB-SETUP.md). Without it, it skips.
 name: orbit-board-sync
@@ -51,3 +51,28 @@ jobs:
           fi
           set -o pipefail
           node .orbit/scripts/board.mjs sync | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # OPS-103: a closed task drops its `in progress` label, so the label never outlives the work and a reopened issue is not
+  # shown as In progress again. It uses the workflow's own token, so ORBIT_BOARD_TOKEN keeps only its board scopes. A label
+  # removed with that token starts no new run.
+  unlabel:
+    if: github.event_name == 'issues' && github.event.action == 'closed' && contains(github.event.issue.labels.*.name, 'in progress')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Remove the in progress label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          # GitHub answers 404 when the label is already gone, which is what we want.
+          if out=$(gh api -X DELETE "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}/labels/in%20progress" 2>&1); then
+            echo "✔ #${ISSUE}: removed the in progress label" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif grep -q 'HTTP 404' <<<"$out"; then
+            echo "○ #${ISSUE} had no in progress label any more" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "$out" >&2
+            exit 1
+          fi

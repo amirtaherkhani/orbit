@@ -21,13 +21,13 @@ node .orbit/scripts/board.mjs move 30 "In progress"
 | The owner said yes to this task in chat | `Approved` |
 | You start: right after making the work branch, before the first edit | `In progress` (also adds the `in progress` label) |
 | Its pull request is open, in the same step | `Waiting for PR` |
-| The owner merged it and the issue is closed | `Done` |
+| The owner merged it and the issue is closed | `Done` (the label goes on its own when the issue closes) |
 | Its pull request was closed without a merge | Ask the owner |
 | Work stops and nobody is on it | `Approved` (also removes the label), and tell the owner why |
 
 Never move a task to `Approved` without the owner's yes, and never start one that is still `Proposed`. Never start one that has the `in progress` label: another session has it.
 
-The label is how sessions see each other's work: any session can set and read it over REST, and `orbit-board-sync` moves a labeled issue to `In progress`. Where the board can't be reached (cloud sessions), set only the label and let sync move the card:
+The label is how sessions see each other's work: any session can set and read it over REST, and `orbit-board-sync` moves a labeled issue to `In progress`. When the issue closes, `orbit-board-sync` removes the label, so you remove it yourself only when work stops without a pull request. Where the board can't be reached (cloud sessions), set only the label and let sync move the card:
 
 ```bash
 gh api repos/amirtaherkhani/orbit/issues/30/labels --jq '[.[].name]'                       # check before starting
