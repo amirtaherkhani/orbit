@@ -1,6 +1,6 @@
 # Builds Orbit's Docker image on pull requests that touch the build, so a broken image is found before a release tag (OPS-90).
 # Same Dockerfile and build arguments as orbit-release.yml, but nothing is pushed or published.
-# Runs for every update/* pull request, and otherwise only when the pull request changes a build input (BUILD_INPUTS below)
+# Runs for every orbit-update/* pull request, and otherwise only when the pull request changes a build input (BUILD_INPUTS below)
 # or a Grafana file Orbit edits (.orbit/seams.json). The changed files come from the API, not on.pull_request.paths,
 # because GitHub's path filter looks at only the first 300 changed files and a Grafana update changes thousands.
 name: orbit-docker
@@ -43,7 +43,7 @@ jobs:
           BUILD_INPUTS: '^(Dockerfile|\.dockerignore|go\.(mod|sum|work|work\.sum)|package\.json|pnpm-lock\.yaml|\.nvmrc|pkg/orbit/.*|public/app/orbit/.*|\.github/workflows/orbit-docker\.yml)$'
         run: |
           if [ "$EVENT" != "pull_request" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; echo "✔ manual run"; exit 0; fi
-          case "$HEAD_REF" in update/*) echo "build=true" >> "$GITHUB_OUTPUT"; echo "✔ Grafana update"; exit 0 ;; esac
+          case "$HEAD_REF" in orbit-update/*) echo "build=true" >> "$GITHUB_OUTPUT"; echo "✔ Grafana update"; exit 0 ;; esac
           SEAMS=$(node -p "const s=require('./.orbit/seams.json'); [...s.edits.map(e=>e.file), ...s.generated].join('\n')")
           FILES=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
           if echo "$FILES" | grep -qE "$BUILD_INPUTS" || echo "$FILES" | grep -qxF "$SEAMS"; then

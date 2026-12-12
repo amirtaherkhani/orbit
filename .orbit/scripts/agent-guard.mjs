@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { relative, isAbsolute, resolve, dirname, join } from 'node:path';
 import { existsSync } from 'node:fs';
-import { git, repoRoot, loadSeams, isOurs, isGuarded, isGrafanaAiFile, checkTitle, PROTECTED_BRANCH, WORK_BRANCH, WORK_TYPES, RELEASE_TAG, dockerTag } from './lib.mjs';
+import { git, repoRoot, loadSeams, isOurs, isGuarded, isGrafanaAiFile, checkTitle, PROTECTED_BRANCH, WORK_BRANCH, WORK_TYPES, RELEASE_TAG, dockerTag, workBranchFor } from './lib.mjs';
 
 function out(decision, reason) {
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: decision, permissionDecisionReason: reason } }));
@@ -166,9 +166,10 @@ for (const raw of parts) {
     if (flags.includes('--delete') || flags.includes('-d') || refs.some((r) => r.startsWith(':'))) {
       deny('deleting remote branches or tags is the owner\'s job.');
     }
-    const targets = refs.length ? refs.map((r) => r.split(':').pop().replace(/^refs\/heads\//, '')) : [branch];
+    // HEAD (git push -u origin HEAD) is the current branch.
+    const targets = refs.length ? refs.map((r) => r.split(':').pop().replace(/^refs\/heads\//, '')).map((t) => (t === 'HEAD' ? branch : t)) : [branch];
     if (targets.some((t) => PROTECTED_BRANCH.test(t))) {
-      deny(`${targets.join(', ')} changes only through a pull request that the owner merges. Push a work branch (<type>/<topic>) instead.`);
+      deny(`${targets.join(', ')} changes only through a pull request that the owner merges. Push a work branch (orbit-<type>/<issue>-<topic>) instead.`);
     }
     if (flags.includes('--tags')) {
       deny('push tags one at a time, by name, so only the intended release tag goes out.');
@@ -181,17 +182,25 @@ for (const raw of parts) {
     if (tagRefs.length) {
       ask(`pushing ${tagRefs.join(', ')} starts the release workflow (image ${tagRefs.map(dockerTag).join(', ')}). The owner must approve it.`);
     }
-    // Owner's decision (2026-11-21): work branches push without asking, after the checks pass. Anything else still asks.
-    if ((args[0] || 'origin') !== 'origin' || !targets.every((t) => WORK_BRANCH.test(t))) {
-      ask(`push of ${targets.join(', ')} to ${args[0] || 'origin'}: not a work branch on origin, so the owner decides.`);
+    // Owner's decision (2026-11-21): work branches push without asking, after the checks pass. Another remote still asks.
+    if ((args[0] || 'origin') !== 'origin') {
+      ask(`push of ${targets.join(', ')} to ${args[0]}: not origin, so the owner decides.`);
+    }
+    // OPS-105: a branch on origin without the orbit- prefix is renamed first, so Orbit's branches stay apart from Grafana's.
+    const unnamed = targets.find((t) => !t.startsWith('refs/tags/') && !WORK_BRANCH.test(t));
+    if (unnamed) {
+      deny(`branch "${unnamed}" does not follow orbit-<type>/<issue>-<topic> (types: ${WORK_TYPES.join(', ')}; lowercase, hyphens). Rename it before pushing: git branch -m ${unnamed === branch ? '' : `${unnamed} `}${workBranchFor(unnamed)}`);
+    }
+    if (targets.some((t) => t.startsWith('refs/tags/'))) {
+      ask(`push of ${targets.join(', ')}: not a release tag or work branch, so the owner decides.`);
     }
   }
   if (sub === 'commit') {
     if (onProtected) {
-      deny(`you are on ${branch || 'a detached HEAD'}. Never commit there. Create a work branch first: git switch -c <type>/<topic> (types: ${WORK_TYPES.join(', ')}).`);
+      deny(`you are on ${branch || 'a detached HEAD'}. Never commit there. Create a work branch first: git switch -c orbit-<type>/<issue>-<topic> origin/orbit (types: ${WORK_TYPES.join(', ')}).`);
     }
     if (!WORK_BRANCH.test(branch)) {
-      deny(`branch "${branch}" does not follow <type>/<topic> (types: ${WORK_TYPES.join(', ')}; lowercase, hyphens). Rename it: git branch -m <type>/<topic>.`);
+      deny(`branch "${branch}" does not follow orbit-<type>/<issue>-<topic>, or orbit-<type>/<topic> without an issue (types: ${WORK_TYPES.join(', ')}; lowercase, hyphens). Rename it, then commit: git branch -m ${workBranchFor(branch)}`);
     }
     const m = p.match(/(?:-m|--message)(?:=|\s+)("([^"]*)"|'([^']*)')/);
     if (m && !rest.includes('--amend')) {
@@ -205,7 +214,7 @@ for (const raw of parts) {
     }
   }
   if (sub === 'merge' && onProtected) {
-    deny(`merging into ${branch} happens only through a pull request that the owner merges. Do the merge on a work branch such as update/v13.3.2.`);
+    deny(`merging into ${branch} happens only through a pull request that the owner merges. Do the merge on a work branch such as orbit-update/v13.3.2.`);
   }
   if (sub === 'rebase' || (sub === 'commit' && rest.includes('--amend'))) {
     const pushed = branch && git(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${branch}`], cwd);

@@ -2,7 +2,7 @@
 // Claude Code SessionStart hook: prints where the session stands, so the agent starts from the right branch.
 // Output goes into the agent's context. Keep it short.
 import { execFileSync } from 'node:child_process';
-import { git, repoRoot, loadSeams, unpublishedArtifacts, PROTECTED_BRANCH } from './lib.mjs';
+import { git, repoRoot, loadSeams, unpublishedArtifacts, PROTECTED_BRANCH, WORK_BRANCH, workBranchFor } from './lib.mjs';
 
 // main: the owner's checkout (CLAUDE_PROJECT_DIR). root: where this session works, the main checkout or a worktree.
 const main = process.env.CLAUDE_PROJECT_DIR || repoRoot(process.cwd());
@@ -18,7 +18,10 @@ const lines = [
   `Branch: ${branch}${dirty ? ` (${dirty} uncommitted change(s))` : ''}. Grafana base: ${seams.base ?? 'unknown'}.`,
 ];
 if (PROTECTED_BRANCH.test(branch) || branch === 'HEAD') {
-  lines.push(`${branch} is protected: do not commit here. Start work with: git switch -c <type>/<topic> (feat, fix, seam, design, docs, update, release, ci, tooling)`);
+  lines.push(`${branch} is protected: do not commit here. Start work with: git switch -c orbit-<type>/<issue>-<topic> origin/orbit (feat, fix, seam, design, docs, update, release, ci, tooling)`);
+} else if (!WORK_BRANCH.test(branch)) {
+  // Desktop worktrees and claude --worktree start on their own branch names (OPS-105).
+  lines.push(`Branch ${branch} has no orbit- prefix. Rename it before the first commit: git branch -m ${workBranchFor(branch)} (for example orbit-ci/91-govulncheck; orbit-<type>/<topic> without an issue).`);
 }
 if (newest && seams.base && newest !== seams.base && git(['merge-base', '--is-ancestor', newest, 'HEAD'], root) === null) {
   lines.push(`Grafana tag ${newest} is newer than the base ${seams.base} and not merged yet. Tell the owner; use the orbit-upstream-update skill only when asked.`);

@@ -25,7 +25,7 @@ gh workflow list --repo amirtaherkhani/orbit --all --limit 400 --json path,state
 while read -r p; do gh workflow disable "$(basename "$p")" --repo amirtaherkhani/orbit; done
 ```
 
-Run it again after step 3, because the list follows the default branch, and **after every Grafana update** (an `update/*` pull request merged into `orbit`): GitHub turns new workflow files on, and the v13.4.0 update turned 9 Grafana workflows back on. The `orbit-upstream-update` skill reminds you.
+Run it again after step 3, because the list follows the default branch, and **after every Grafana update** (an `orbit-update/*` pull request merged into `orbit`): GitHub turns new workflow files on, and the v13.4.0 update turned 9 Grafana workflows back on. The `orbit-upstream-update` skill reminds you.
 
 Check that only ours are on:
 
@@ -38,7 +38,7 @@ It must list only `orbit-ci.yml`, `orbit-release.yml`, `orbit-upstream-watch.yml
 
 ## 3. Default branch and merge buttons
 
-Settings → General → Default branch → `orbit`. It never changes again: a new Grafana release comes in through an `update/*` pull request into `orbit`.
+Settings → General → Default branch → `orbit`. It never changes again: a new Grafana release comes in through an `orbit-update/*` pull request into `orbit`.
 
 Settings → General → Pull Requests: allow **Squash merging** and **Merge commits**, turn off **Rebase merging**. For both squash and merge commits, set "Default commit message" to **Pull request title**, so the commit on the line keeps the `orbit(<scope>): …` title. Turn on "Automatically delete head branches".
 
@@ -60,7 +60,7 @@ gh repo sync amirtaherkhani/orbit -b main      # never with --force
 
 Or switch the page to `main` first, then "Sync fork" → "Update branch".
 
-Do not turn on "Require linear history": `update/*` pull requests need a merge commit (it records that `orbit` contains Grafana's tag).
+Do not turn on "Require linear history": `orbit-update/*` pull requests need a merge commit (it records that `orbit` contains Grafana's tag).
 
 ## 5. Actions and packages
 
@@ -75,5 +75,5 @@ Do not turn on "Require linear history": `update/*` pull requests need a merge c
 
 ## 6. Check
 
-- Open a test pull request from `docs/test-ci` into `orbit`: `orbit-ci / guards` must run; no Grafana workflow may run.
+- Open a test pull request from `orbit-docs/test-ci` into `orbit`: `orbit-ci / guards` must run; no Grafana workflow may run.
 - Ask Claude Code to `git push --force` a test branch: the guard must refuse it.
