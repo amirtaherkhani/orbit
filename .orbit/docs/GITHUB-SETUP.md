@@ -34,7 +34,7 @@ gh workflow list --repo amirtaherkhani/orbit --all --limit 400 --json path,state
   --jq '.[] | select(.state=="active") | .path'
 ```
 
-It must list only `orbit-ci.yml`, `orbit-release.yml`, `orbit-upstream-watch.yml` and `orbit-board-sync.yml` (under `.github/workflows/`).
+It must list only `orbit-ci.yml`, `orbit-release.yml`, `orbit-upstream-watch.yml`, `orbit-board-sync.yml` and `orbit-secrets.yml` (under `.github/workflows/`).
 
 ## 3. Default branch and merge buttons
 
