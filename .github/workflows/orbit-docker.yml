@@ -1,0 +1,74 @@
+# Builds Orbit's Docker image on pull requests that touch the build, so a broken image is found before a release tag (OPS-90).
+# Same Dockerfile and build arguments as orbit-release.yml, but nothing is pushed or published.
+# Runs for every update/* pull request, and otherwise only when the pull request changes a build input (BUILD_INPUTS below)
+# or a Grafana file Orbit edits (.orbit/seams.json). The changed files come from the API, not on.pull_request.paths,
+# because GitHub's path filter looks at only the first 300 changed files and a Grafana update changes thousands.
+name: orbit-docker
+
+on:
+  pull_request:
+    branches: ['orbit', 'hotfix/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbit-docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .orbit/seams.json
+          sparse-checkout-cone-mode: false
+      - id: decide
+        name: Does this change the image build?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR: ${{ github.event.pull_request.number }}
+          BUILD_INPUTS: '^(Dockerfile|\.dockerignore|go\.(mod|sum|work|work\.sum)|package\.json|pnpm-lock\.yaml|\.nvmrc|pkg/orbit/.*|public/app/orbit/.*|\.github/workflows/orbit-docker\.yml)$'
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; echo "✔ manual run"; exit 0; fi
+          case "$HEAD_REF" in update/*) echo "build=true" >> "$GITHUB_OUTPUT"; echo "✔ Grafana update"; exit 0 ;; esac
+          SEAMS=$(node -p "const s=require('./.orbit/seams.json'); [...s.edits.map(e=>e.file), ...s.generated].join('\n')")
+          FILES=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
+          if echo "$FILES" | grep -qE "$BUILD_INPUTS" || echo "$FILES" | grep -qxF "$SEAMS"; then
+            echo "build=true" >> "$GITHUB_OUTPUT"; echo "✔ build inputs changed"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"; echo "○ no build input changed: image build skipped"
+          fi
+
+  image:
+    name: image
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          push: false
+          outputs: type=cacheonly
+          # No GitHub Actions cache: on the first run (PR #97) the cold build took 8 min and exporting the cache 6 min,
+          # and most pull requests change public/, which comes before pnpm install in the Dockerfile and invalidates it.
