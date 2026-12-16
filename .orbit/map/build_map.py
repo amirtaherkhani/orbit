@@ -1,4 +1,4 @@
-"""Builds the Grafana Architecture Map page (artifact 6c655dd6-...) from ARCHITECTURE.md facts.
+"""Builds the Orbit Architecture Map page (artifact 6c655dd6-...) from ARCHITECTURE.md facts.
 
 Run: python3 build_map.py  ->  writes map.html next to this file.
 Source of truth for every claim here: ../../ARCHITECTURE.md (revision note 79 or later).
@@ -765,7 +765,7 @@ JS = r"""
 JS = (JS.replace("__Q__", json.dumps(QUESTIONS)).replace("__R__", json.dumps({k: {"title": v["title"], "lit": v["lit"], "rows": v["rows"]} for k, v in OUTCOMES.items()}))
         .replace("__TOUCH__", json.dumps(TOUCH)))
 
-HEAD = """<title>Grafana Architecture Map</title>
+HEAD = """<title>Orbit Architecture Map</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
