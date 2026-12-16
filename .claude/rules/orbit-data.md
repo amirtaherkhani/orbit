@@ -23,6 +23,12 @@ For every Claude agent that designs or changes Orbit's tables or the code that r
 
 - Orbit's migrations run after all of Grafana's have succeeded (`orbit.ProvideService` is built after `sqlstore.ProvideService`, which runs Grafana's). The first failure, Grafana's or Orbit's, stops start-up.
 - They run under Grafana's migration lock: Orbit's scoped migrator computes the same advisory lock key from the database name (`GenerateAdvisoryLockID`, `pkg/services/sqlstore/migrator`), so on MySQL and PostgreSQL only one instance runs migrations at a time. No Grafana code changes for this. SQLite has no lock across processes, so one Grafana process per SQLite file.
+- Many replicas (Kubernetes or Docker, approved by the owner 2026-12-16): do exactly what Grafana does and add nothing of Orbit's own: no retry loop, no second lock, no lock-cleanup job.
+  - Use MySQL or PostgreSQL. SQLite runs one replica only.
+  - Keep `[database] migration_locking = true`. On MySQL, set `locking_attempt_timeout_sec` (for example 60) so a replica waits for the lock instead of failing at once. PostgreSQL ignores it (`pg_try_advisory_lock`) and fails at once.
+  - A replica that can't get the lock stops start-up, and Kubernetes or Docker restarts it, as for Grafana. So the startup probe allows a few restarts while one replica migrates. Example: three pods start; pod A migrates, B and C fail and restart, then start normally once A is done.
+  - A pod that dies while holding the lock frees it when the database closes its connection.
+  - A check that decides whether this build may run (the version gate, #116) is written and read in the same run, under the lock. The current read-only checks (`checkGrafana`, `checkNoNewerOrbit`) run before the lock and only stop start-up.
 
 ## Migrations
 

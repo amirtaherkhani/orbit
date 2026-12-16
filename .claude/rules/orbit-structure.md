@@ -60,7 +60,7 @@ Data comes first: a migration must never lose or break data in production or sta
   - Keep only the newest copy: after 2.0 migrates fine, the 1.9 copy stays as the way back; when 2.1 migrates, it makes a new copy and deletes the 1.9 one. Keeping every copy would fill the server disk over time.
   - Until #116 ships, an older Orbit refuses any database a newer one has migrated (`checkNoNewerOrbit`), and the way back is the backup taken before the upgrade.
 - One schema change per migration, with Grafana's migration types (they check before they create, so a rerun after a crash is safe): MySQL commits DDL at once and can't roll it back.
-- Keep `[database] migration_locking` on (the default) when several Grafana instances share a database: Orbit's migrations run under Grafana's lock.
+- Keep `[database] migration_locking` on (the default) when several Grafana instances share a database: Orbit's migrations run under Grafana's lock. For many replicas, follow "Timing" in `orbit-data.md`; the full picture is in `.orbit/docs/MIGRATIONS.md`.
 - Migrations run during start-up: keep data steps small and quick, never a long backfill, and never put a migration behind a feature flag (Grafana's rule).
 - Never edit `orbit_migration_log` or `orbit_` tables by hand, in development too: reset a broken development database instead.
 
