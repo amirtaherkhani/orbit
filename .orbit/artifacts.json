@@ -2,12 +2,13 @@
  "note": "Exact copies of what is live on claude.ai. Update after every publish (orbit-artifacts-sync skill).",
  "artifacts": [
   {
-   "name": "Grafana UI Redesign Prototype",
+   "name": "Orbit UI Design",
+   "folder": "Orbit (claude.ai Artifacts page)",
    "kind": "design canvas",
    "slug": "f1d7d2fc-9095-468d-afaa-961ec6b8a2fd",
    "url": "https://claude.ai/artifact/Ws6sBN15bhF8SpMd1nbUEY",
-   "version": "1796997973-c917",
-   "published": "2026-12-11",
+   "version": "1797450228-c2bb",
+   "published": "2026-12-16",
    "source": ".orbit/design/project/",
    "copy": ".orbit/published/design/project/",
    "files": {
@@ -73,11 +74,12 @@
     "project/RefScope.dc.html": "e7e0539cc6780595bb3660a27d5ce6654028b32303d935f54e9d482738c73c1a",
     "project/RefSheet.dc.html": "47e88b416a6d03f715a16252e1dfa1d8ef2fb405446e4374d0ffd5f313a6aabb",
     "project/RefTokens.dc.html": "da6e8eb0673e84f9b7ca44458640e129f5478b146221c9725f08907af6cf01b2",
-    "project/canvas.json": "be1e99e0eec267592340c09d282a2cb6f6c259afc6890c6f041d6bc5794b60f1"
+    "project/canvas.json": "68b59f9877d25a8f0a972d4d349509b62cc7f89f96f25b76be107f4d21282d49"
    }
   },
   {
-   "name": "Grafana Architecture Map",
+   "name": "Orbit Architecture Map",
+   "folder": "Orbit (claude.ai Artifacts page)",
    "kind": "html page",
    "slug": "6c655dd6-2895-4ffd-9406-611f4ae91e41",
    "url": "https://claude.ai/artifact/EPLoHu8XdqusP6VrmsUVUU",
@@ -86,7 +88,7 @@
    "source": ".orbit/map/build_map.py",
    "copy": ".orbit/published/map/index.html",
    "files": {
-    "index.html": "056df7900119191a9bddd5e8a8531468e7062f55a2074e94183adf2556052276"
+    "index.html": "cfb47c43b155d7a7a31d716862faf9c3546db7bd55b06567b29052cd74ebf118"
    }
   }
  ]

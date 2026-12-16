@@ -42,10 +42,10 @@ Open decisions with the version that needs them: ARCHITECTURE.md section 20 (OD1
 
 | Artifact | Link | Source |
 | --- | --- | --- |
-| Grafana UI Redesign Prototype (design canvas) | https://claude.ai/artifact/Ws6sBN15bhF8SpMd1nbUEY | `.orbit/design/` |
-| Grafana Architecture Map | https://claude.ai/artifact/EPLoHu8XdqusP6VrmsUVUU | `.orbit/map/` |
+| Orbit UI Design (design canvas) | https://claude.ai/artifact/Ws6sBN15bhF8SpMd1nbUEY | `.orbit/design/` |
+| Orbit Architecture Map | https://claude.ai/artifact/EPLoHu8XdqusP6VrmsUVUU | `.orbit/map/` |
 
-Claude Code in a Terminal session (signed in with `/login`) reads and publishes both; no claude.ai chat is needed (`orbit-artifacts-sync` skill). Design changes are published to the live canvas for review first, recorded in the repo after the owner approves; changes made on claude.ai are brought back by the same skill. A scheduled daily copy is not set up.
+Both sit in the `Orbit` folder on the claude.ai Artifacts page. Claude Code in a Terminal session (signed in with `/login`) reads and publishes both; no claude.ai chat is needed (`orbit-artifacts-sync` skill). Design changes are published to the live canvas for review first, recorded in the repo after the owner approves; changes made on claude.ai are brought back by the same skill. A scheduled daily copy is not set up.
 
 ## Known gaps
 
