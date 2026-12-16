@@ -46,6 +46,7 @@ These rules are enforced. `.orbit/scripts/agent-guard.mjs` runs before every she
 - Open the pull request into `orbit` (or the `hotfix/*` branch the owner named) with `gh pr create --base orbit --title …`. Title in commit format, since pull requests are **squash-merged** and the title becomes the commit (except `orbit-update/*`, see below).
 - Every pull request adds one line under `## [Unreleased]` in `.orbit/CHANGELOG.md`, unless it changes only docs or CI.
 - Never merge. Merging is the owner's job, on GitHub. When checks are green, say the pull request is ready, give the link and stop. Never offer a reply button about merging ("Merged", "Both merged"): it merges nothing and looks as if it does. Never offer the app's merge button either: it cannot be relied on to use the right merge method.
+- **Exception, auto-merge:** a pull request may be merged (squash) without asking the owner, by a Claude Code session or Claude Duet, only when every one of these holds: the task is `OPS` or `DOC`; the diff touches only docs (`.orbit/docs/`, `*.md`) or CI config (`.github/workflows/orbit-*.yml`) and no product code under `pkg/`, `public/` or `apps/`; the diff is under 30 changed lines; every required check is green. Merge with `gh pr merge --squash` only, never `--admin`, never force. Anything outside all four conditions — backend, frontend, seam, feature, bug or Grafana-update work included — still waits for the owner. After an auto-merge, sync the issue the same way a normal merge does (`orbit-tasks.md` step 3).
 
 ## Tags and releases
 
