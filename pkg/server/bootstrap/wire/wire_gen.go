@@ -1077,7 +1077,7 @@ func Initialize(ctx context.Context, cfg *setting.Cfg, opts server.Options, apiO
 		return nil, err
 	}
 	tokenexchangeService := tokenexchange.ProvideService(cfg, pluginauthConfig, routeRegisterImpl)
-	orbitService, err := orbit.ProvideService(cfg, sqlStore, routeRegisterImpl)
+	orbitService, err := orbit.ProvideService(cfg, sqlStore, ossMigrations, routeRegisterImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -1898,7 +1898,7 @@ func InitializeForTest(ctx context.Context, t sqlutil.ITestDB, testingT interfac
 		return nil, err
 	}
 	tokenexchangeService := tokenexchange.ProvideService(cfg, pluginauthConfig, routeRegisterImpl)
-	orbitService, err := orbit.ProvideService(cfg, sqlStore, routeRegisterImpl)
+	orbitService, err := orbit.ProvideService(cfg, sqlStore, ossMigrations, routeRegisterImpl)
 	if err != nil {
 		return nil, err
 	}
