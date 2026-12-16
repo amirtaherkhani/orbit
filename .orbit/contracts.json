@@ -118,11 +118,13 @@
     {
       "area": "backend", "concept": "Orbit tables, own migrator (orbit_migration_log)",
       "needs": {
-        "pkg/services/sqlstore/migrator/migrator.go": ["func NewScopedMigrator(engine *xorm.Engine, cfg *setting.Cfg, scope string) *Migrator", "func (mg *Migrator) AddCreateMigration()", "func (mg *Migrator) AddMigration(id string, m Migration)", "func (mg *Migrator) RunMigrations(ctx context.Context, isDatabaseLockingEnabled bool, lockAttemptTimeout int) (err error)", "mg.tableName = scope + \"_migration_log\""],
+        "pkg/services/sqlstore/migrator/migrator.go": ["func NewScopedMigrator(engine *xorm.Engine, cfg *setting.Cfg, scope string) *Migrator", "func (mg *Migrator) AddCreateMigration()", "func (mg *Migrator) AddMigration(id string, m Migration)", "func (mg *Migrator) RunMigrations(ctx context.Context, isDatabaseLockingEnabled bool, lockAttemptTimeout int) (err error)", "mg.tableName = scope + \"_migration_log\"", "func NewMigrator(engine *xorm.Engine, cfg *setting.Cfg) *Migrator", "func (mg *Migrator) GetMigrationLog() (map[string]MigrationLog, error)", "func (mg *Migrator) GetMigrationIDs(excludeNotLogged bool) []string", "if !logItem.Success {"],
+        "pkg/services/sqlstore/migrator/dialect.go": ["ColumnCheckSQL(tableName, columnName string) (string, []any)"],
+        "pkg/registry/registry.go": ["type DatabaseMigrator interface {", "AddMigration(mg *migrator.Migrator)"],
         "pkg/storage/unified/sql/db/migrations/migrator.go": ["migrator.NewScopedMigrator("]
       },
       "watch": ["pkg/services/sqlstore/migrator/"],
-      "do": "Change only pkg/orbit/migrations/engine.go, Orbit's one adapter to Grafana's migration engine; keep the log table name orbit_migration_log; run the Orbit migrations on SQLite, MySQL and PostgreSQL.",
+      "do": "Change only pkg/orbit/migrations/engine.go, Orbit's one adapter to Grafana's migration engine; keep the log table name orbit_migration_log; keep its safety checks (Grafana's migrations all logged as successful, GrafanaColumns present, no unknown Orbit migration ID); run the Orbit migrations and TestIntegrationSafetyChecks on SQLite, MySQL and PostgreSQL.",
       "docs": "6, 12", "boards": "map", "code": "pkg/orbit/migrations/engine.go"
     },
     {

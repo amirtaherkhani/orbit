@@ -52,6 +52,13 @@ Data comes first: a migration must never lose or break data in production or sta
 - Keep schema changes additive: add new tables and columns first; remove old ones only in a later release, after the data is moved and checked.
 - Every migration is tested on SQLite, MySQL and PostgreSQL in CI (`orbit-ci.yml`, jobs `backend` and `backend-db`), including a rerun that must keep existing rows.
 - Back up the database before upgrading Orbit or Grafana on production or staging.
+- Before any Orbit migration runs, `engine.go` stops start-up, writing nothing, if: a migration Grafana registers is not logged as successful in `migration_log` (a failed or unfinished Grafana run, or `[database] skip_migrations` on a database that was never migrated); a Grafana column in `GrafanaColumns` is missing; or `orbit_migration_log` holds an ID this build doesn't know (a newer Orbit used the database). Grafana leaves no lasting trace of a migration warning, so a missing successful log row is the signal. Tested by `TestIntegrationSafetyChecks`.
+- Orbit's tables store Grafana IDs (`org_id`, `user_id`) without foreign keys and never alter Grafana's tables. When an Orbit table starts to refer to a Grafana column, add it to `GrafanaColumns` in `migrations.go`.
+- Never downgrade: an older Orbit refuses a database a newer one has used. Go back by restoring the backup taken before the upgrade.
+- One schema change per migration, with Grafana's migration types (they check before they create, so a rerun after a crash is safe): MySQL commits DDL at once and can't roll it back.
+- Keep `[database] migration_locking` on (the default) when several Grafana instances share a database: Orbit's migrations run under Grafana's lock.
+- Migrations run during start-up: keep data steps small and quick, never a long backfill, and never put a migration behind a feature flag (Grafana's rule).
+- Never edit `orbit_migration_log` or `orbit_` tables by hand, in development too: reset a broken development database instead.
 
 ## IDs used in docs, boards and commits
 
