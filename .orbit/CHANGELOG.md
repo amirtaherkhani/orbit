@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 
 ### Added
 - Backend module `pkg/orbit` (FEA-65): `GET /api/orbit` (signed-in users) returns the Orbit API version and the organisation's app lifecycle rows from the new `orbit_app_lifecycle` table, created by Orbit's own migrator (`orbit_migration_log`); wired by seams SM13 and SM15 (SM14 withdrawn), and tested on SQLite, MySQL and PostgreSQL in CI.
+- `orbit-git.md`: a narrow auto-merge exception for OPS/DOC pull requests that touch only docs or CI config, are under 30 lines, and pass every check.
 - An `in progress` label marks a task a session has started, so no other session starts it twice; board sync shows it as `In progress`, cloud sessions included.
 - The weekly upstream watch opens one `UPD` issue for each new Grafana release, and the task board adds it as `Proposed`.
 - Grafana update checker (`check-grafana.mjs`, in CI) and rules: lists what a new Grafana version changes or breaks for Orbit, with a plan per part.
