@@ -25,9 +25,11 @@ Why a scoped migrator: Grafana's unified storage, secrets and vector stores use 
 - Add-only and append-only: a new migration goes at the end of the list; a shipped one is never edited, renamed or reordered. `TestMigrationIDsAreAppendOnly` in `engine_test.go` keeps the list of released IDs and fails if one changes.
 - One small schema change per migration. Reason: MySQL commits a schema change at once and can't roll it back, so a failed step must leave little behind.
 - Change Orbit's own tables in steps across releases (expand, then contract): add the new shape, move the data, remove the old shape in a later release. Example: replace `status` by adding `state`, copying the values, and dropping `status` one release later.
-- No migration depends on a feature flag, and data steps stay small.
-- Every migration is tested on SQLite, MySQL and PostgreSQL (`TestIntegrationEngineContract`).
+- No migration depends on a feature flag.
+- Start-up migrations only change the schema or small data. A big data move runs as a separate Orbit job after start-up, because Kubernetes can kill a pod in the middle of a long step and MySQL keeps the half that ran. Example: copying a million rows is a job, not a migration.
+- Every migration is tested on SQLite, MySQL and PostgreSQL (`TestIntegrationEngineContract`). Testing the oldest database versions Grafana supports too is planned (#120).
 - The operator takes a database backup before every upgrade.
+- One database per worktree or branch in development, and only merged builds on staging, or reset staging's database first. A branch's migrations stay in the database, so another branch then refuses to start. Example: test PR #108 on staging, then deploy `orbit` again, and staging stops.
 
 ## 4. Tables and columns (Built for `orbit_app_lifecycle`)
 
@@ -84,7 +86,7 @@ Rules for Orbit:
 
 ## 8. Upgrades and downgrades
 
-- **Backup before upgrade (Rule).** The operator backs up the database before every Orbit or Grafana upgrade.
+- **Backup before upgrade (Rule).** The operator backs up the database before every Orbit or Grafana upgrade; it is a step of the release runbook (`ARCHITECTURE.md` 13.2).
 - **Refuse a newer database (Built).** Until #116 ships, an older Orbit refuses any database that a newer one migrated, and the way back is that backup.
 - **Version gate (Planned, #116).** A small Orbit table records the oldest Orbit version that can still run on this database. That version, and every newer one, starts normally; an older one stops before writing anything and asks the operator to restore the backup. Example: 2.0 adds an optional column and records "oldest 1.9", so 1.9 still starts; 2.1 drops a column and records "oldest 2.0", so 1.9 stops.
 - **Copy before migrating (Planned, #117).** Before a new Orbit migration, Orbit copies only its own `orbit_` tables, and a restore command puts them back. Only the newest copy is kept. Example: after 2.0 migrates, the 1.9 copy is the way back; when 2.1 migrates, it makes a new copy and deletes the 1.9 one. Reason: keeping every copy would fill the server disk.
@@ -111,3 +113,5 @@ Rules for Orbit:
 | Copy and restore of `orbit_` tables | Planned, #117 |
 | Orphan cleanup job | Planned, #118 |
 | Remove stale SM14 mentions (map, HANDOFF) | Planned, #119 |
+| Tests on the oldest supported database versions | Planned, #120 |
+| Big data moves as a job, one database per branch | Rule, section 3 |

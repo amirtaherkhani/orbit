@@ -1101,6 +1101,8 @@ One-time setup: `upstream` remote (push URL disabled) and `git config rerere.ena
 
 For a patch release, steps 7 and 10 can be short: the diff is small. For a minor or major release, do all of them.
 
+**Deploying any Orbit release** (a Grafana update or Orbit's own) to staging or production: first back up the database, which holds Grafana's and Orbit's tables, and keep that backup until the new release has run well (owner, 2026-12-16; `MIGRATIONS.md` section 8). Orbit's migrations run at start-up and only add, but the backup is the way back if one goes wrong.
+
 ### 13.3 CI guards
 
 | Guard | Rule | Stops |
@@ -1389,6 +1391,7 @@ Revision 4 (2026-11-04):
 104. 2026-12-16: on the owner's ask, `engine.go` checks the database before any Orbit migration runs and stops start-up, writing nothing, when a migration Grafana registered is not logged as successful (Grafana keeps no trace of a failure or a warning, so a missing successful row is the signal), a Grafana column in `GrafanaColumns` is missing, or `orbit_migration_log` holds an ID this build doesn't know (no downgrades). `orbit.ProvideService` gets Grafana's migration list from Wire for this. The other production and development risks (MySQL DDL, several instances, long data steps, hand edits) are rules in `.claude/rules/orbit-structure.md`. Tested by `TestIntegrationSafetyChecks` on SQLite, MySQL and PostgreSQL.
 105. 2026-12-16: owner decisions on Orbit's migrations. Every Orbit column follows Grafana's own convention for the same kind of data (`orbit_app_lifecycle.accepted_by` stays the numeric `user.id`, `DB_BigInt`; rule in `.claude/rules/orbit-data.md`). Downgrades: a version gate (oldest compatible Orbit version recorded in the database, #116) plus a copy of the `orbit_` tables before each new migration, newest copy only, with a restore command (#117). Undo migrations rejected (data loss risk, Grafana has none); dual tables behind a setting kept for a future big data move only. Until #116 ships, an older Orbit refuses a newer database.
 106. 2026-12-16: on the owner's ask, a base page `MIGRATIONS.md` collects every data and migration decision from FEA-65 (built versus planned, with issues #116 to #119), and section 4 adds four principles the owner set that day: follow Grafana's architecture first, every layer modular and adaptable to Grafana changes, data safety first, and read freely but change only with a yes. The owner also approved the many-replica rule: follow Grafana's migration lock exactly, MySQL or PostgreSQL for more than one replica, `locking_attempt_timeout_sec` on MySQL, and a startup probe that allows restarts (`orbit-data.md`, `MIGRATIONS.md` section 7).
+107. 2026-12-16: from the owner's risk review of Orbit's migrations: a backup step before deploying any release (section 13.2), big data moves as a separate job instead of a start-up migration, one database per branch and only merged builds on staging (`orbit-structure.md`, `MIGRATIONS.md`), and tests on the oldest supported database versions (#120). A Grafana migration warning does not stop Orbit, following Grafana's behaviour.
 
 ## 18. Security and performance
 

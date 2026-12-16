@@ -62,7 +62,9 @@ Data comes first: a migration must never lose or break data in production or sta
 - One schema change per migration, with Grafana's migration types (they check before they create, so a rerun after a crash is safe): MySQL commits DDL at once and can't roll it back.
 - Keep `[database] migration_locking` on (the default) when several Grafana instances share a database: Orbit's migrations run under Grafana's lock. For many replicas, follow "Timing" in `orbit-data.md`; the full picture is in `.orbit/docs/MIGRATIONS.md`.
 - Migrations run during start-up: keep data steps small and quick, never a long backfill, and never put a migration behind a feature flag (Grafana's rule).
+- Start-up migrations only change the schema or small data (owner, 2026-12-16). A big data move runs as a separate Orbit job after start-up, because Kubernetes can kill a pod in the middle of a long step and MySQL keeps the half that ran. Example: copying a million rows is a job, not a migration.
 - Never edit `orbit_migration_log` or `orbit_` tables by hand, in development too: reset a broken development database instead.
+- One database per worktree or branch in development, and only merged builds on staging, or reset staging's database first (owner, 2026-12-16). A branch's migrations stay in the database, so another branch then refuses to start (`checkNoNewerOrbit`). Example: test PR #108 on staging, then deploy `orbit` again, and staging stops.
 
 ## IDs used in docs, boards and commits
 
