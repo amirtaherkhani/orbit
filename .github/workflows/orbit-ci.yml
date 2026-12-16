@@ -91,7 +91,7 @@ jobs:
           FILES=$(git diff --name-only "$R")
           {
             echo "frontend=$(echo "$FILES" | grep -qE '^public/app/orbit/|^public/app/routes/RoutesWrapper.tsx$' && echo true || echo false)"
-            echo "backend=$(echo "$FILES" | grep -qE '^pkg/orbit/|^pkg/server/wire_core.go$|^pkg/services/sqlstore/migrations/migrations.go$' && echo true || echo false)"
+            echo "backend=$(echo "$FILES" | grep -qE '^pkg/orbit/|^pkg/server/bootstrap/wire/sets.go$|^pkg/registry/backgroundsvcs/background_services.go$' && echo true || echo false)"
             # Orbit workflows this change adds or edits (not deleted ones), space-separated, for the workflows job.
             echo "workflows=$(git diff --name-only --diff-filter=d "$R" | grep -E '^\.github/workflows/orbit-[A-Za-z0-9._-]+\.ya?ml$' | tr '\n' ' ')"
           } >> "$GITHUB_OUTPUT"
@@ -131,7 +131,49 @@ jobs:
           go-version-file: go.mod
       - run: if [ -d pkg/orbit ]; then go test ./pkg/orbit/...; fi
       - name: wire_gen.go equals the generator output
-        run: make gen-go && git diff --exit-code pkg/server/wire_gen.go
+        run: make gen-go && git diff --exit-code pkg/server/bootstrap/wire/wire_gen.go pkg/server/wire_gen.go
+
+  # RK24: every Orbit migration runs on MySQL and PostgreSQL too (the backend job covers SQLite). Same images and
+  # credentials as Grafana's devenv blocks mysql_tests and postgres_tests; Grafana's test store creates a database per test.
+  backend-db:
+    name: backend-db
+    needs: guards
+    if: needs.guards.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      mysql:
+        image: mysql:8.0.43
+        env:
+          MYSQL_ROOT_PASSWORD: rootpass
+          MYSQL_DATABASE: grafana_tests
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -prootpass"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+      postgres:
+        image: postgres:17.4-alpine3.21
+        env:
+          POSTGRES_USER: grafanatest
+          POSTGRES_PASSWORD: grafanatest
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U grafanatest"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      MYSQL_HOST: 127.0.0.1
+      POSTGRES_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Orbit migrations and store on MySQL
+        run: if [ -d pkg/orbit ]; then GRAFANA_TEST_DB=mysql go test -count=1 -run TestIntegration ./pkg/orbit/...; fi
+      - name: Orbit migrations and store on PostgreSQL
+        run: if [ -d pkg/orbit ]; then GRAFANA_TEST_DB=postgres go test -count=1 -run TestIntegration ./pkg/orbit/...; fi
 
   # OPS-89: a pull request that adds or changes an Orbit workflow (orbit-*.yml) gets those files checked by actionlint
   # (syntax, expressions, shellcheck on run blocks) and zizmor (unsafe patterns). Grafana's workflows stay as shipped and
