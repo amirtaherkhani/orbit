@@ -3,7 +3,7 @@
 // (.orbit/docs/ARCHITECTURE.md section 12, OD23).
 //
 // Grafana reaches it through two seams only: SM13 lists ProvideService in
-// pkg/server/wire_core.go, and SM15 makes Grafana build it at start-up in
+// pkg/server/bootstrap/wire/sets.go, and SM15 makes Grafana build it at start-up in
 // pkg/registry/backgroundsvcs/background_services.go. Deleting this folder and
 // reverting those lines gives stock Grafana again (left-over orbit_* tables are
 // ignored).
