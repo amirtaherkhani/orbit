@@ -11,7 +11,7 @@ Grafana stays as shipped. Everything we add lives in our own folders, under one 
 | What | Folder |
 | --- | --- |
 | Frontend code | `public/app/orbit/` with `entry.ts`, `shell/`, `pages/`, `apps/`, `upstream/`, `theme/` |
-| Backend code | `pkg/orbit/` (service, API under `/api/orbit/`, `migrations/` as a leaf package) |
+| Backend code | `pkg/orbit/` (service, API under `/api/orbit/`, `migrations/` with Orbit's own migrator) |
 | Fork tooling, guards, hooks | `.orbit/scripts/` |
 | Seam allow-list | `.orbit/seams.json` |
 | Version, changelog, compatibility | `.orbit/VERSION`, `.orbit/CHANGELOG.md`, `.orbit/COMPAT.md` |
@@ -26,7 +26,7 @@ Grafana stays as shipped. Everything we add lives in our own folders, under one 
 
 - Edit a Grafana file, except a seam listed in `.orbit/seams.json`, within its line limit. A hook blocks the rest. If an upstream edit is truly needed, use the `orbit-seam-change` skill.
 - Edit Grafana's agent files: root `CLAUDE.md`, root `AGENTS.md`, any `AGENTS.md` outside our folders, Grafana's `.claude/skills/*`, `AI_POLICY.md`, `.gitignore` (OD35).
-- Edit generated files by hand (`pkg/server/wire_gen.go`): change the source and run `make gen-go`.
+- Edit generated files by hand (`pkg/server/bootstrap/wire/wire_gen.go`, `pkg/server/wire_gen.go`): change the source and run `make gen-go`.
 - Edit Grafana's `CHANGELOG.md`, `package.json` version or `Makefile` version. Grafana's version stays exactly upstream.
 
 ## Names
@@ -37,9 +37,17 @@ Grafana stays as shipped. Everything we add lives in our own folders, under one 
 - Our skills and rules start with `orbit-`. Tracked despite Grafana's `.gitignore`, so add new ones with `git add -f`.
 - No app plugin ID starts with `grafana-orbit`.
 
+## Database migrations
+
+Orbit's tables come only from `pkg/orbit/migrations`, run by Orbit's own migrator (log table `orbit_migration_log`), never from Grafana's migration list.
+
+- Only add new migrations, at the end. Never edit, reorder or delete one that has already run.
+- Keep schema changes additive: add new tables and columns first; remove old ones only in a later release.
+- Every migration is tested on SQLite, MySQL and PostgreSQL in CI (`orbit-ci.yml`, jobs `backend` and `backend-db`).
+
 ## IDs used in docs, boards and commits
 
-Each ID is unique. Boards: `R01`-`R12` reference, `C01`-`C23` components, `S01`-`S23` screens, `P01`-`P07` page templates. Seams `SM01`-`SM14`, risks `RK01`-`RK24`, decisions `OD1`-`OD35`, triggers `T1`-`T6`, layers `L1`-`L7`. Tasks: `BUG-09`, `DES-15` and so on (`.claude/rules/orbit-tasks.md`). `S11` is always a board, `SM11` always a seam. Board R03 explains every ID and tag.
+Each ID is unique. Boards: `R01`-`R12` reference, `C01`-`C23` components, `S01`-`S23` screens, `P01`-`P07` page templates. Seams `SM01`-`SM15` (`SM14` withdrawn), risks `RK01`-`RK24`, decisions `OD1`-`OD35`, triggers `T1`-`T6`, layers `L1`-`L7`. Tasks: `BUG-09`, `DES-15` and so on (`.claude/rules/orbit-tasks.md`). `S11` is always a board, `SM11` always a seam. Board R03 explains every ID and tag.
 
 ## Layers (frontend)
 
