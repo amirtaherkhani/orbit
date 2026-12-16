@@ -37,13 +37,21 @@ Grafana stays as shipped. Everything we add lives in our own folders, under one 
 - Our skills and rules start with `orbit-`. Tracked despite Grafana's `.gitignore`, so add new ones with `git add -f`.
 - No app plugin ID starts with `grafana-orbit`.
 
+## Reaching Grafana
+
+Each Orbit layer reaches a Grafana part through one thin boundary of its own: one small file or folder, so that a Grafana update changes only that place. Examples: `public/app/orbit/upstream/` for the frontend, `pkg/orbit/migrations/engine.go` for the database. Build on Grafana's own standards, types and design language; never copy or fork a Grafana part to change it.
+
 ## Database migrations
 
-Orbit's tables come only from `pkg/orbit/migrations`, run by Orbit's own migrator (log table `orbit_migration_log`), never from Grafana's migration list.
+Data comes first: a migration must never lose or break data in production or staging. Orbit follows Grafana's migration rules plus its own:
 
-- Only add new migrations, at the end. Never edit, reorder or delete one that has already run.
-- Keep schema changes additive: add new tables and columns first; remove old ones only in a later release.
-- Every migration is tested on SQLite, MySQL and PostgreSQL in CI (`orbit-ci.yml`, jobs `backend` and `backend-db`).
+- Grafana's rules: tables, columns and indexes use Grafana's migrator types (`migrator.Table`, `Column`, `Index`) and naming (lowercase snake_case, `id` primary key, `created`/`updated`); each migration has a fixed ID and runs once.
+- Orbit's tables start with `orbit_` and come only from `pkg/orbit/migrations`, never from Grafana's migration list. Orbit runs its own migrator, with its own log table `orbit_migration_log`, which is never renamed.
+- Only `pkg/orbit/migrations/engine.go` calls Grafana's migration engine (`NewScopedMigrator`, `RunMigrations`, the `[database]` lock settings). The migration list in `migrations.go` talks only to `Steps`. If Grafana changes its engine, change `engine.go` and its `contracts.json` entry, nothing else.
+- Only add migrations, at the end, and add the new ID to `released` in `engine_test.go`. Never edit, reorder or delete one that has run.
+- Keep schema changes additive: add new tables and columns first; remove old ones only in a later release, after the data is moved and checked.
+- Every migration is tested on SQLite, MySQL and PostgreSQL in CI (`orbit-ci.yml`, jobs `backend` and `backend-db`), including a rerun that must keep existing rows.
+- Back up the database before upgrading Orbit or Grafana on production or staging.
 
 ## IDs used in docs, boards and commits
 

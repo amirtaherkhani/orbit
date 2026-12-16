@@ -118,12 +118,12 @@
     {
       "area": "backend", "concept": "Orbit tables, own migrator (orbit_migration_log)",
       "needs": {
-        "pkg/services/sqlstore/migrator/migrator.go": ["func NewScopedMigrator(engine *xorm.Engine, cfg *setting.Cfg, scope string) *Migrator", "func (mg *Migrator) AddCreateMigration()"],
+        "pkg/services/sqlstore/migrator/migrator.go": ["func NewScopedMigrator(engine *xorm.Engine, cfg *setting.Cfg, scope string) *Migrator", "func (mg *Migrator) AddCreateMigration()", "func (mg *Migrator) AddMigration(id string, m Migration)", "func (mg *Migrator) RunMigrations(ctx context.Context, isDatabaseLockingEnabled bool, lockAttemptTimeout int) (err error)", "mg.tableName = scope + \"_migration_log\""],
         "pkg/storage/unified/sql/db/migrations/migrator.go": ["migrator.NewScopedMigrator("]
       },
       "watch": ["pkg/services/sqlstore/migrator/"],
-      "do": "Follow Grafana's scoped migrator (unified storage uses it) and run the Orbit migrations on SQLite, MySQL and PostgreSQL.",
-      "docs": "6, 12", "boards": "map", "code": "pkg/orbit/migrations/"
+      "do": "Change only pkg/orbit/migrations/engine.go, Orbit's one adapter to Grafana's migration engine; keep the log table name orbit_migration_log; run the Orbit migrations on SQLite, MySQL and PostgreSQL.",
+      "docs": "6, 12", "boards": "map", "code": "pkg/orbit/migrations/engine.go"
     },
     {
       "area": "backend", "concept": "Menu built by the server (SM09)",

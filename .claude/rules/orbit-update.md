@@ -28,6 +28,7 @@ The weekly `orbit-upstream-watch` workflow opens one `UPD` issue for each Grafan
 ## Backend
 
 - Seam lines go back into Grafana's new code; `wire_gen.go` only through `make gen-go`.
+- Before the merge, read Grafana's changes to its migration engine (`git diff <old tag> <new tag> -- pkg/services/sqlstore/migrator/`). If the engine or its rules changed, change only `pkg/orbit/migrations/engine.go` and, if needed, the rules in `orbit-structure.md` (Database migrations), then run the Orbit tests on SQLite, MySQL and PostgreSQL.
 - A released Orbit migration is never edited or reordered: add a new one (`orbit-structure.md`, Database migrations).
 - Orbit's API and tables do not change because Grafana's did. If they must, the Orbit API version goes up (`orbit-git.md`).
 
