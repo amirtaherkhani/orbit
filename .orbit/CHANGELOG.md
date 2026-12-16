@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ## [Unreleased]
 
 ### Added
+- First Orbit shell, a placeholder frame behind a kill switch: off by default, so Orbit looks like stock Grafana; `?orbitShell=on` turns it on in that browser and `?orbitShell=off` turns it off again.
 - `orbit-git.md`: a narrow auto-merge exception for OPS/DOC pull requests that touch only docs or CI config, are under 30 lines, and pass every check.
 - `orbit-git.md` and the `orbit-git-workflow` skill: a work branch always names a real GitHub issue; a session finds or files the issue before creating the branch. Removes the old "without an issue" branch-naming form.
 - An `in progress` label marks a task a session has started, so no other session starts it twice; board sync shows it as `In progress`, cloud sessions included.
