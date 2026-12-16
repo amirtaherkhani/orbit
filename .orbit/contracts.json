@@ -100,21 +100,30 @@
     {
       "area": "backend", "concept": "Orbit service (SM13)",
       "needs": {
-        "pkg/server/wire_core.go": ["queryhistory.ProvideService,"],
+        "pkg/server/bootstrap/wire/sets.go": ["queryhistory.ProvideService,"],
         "pkg/services/queryhistory/queryhistory.go": ["func ProvideService(", "routing.RouteRegister"]
       },
-      "do": "Read how Grafana registers a service with its own routes and follow it. Then run make gen-go.",
+      "watch": ["pkg/server/bootstrap/wire/sets.go"],
+      "do": "Keep orbit.ProvideService in the OSS provider set next to queryhistory.ProvideService (wire_core.go is Enterprise only). Then run make gen-go.",
       "docs": "6 (SM13), 12", "boards": "map", "code": "pkg/orbit/"
     },
     {
-      "area": "backend", "concept": "Orbit tables (SM14)",
+      "area": "backend", "concept": "Orbit service starts with Grafana (SM15)",
       "needs": {
-        "pkg/services/sqlstore/migrations/migrations.go": ["func (oss *OSSMigrations) AddMigration(", "anonservice.AddMigration(mg)"],
-        "pkg/services/sqlstore/migrations/anonservice/migrations.go": ["pkg/services/sqlstore/migrator\""]
+        "pkg/registry/backgroundsvcs/background_services.go": ["func ProvideBackgroundServiceRegistry(", "// Need to make sure these are initialized", "_ *tokenexchange.Service,"]
+      },
+      "do": "Keep _ *orbit.Service in the list of services Grafana builds at start-up, then run make gen-go and check that wire_gen.go calls orbit.ProvideService.",
+      "docs": "6 (SM15), 12", "boards": "map", "code": "pkg/orbit/orbit.go"
+    },
+    {
+      "area": "backend", "concept": "Orbit tables, own migrator (orbit_migration_log)",
+      "needs": {
+        "pkg/services/sqlstore/migrator/migrator.go": ["func NewScopedMigrator(engine *xorm.Engine, cfg *setting.Cfg, scope string) *Migrator", "func (mg *Migrator) AddCreateMigration()"],
+        "pkg/storage/unified/sql/db/migrations/migrator.go": ["migrator.NewScopedMigrator("]
       },
       "watch": ["pkg/services/sqlstore/migrator/"],
-      "do": "Keep Orbit's line after Grafana's last migration and run the migration on SQLite, MySQL and PostgreSQL.",
-      "docs": "6 (SM14), 12", "boards": "map", "code": "pkg/orbit/migrations/"
+      "do": "Follow Grafana's scoped migrator (unified storage uses it) and run the Orbit migrations on SQLite, MySQL and PostgreSQL.",
+      "docs": "6, 12", "boards": "map", "code": "pkg/orbit/migrations/"
     },
     {
       "area": "backend", "concept": "Menu built by the server (SM09)",
