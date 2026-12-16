@@ -16,6 +16,7 @@ import (
 	"github.com/grafana/grafana/pkg/api/routing"
 	"github.com/grafana/grafana/pkg/infra/db"
 	"github.com/grafana/grafana/pkg/orbit/migrations"
+	"github.com/grafana/grafana/pkg/registry"
 	"github.com/grafana/grafana/pkg/setting"
 )
 
@@ -30,10 +31,11 @@ type Service struct {
 
 // ProvideService brings Orbit's tables up to date and registers its HTTP API, the
 // same way Grafana's own services register theirs (for example
-// queryhistory.ProvideService). Grafana does not start if the migrations fail,
-// as with its own.
-func ProvideService(cfg *setting.Cfg, sqlStore db.DB, routeRegister routing.RouteRegister) (*Service, error) {
-	if err := migrations.Migrate(context.Background(), sqlStore.GetEngine(), cfg); err != nil {
+// queryhistory.ProvideService). grafanaMigrations is the migration list Grafana
+// ran at start-up; Orbit checks it is complete before running its own. Grafana
+// does not start if that check or the migrations fail, as with its own.
+func ProvideService(cfg *setting.Cfg, sqlStore db.DB, grafanaMigrations registry.DatabaseMigrator, routeRegister routing.RouteRegister) (*Service, error) {
+	if err := migrations.Migrate(context.Background(), sqlStore.GetEngine(), cfg, grafanaMigrations); err != nil {
 		return nil, fmt.Errorf("orbit: database migrations: %w", err)
 	}
 	s := &Service{store: &sqlStoreImpl{db: sqlStore}}

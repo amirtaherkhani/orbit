@@ -1,6 +1,7 @@
 package migrations
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -8,6 +9,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/grafana/grafana/pkg/infra/db"
+	"github.com/grafana/grafana/pkg/registry"
+	"github.com/grafana/grafana/pkg/services/featuremgmt"
+	grafanamigrations "github.com/grafana/grafana/pkg/services/sqlstore/migrations"
 	"github.com/grafana/grafana/pkg/services/sqlstore/migrator"
 	"github.com/grafana/grafana/pkg/setting"
 	"github.com/grafana/grafana/pkg/tests/testsuite"
@@ -25,6 +29,10 @@ var released = []string{
 	"create orbit_app_lifecycle table",
 	"add unique index orbit_app_lifecycle.org_id_plugin_id",
 }
+
+// grafanaMigrations is the migration list the test store ran, the same one
+// Grafana passes to Orbit at start-up.
+var grafanaMigrations registry.DatabaseMigrator = grafanamigrations.ProvideOSSMigrations(featuremgmt.WithFeatures())
 
 type idRecorder []string
 
@@ -58,7 +66,7 @@ func TestIntegrationEngineContract(t *testing.T) {
 
 	cfg := setting.NewCfg()
 	engine := db.NewTestStore(t, db.WithCfg(cfg)).GetEngine()
-	require.NoError(t, Migrate(t.Context(), engine, cfg))
+	require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations))
 
 	type logRow struct {
 		MigrationID string `xorm:"migration_id"`
@@ -87,8 +95,8 @@ func TestIntegrationEngineContract(t *testing.T) {
 		require.NoError(t, err)
 		before := readLog(t)
 
-		require.NoError(t, Migrate(t.Context(), engine, cfg))
-		require.NoError(t, Migrate(t.Context(), engine, cfg))
+		require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations))
+		require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations))
 
 		assert.Equal(t, before, readLog(t))
 		var rows []lifecycleRow
@@ -96,5 +104,92 @@ func TestIntegrationEngineContract(t *testing.T) {
 		require.Len(t, rows, 1)
 		assert.Equal(t, "orbit-test-app", rows[0].PluginID)
 		assert.Equal(t, "enabled", rows[0].Status)
+	})
+}
+
+const neverRan = "orbit test: grafana migration that never ran"
+
+// withNeverRan is Grafana's migration list plus one migration that never ran,
+// as after a failed or skipped Grafana run.
+type withNeverRan struct{ registry.DatabaseMigrator }
+
+func (w withNeverRan) AddMigration(mg *migrator.Migrator) {
+	w.DatabaseMigrator.AddMigration(mg)
+	mg.AddMigration(neverRan, migrator.NewRawSQLMigration(""))
+}
+
+// TestIntegrationSafetyChecks checks that each safety rule in engine.go stops
+// Orbit's migrations with a clear error before they write anything, on the
+// database GRAFANA_TEST_DB selects.
+func TestIntegrationSafetyChecks(t *testing.T) {
+	testutil.SkipIntegrationTestInShortMode(t)
+
+	cfg := setting.NewCfg()
+	engine := db.NewTestStore(t, db.WithCfg(cfg)).GetEngine()
+	dialect := migrator.NewDialect(engine.DriverName())
+	orbitTables := []string{AppLifecycleTable.Name, LogTable}
+
+	// Each case starts without Orbit's tables, so any Orbit write would show.
+	dropOrbitTables := func(t *testing.T) {
+		t.Helper()
+		for _, table := range orbitTables {
+			_, err := engine.Exec(dialect.DropTable(table))
+			require.NoError(t, err)
+		}
+	}
+	requireNoOrbitTables := func(t *testing.T) {
+		t.Helper()
+		for _, table := range orbitTables {
+			exists, err := engine.IsTableExist(table)
+			require.NoError(t, err)
+			require.False(t, exists, "%s was written although the check failed", table)
+		}
+	}
+	t.Cleanup(func() { require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations)) })
+
+	t.Run("stops when a Grafana migration has not run", func(t *testing.T) {
+		dropOrbitTables(t)
+		err := Migrate(t.Context(), engine, cfg, withNeverRan{grafanaMigrations})
+		require.ErrorContains(t, err, neverRan)
+		requireNoOrbitTables(t)
+	})
+
+	t.Run("stops when a Grafana migration only has a failed log row", func(t *testing.T) {
+		dropOrbitTables(t)
+		_, err := engine.Table("migration_log").Insert(&migrator.MigrationLog{MigrationID: neverRan, Error: "test failure", Timestamp: time.Now()})
+		require.NoError(t, err)
+		t.Cleanup(func() {
+			_, err := engine.Exec("DELETE FROM migration_log WHERE migration_id = ?", neverRan)
+			require.NoError(t, err)
+		})
+
+		err = Migrate(t.Context(), engine, cfg, withNeverRan{grafanaMigrations})
+		require.ErrorContains(t, err, neverRan)
+		requireNoOrbitTables(t)
+	})
+
+	t.Run("stops when a Grafana column Orbit refers to is missing", func(t *testing.T) {
+		dropOrbitTables(t)
+		saved := GrafanaColumns
+		GrafanaColumns = append(slices.Clone(saved), GrafanaColumn{Table: "org", Column: "orbit_no_such_column"})
+		t.Cleanup(func() { GrafanaColumns = saved })
+
+		err := Migrate(t.Context(), engine, cfg, grafanaMigrations)
+		require.ErrorContains(t, err, "org.orbit_no_such_column")
+		requireNoOrbitTables(t)
+	})
+
+	t.Run("stops when a newer Orbit used the database", func(t *testing.T) {
+		dropOrbitTables(t)
+		require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations))
+		const newer = "orbit test: migration from a newer orbit"
+		_, err := engine.Table(LogTable).Insert(&migrator.MigrationLog{MigrationID: newer, Success: true, Timestamp: time.Now()})
+		require.NoError(t, err)
+
+		err = Migrate(t.Context(), engine, cfg, grafanaMigrations)
+		require.ErrorContains(t, err, newer)
+
+		_, err = engine.Exec("DELETE FROM "+dialect.Quote(LogTable)+" WHERE migration_id = ?", newer)
+		require.NoError(t, err)
 	})
 }

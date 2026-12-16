@@ -10,10 +10,19 @@ import (
 	"github.com/grafana/grafana/pkg/api/routing"
 	"github.com/grafana/grafana/pkg/infra/db"
 	"github.com/grafana/grafana/pkg/orbit/migrations"
+	"github.com/grafana/grafana/pkg/registry"
+	"github.com/grafana/grafana/pkg/services/featuremgmt"
 	"github.com/grafana/grafana/pkg/services/sqlstore"
+	grafanamigrations "github.com/grafana/grafana/pkg/services/sqlstore/migrations"
 	"github.com/grafana/grafana/pkg/setting"
 	"github.com/grafana/grafana/pkg/util/testutil"
 )
+
+// grafanaMigrations is the migration list the test store ran, the same one
+// Grafana passes to Orbit at start-up.
+func grafanaMigrations() registry.DatabaseMigrator {
+	return grafanamigrations.ProvideOSSMigrations(featuremgmt.WithFeatures())
+}
 
 // newOrbitStore starts Orbit the way Grafana does: on a database that already has
 // Grafana's own tables, ProvideService runs Orbit's migrations.
@@ -23,7 +32,7 @@ func newOrbitStore(t *testing.T) (*sqlstore.SQLStore, *setting.Cfg) {
 	t.Helper()
 	cfg := setting.NewCfg()
 	sqlStore := db.NewTestStore(t, db.WithCfg(cfg))
-	_, err := ProvideService(cfg, sqlStore, routing.NewRouteRegister())
+	_, err := ProvideService(cfg, sqlStore, grafanaMigrations(), routing.NewRouteRegister())
 	require.NoError(t, err)
 	return sqlStore, cfg
 }
@@ -51,7 +60,7 @@ func TestIntegrationMigrations(t *testing.T) {
 	})
 
 	t.Run("running them again on a migrated database changes nothing", func(t *testing.T) {
-		require.NoError(t, migrations.Migrate(t.Context(), engine, cfg))
+		require.NoError(t, migrations.Migrate(t.Context(), engine, cfg, grafanaMigrations()))
 		n, err := engine.Table("orbit_migration_log").Count()
 		require.NoError(t, err)
 		assert.EqualValues(t, 3, n)

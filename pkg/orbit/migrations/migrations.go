@@ -41,6 +41,21 @@ var AppLifecycleTable = migrator.Table{
 	},
 }
 
+// GrafanaColumn is a column of a Grafana table that Orbit's data refers to.
+type GrafanaColumn struct {
+	Table, Column string
+}
+
+// GrafanaColumns lists the Grafana columns that Orbit's tables refer to. Orbit
+// stores their values without a foreign key (orbit_app_lifecycle.org_id is
+// org.id, accepted_by is user.id), so engine.go checks that they exist before
+// any Orbit migration runs. Add a column here when an Orbit table starts to
+// refer to it.
+var GrafanaColumns = []GrafanaColumn{
+	{Table: "org", Column: "id"},
+	{Table: "user", Column: "id"},
+}
+
 // AddMigrations adds every Orbit migration to s, in order. New ones go at the
 // end; an ID that has run never changes.
 func AddMigrations(s Steps) {
