@@ -57,7 +57,7 @@ These rules are enforced. `.orbit/scripts/agent-guard.mjs` runs before every she
 
 - `<grafana>` is the Grafana version in the tagged commit, the `base` in `.orbit/seams.json` (base `v13.3.1` releases `v13.3.1+orbit.<n>`). `<n>` counts our releases on that Grafana version and starts at 1 after each update. `<m>` counts candidates for the coming `<n>`.
 - Release tags are annotated, made on `orbit` after the release pull request is merged, and never moved or deleted. A release candidate may also be tagged on an `orbit-update/*` branch, to test a new Grafana version before it reaches `orbit`.
-- Grafana's own version never changes. The Orbit API version in `.orbit/VERSION` follows SemVer: major when apps or users break (`ui.json`, Orbit's API `/apis/orbit.grafana.app`, `orbit_` tables), minor for features, patch for fixes. It is `0.x` until v1.
+- Grafana's own version never changes. The Orbit API version in `.orbit/VERSION` follows SemVer: major when apps or users break (`ui.json`, Orbit's API `/apis/apps.orbit-lab.dev`, `orbit_` tables), minor for features, patch for fixes. It is `0.x` until v1.
 - A release is prepared with the `orbit-release` skill. Pushing the tag starts `orbit-release.yml`, which builds the image and the GitHub release; the owner approves that push.
 
 ## Grafana updates

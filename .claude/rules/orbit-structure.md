@@ -11,7 +11,7 @@ Grafana stays as shipped. Everything we add lives in our own folders, under one 
 | What | Folder |
 | --- | --- |
 | Frontend code | `public/app/orbit/` with `entry.ts`, `shell/`, `pages/`, `apps/`, `upstream/`, `theme/` |
-| Backend code | `pkg/orbit/` (service, `migrations/` with Orbit's own migrator); its API is planned in Grafana's resource format `/apis/orbit.grafana.app/…` (ARCHITECTURE section 12, #121) |
+| Backend code | `pkg/orbit/` (service, `migrations/` with Orbit's own migrator); its API is planned in Grafana's resource format `/apis/apps.orbit-lab.dev/…` (ARCHITECTURE section 12, #121) |
 | Fork tooling, guards, hooks | `.orbit/scripts/` |
 | Seam allow-list | `.orbit/seams.json` |
 | Version, changelog, compatibility | `.orbit/VERSION`, `.orbit/CHANGELOG.md`, `.orbit/COMPAT.md` |
@@ -32,7 +32,7 @@ Grafana stays as shipped. Everything we add lives in our own folders, under one 
 ## Names
 
 - Settings: `[orbit]`, `[orbit.apps]`, `[orbit.audit]` in `grafana.ini`. Not Grafana feature toggles.
-- Database tables: prefix `orbit_`. HTTP API: Grafana's resource format, group `orbit.grafana.app`, versions `v0alpha1` → `v1beta1` → `v1` (owner, 2026-12-16). User storage: `orbit-…`. CSS class prefix and i18n namespace: `orbit`.
+- Database tables: prefix `orbit_`. HTTP API: Grafana's resource format, group `apps.orbit-lab.dev` (domain not bought yet: buy before #121's first release), versions `v0alpha1` → `v1beta1` → `v1` (owner, 2026-12-16). User storage: `orbit-…`. CSS class prefix and i18n namespace: `orbit`.
 - Files in `public/app/orbit/`: Grafana's style. Components `PascalCase.tsx`, hooks `useThing.ts`, tests next to the file as `*.test.tsx`.
 - Our skills and rules start with `orbit-`. Tracked despite Grafana's `.gitignore`, so add new ones with `git add -f`.
 - No app plugin ID starts with `grafana-orbit`.
