@@ -4,8 +4,9 @@ For every Claude agent that designs or changes Orbit's tables or the code that r
 
 ## Relations
 
-- Orbit's tables refer to Grafana by stable keys only: `org_id` plus the entity's `uid` (or `plugin_id` for an app). Never store Grafana's internal numeric ids (`user.id`, `dashboard.id`, ...), and never add a foreign key to a Grafana table.
-- Never alter a Grafana table or add a column to one. Extra fields for a Grafana entity go in an Orbit side table keyed by `org_id` and the Grafana `uid`: `orbit_<thing>_ext`.
+- Every Orbit column follows Grafana's own convention for the same kind of data: the same migrator type, length and nullability, and a numeric id or a `uid` in the same places Grafana's own tables use each. Before adding a column, read how Grafana's newer tables store that kind of data and copy it. Examples: `org_id` is `DB_BigInt`; a user reference (`created_by`, `user_id`) is the numeric `user.id`, `DB_BigInt`; a plugin is `plugin_id` `DB_NVarchar(190)`; a `uid` is `DB_NVarchar(40)`; `created`/`updated` are `DB_DateTime` not null. Where Grafana's older tables differ (for example `dashboard.created_by` is `DB_Int`), follow the referenced column's own type and the newer tables.
+- Never add a foreign key to a Grafana table.
+- Never alter a Grafana table or add a column to one. Extra fields for a Grafana entity go in an Orbit side table, `orbit_<thing>_ext`, keyed the way Grafana's own tables refer to that entity.
 - When an Orbit table starts to refer to a Grafana column, add that column to `GrafanaColumns` in `pkg/orbit/migrations/migrations.go`, so start-up stops if a Grafana update removes it.
 
 ## Access
