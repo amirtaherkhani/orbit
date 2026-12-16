@@ -31,10 +31,11 @@
     {
       "area": "frontend", "concept": "Page anchors",
       "needs": {
-        "public/app/core/components/AppChrome/AppChrome.tsx": ["id={floatingUtils.BOUNDARY_ELEMENT_ID}", "'main-view'", "id=\"pageContent\""],
+        "public/app/core/components/AppChrome/AppChrome.tsx": ["export function AppChrome(", "id={floatingUtils.BOUNDARY_ELEMENT_ID}", "'main-view'", "id=\"pageContent\"", "app-chrome.skip-content-button"],
         "packages/grafana-ui/src/components/Drawer/Drawer.tsx": ["getContainer={'.main-view'}"],
         "packages/grafana-ui/src/utils/floating.ts": ["BOUNDARY_ELEMENT_ID = 'floating-boundary'"],
-        "public/app/core/constants.ts": ["MEGA_MENU_TOGGLE_ID"]
+        "public/app/core/constants.ts": ["MEGA_MENU_TOGGLE_ID"],
+        "public/app/features/commandPalette/CommandPalette.tsx": ["export function CommandPalette("]
       },
       "do": "Draw the same ids and classes in AppShell, or drawers, dropdowns and the skip link break.",
       "docs": "9.2", "code": "public/app/orbit/shell/AppShell.tsx"
@@ -43,7 +44,8 @@
       "area": "frontend", "concept": "Header height",
       "needs": {
         "packages/grafana-runtime/src/utils/chromeHeaderHeight.ts": ["export const setChromeHeaderHeightHook"],
-        "public/app/app.ts": ["setChromeHeaderHeightHook(useChromeHeaderHeight)"]
+        "public/app/app.ts": ["setChromeHeaderHeightHook(useChromeHeaderHeight)"],
+        "public/app/core/components/AppChrome/TopBar/useChromeHeaderHeight.ts": ["export function useChromeHeaderLevels", "export function getChromeHeaderLevelHeight"]
       },
       "do": "Check that Orbit can still replace Grafana's header height after app.ts sets it, or sticky bars sit in the wrong place.",
       "docs": "9.2", "boards": "C21", "code": "public/app/orbit/upstream/chrome.ts"

@@ -6,12 +6,12 @@ import { CompatRouter } from 'react-router-dom-v5-compat';
 import { locationService, LocationServiceProvider } from '@grafana/runtime';
 import { ModalRoot, Stack } from '@grafana/ui';
 
-import { AppChrome } from '../core/components/AppChrome/AppChrome';
 import { AppChromeExtensionPoint } from '../core/components/AppChrome/AppChromeExtensionPoint';
 import { SectionSidePanel } from '../core/components/AppChrome/SectionNav/SectionSidePanel';
 import { AppNotificationList } from '../core/components/AppNotifications/AppNotificationList';
 import { ModalsContextProvider } from '../core/context/ModalsContextProvider';
 import { QueriesDrawerContextProvider } from '../features/explore/QueriesDrawer/QueriesDrawerContext';
+import { AppChrome } from '../orbit/entry';
 
 function ExtraProviders(props: { children: ReactNode; providers: Array<ComponentType<{ children: ReactNode }>> }) {
   return props.providers.reduce((tree, Provider): ReactNode => {
