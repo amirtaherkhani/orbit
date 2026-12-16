@@ -1,25 +1,24 @@
 // Package migrations creates and changes the orbit_* tables of the Orbit backend
 // module.
 //
-// Orbit runs its own migrator with its own log table, orbit_migration_log, the
-// way Grafana's unified storage does (pkg/storage/unified/sql/db/migrations). So
-// Orbit's migrations never enter Grafana's migration list or its golden file
-// (OD23, decided again 2026-12-16 in FEA-65).
+// Two parts, so that a Grafana update changes as little of Orbit as possible:
+//   - migrations.go (this file): Orbit's tables, written with Grafana's own
+//     migrator types (Table, Column, Index), and the ordered list of Orbit's
+//     migrations. It talks only to Steps.
+//   - engine.go: the one boundary to Grafana's migration engine. Orbit runs its
+//     own scoped migrator with its own log table, orbit_migration_log, the way
+//     Grafana's unified storage does, so Orbit's migrations never enter
+//     Grafana's migration list or its golden file (OD23).
 //
-// Rules (.claude/rules/orbit-structure.md): only add migrations, never edit or
-// delete one that has run, and keep schema changes additive.
+// Rules (.claude/rules/orbit-structure.md, Database migrations): Grafana's
+// migration rules plus Orbit's own. Only add migrations at the end, never edit,
+// reorder or delete one that has run (TestMigrationIDsAreAppendOnly), and keep
+// schema changes additive.
 package migrations
 
 import (
-	"context"
-
 	"github.com/grafana/grafana/pkg/services/sqlstore/migrator"
-	"github.com/grafana/grafana/pkg/setting"
-	"github.com/grafana/grafana/pkg/util/xorm"
 )
-
-// Scope names Orbit's migrator: its log table is orbit_migration_log.
-const Scope = "orbit"
 
 // AppLifecycleTable is the per-organisation state of each Orbit app (OD23).
 // Enabled is not stored here: it stays Grafana's own plugin setting.
@@ -42,23 +41,10 @@ var AppLifecycleTable = migrator.Table{
 	},
 }
 
-// AddMigrations registers every Orbit migration with mg, in order. New ones go at the end.
-func AddMigrations(mg *migrator.Migrator) {
-	mg.AddCreateMigration()
-	mg.AddMigration("create orbit_app_lifecycle table", migrator.NewAddTableMigration(AppLifecycleTable))
-	mg.AddMigration("add unique index orbit_app_lifecycle.org_id_plugin_id",
+// AddMigrations adds every Orbit migration to s, in order. New ones go at the
+// end; an ID that has run never changes.
+func AddMigrations(s Steps) {
+	s.AddMigration("create orbit_app_lifecycle table", migrator.NewAddTableMigration(AppLifecycleTable))
+	s.AddMigration("add unique index orbit_app_lifecycle.org_id_plugin_id",
 		migrator.NewAddIndexMigration(AppLifecycleTable, AppLifecycleTable.Indices[0]))
-}
-
-// Migrate runs the Orbit migrations that have not run yet, with Grafana's
-// [database] locking settings.
-func Migrate(ctx context.Context, engine *xorm.Engine, cfg *setting.Cfg) error {
-	mg := migrator.NewScopedMigrator(engine, cfg, Scope)
-	AddMigrations(mg)
-
-	sec := cfg.Raw.Section("database")
-	return mg.RunMigrations(ctx,
-		sec.Key("migration_locking").MustBool(true),
-		sec.Key("locking_attempt_timeout_sec").MustInt(),
-	)
 }
