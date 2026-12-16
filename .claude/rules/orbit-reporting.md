@@ -10,6 +10,8 @@ Short and clear, in simple words. Answer two questions first:
 
 If anything is ambiguous, ask the owner before starting changes.
 
+Always read Grafana's code and Orbit's latest code read-only whenever a discussion or task needs it, without asking the owner. Any change still needs the owner's yes. The owner's instruction, 2026-12-16 (AI-114).
+
 ## Design changes (the design canvas, `.orbit/design/`)
 
 Say what changes in the design or component, or what is wrong with it. Also give a screenshot or the path on the canvas: page, board ID and name, link. Example: page 3 Components, board C23 · PageHeader + PageTabs.
