@@ -12,10 +12,15 @@ Rules: `.claude/rules/orbit-git.md`. The guard hook enforces them; this is the p
 ```bash
 git status --short                      # must be clean; if not, ask the owner what to do with the changes
 git fetch origin
-git switch -c orbit-<type>/<issue>-<topic> origin/orbit   # e.g. orbit-ci/91-govulncheck; orbit-<type>/<topic> without an issue
 ```
 
-Types: feat, fix, seam, design, docs, update, release, ci, tooling. In a worktree (desktop app or `claude --worktree`) the session starts on Claude's own branch name: rename it before the first commit, `git branch -m orbit-ci/91-govulncheck`. The guard blocks commits and pushes on a branch without the `orbit-` prefix, and CI fails the pull request.
+Find or file the issue this branch belongs to first (`.claude/rules/orbit-tasks.md`) — a work branch always names a real issue number, never just a topic.
+
+```bash
+git switch -c orbit-<type>/<issue>-<topic> origin/orbit   # e.g. orbit-ci/91-govulncheck
+```
+
+Types: feat, fix, seam, design, docs, update, release, ci, tooling. In a worktree (desktop app or `claude --worktree`) the session starts on Claude's own branch name: find or file the issue, then rename before the first commit, `git branch -m orbit-ci/91-govulncheck`. The guard blocks commits and pushes on a branch without the `orbit-` prefix, and CI fails the pull request.
 
 Every task starts from `orbit`, the default branch. The Grafana version it holds is `base` in `.orbit/seams.json`.
 
