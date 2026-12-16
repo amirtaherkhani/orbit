@@ -62,6 +62,8 @@ Before any Orbit migration runs, `engine.go` stops start-up with a clear message
 
 `TestIntegrationSafetyChecks` covers each case on all three databases.
 
+A Grafana warning is not a reason to stop (owner's decision, 2026-12-16: follow Grafana's behaviour). Grafana's migrations have no warning state, only success or failure. Its one warning line, "Skipping migration: Already executed, but not recorded in migration log", means the change was already in the database, so Grafana records it as done and carries on. Example: after a restore, an index already exists; Grafana logs the warning, records the migration, and Orbit starts normally. Stopping there would stop healthy servers.
+
 ## 7. Many replicas and the migration lock (Built; replica rule approved 2026-12-16)
 
 What Grafana does, and so what Orbit does:
