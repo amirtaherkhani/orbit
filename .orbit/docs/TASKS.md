@@ -11,6 +11,8 @@ Tasks are [GitHub Issues](https://github.com/amirtaherkhani/orbit/issues) on the
 - **`BUG`** is the group: what kind of task it is. The issue has a label with the same name.
 - **`59`** is the GitHub issue number, so `BUG-59` is [issue #59](https://github.com/amirtaherkhani/orbit/issues/59).
 
+A task that waits on an open decision (`OD5`, for example) also has the label `OD`. It starts only after the owner settles that decision with Claude, in questions or a call (`.claude/rules/orbit-tasks.md`).
+
 | Prefix | Group | Example |
 | --- | --- | --- |
 | `BUG` | Something broken | `BUG-59` Orbit name check skips Grafana's file names |
