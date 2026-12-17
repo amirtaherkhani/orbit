@@ -30,6 +30,17 @@ Claude Code in a Terminal session, signed in with `/login` to the owner's claude
 - Canvas: made from the Design type. Only the `project/` files are ours; the type's files (`SKILL.md`, `index.html`, `artifact-type/*`) cannot be changed. Read the type's `SKILL.md` once before the first change in a session. Publish only the changed `project/` files.
 - Both refuse a publish over a newer live version: then read again, and stop and tell the owner if the live files differ from `.orbit/published/` (someone changed them on claude.ai).
 
+## Version check (every sync and publish, AI-137)
+
+The session-start check compares file content only, never version numbers, and only a session with the claude.ai tools can read the live version. So at the start of every sync or publish:
+
+1. Read the live version of both artifacts (`get_artifact`) and compare it with `version` in `.orbit/artifacts.json`.
+2. Same version: go on.
+3. Different version, and the live files match `.orbit/published/` (canvas: `list_files` sha256; map: `read_artifact`, which adds only the `<!doctype>` head line and the closing `</body></html>`): update only `version` and `published` (the date of that version) in `artifacts.json`, in the same pull request as the task, or on its own `orbit-design/<issue>-…` branch if the task makes none.
+4. Different version and different files: follow "Bring back changes made on claude.ai" first.
+
+Anything that makes a new live version records it in `artifacts.json` in the same pull request: a publish, a review publish the owner approved, a rename or a title change. Example: #123 renamed the map and updated `.orbit/published/map/index.html`, but kept the old version, so `artifacts.json` was wrong for six days until #135.
+
 ## Change a board or the map (owner's decision, 2026-11-19: review on the live canvas before implementation)
 
 1. Work branch `orbit-design/<topic>`.
@@ -62,3 +73,4 @@ The owner may move boards or leave comments on claude.ai. When asked, or when st
 - Record a review publish in `.orbit/published/` or `artifacts.json` before the owner said yes.
 - Publish to the type's files, or publish a file you did not read or build in this session.
 - Edit `.orbit/published/` by hand: it is a copy of what is live.
+- Make a new live version, a rename included, without recording it in `artifacts.json`.
