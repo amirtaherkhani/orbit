@@ -1,0 +1,10 @@
+{
+  "name": "orbit-canvas-test",
+  "private": true,
+  "description": "Headless click test for the design canvas boards (OPS-134). Not part of Grafana's build.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "jsdom": "26.1.0"
+  }
+}

@@ -81,6 +81,7 @@ Imports point down. Only `public/app/orbit/upstream/` (L5, the anti-corruption l
 | Product code (`public/app/orbit/`, `pkg/orbit/`) | TypeScript, Go (Grafana's standards) | Grafana's own commands (`pnpm …`, `go test …`) |
 | Guards and checks (`.orbit/scripts/`) | Node (`.mjs`) | `node .orbit/scripts/<script>.mjs` |
 | Design and map builders (`.orbit/design/tools/`, `.orbit/map/`) | Python 3.13 with `playwright` 1.63, `Pillow` and Chromium | **Always through the launcher:** `sh .orbit/design/tools/py <script.py> [args]`. `build_all.sh` uses it by itself |
+| Board click test (`.orbit/design/tools/canvas_test/`) | Node (`.mjs`) with `jsdom` | `node .orbit/design/tools/canvas_test/run.mjs sweep …` or `… flow …` (`.orbit/docs/README.md`, Tools) |
 
 - Never activate a virtual environment and never call `python3` directly for design tools. The launcher picks `$ORBIT_PYTHON`, then `~/.venvs/orbit-design/bin/python`, then `python3`.
 - Before design work, run `sh .orbit/design/tools/py --check`. If it fails, nothing was changed: show the owner the install commands it prints. Never install packages, browsers or Python versions yourself; the guard asks the owner first.

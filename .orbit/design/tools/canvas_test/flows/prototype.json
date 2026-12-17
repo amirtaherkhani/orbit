@@ -1,0 +1,183 @@
+{
+  "board": "Prototype.dc.html",
+  "note": "DES-131 paths: every way away from Home, then the TopBar logo (C21 onHome) must bring back the same first screen.",
+  "paths": [
+    {
+      "name": "Logo returns Home from Dashboards",
+      "do": [
+        "Dashboards",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo returns Home from Bookmarks",
+      "do": [
+        "Bookmarks",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo returns Home from Starred",
+      "do": [
+        "Starred",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo returns Home from Alerting",
+      "do": [
+        "Alerting",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo returns Home from Explore",
+      "do": [
+        "Explore",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo returns Home from Dashboards › Playlists",
+      "do": [
+        "Dashboards › Playlists",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo returns Home from Dashboards › Library panels",
+      "do": [
+        "Dashboards › Library panels",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo returns Home from the open menu",
+      "do": [
+        "Menu",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo returns Home from the open app switcher",
+      "do": [
+        "AppMonitoring",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo returns Home from Add a bookmark",
+      "do": [
+        "Add a bookmark",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo returns Home from Dashboards, then the open menu",
+      "do": [
+        "Dashboards",
+        "Menu",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Logo on Home stays on Home",
+      "do": [
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    }
+  ]
+}
