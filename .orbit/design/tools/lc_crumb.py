@@ -19,22 +19,32 @@ MON = icon('M21,11H17.06a.78.78,0,0,0-.21,0l-.17,0a1.3,1.3,0,0,0-.15.1,1.67,1.67
 # Administration uses Grafana's own cog icon (Unicons), read from the repo so the path is exact
 COG = icon(re.search(r'd="([^"]+)"', open(ROOT + 'public/img/icons/unicons/cog.svg').read()).group(1))
 CARET = icon('M17,9.17a1,1,0,0,0-1.41,0L12,12.71,8.46,9.17a1,1,0,0,0-1.41,0,1,1,0,0,0,0,1.42l4.24,4.24a1,1,0,0,0,1.42,0L17,10.59A1,1,0,0,0,17,9.17Z')
+CHECK = icon(re.search(r'd="([^"]+)"', open(ROOT + 'public/img/icons/unicons/check.svg').read()).group(1))
 
 # ---- 1. the component board -------------------------------------------------------------
+CHIP = (f'<sc-if value="{{{{ isMon }}}}" hint-placeholder-val="{{{{ true }}}}">{MON}</sc-if>'
+        f'<sc-if value="{{{{ isAdmin }}}}" hint-placeholder-val="{{{{ false }}}}">{COG}</sc-if>'
+        '<sc-if value="{{ isLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ tileStyle }}">{{ letter }}</span></sc-if>'
+        '{{ appLabel }}')
+# A crumb or chip with no target is plain text, as Grafana draws a crumb with no page (BUG-143)
 BODY = (
-    '<nav aria-label="Breadcrumb" style="display:inline-flex;align-items:stretch;vertical-align:top">'
-    '<button type="button" onClick="{{ goApp }}" style="{{ chipStyle }}">'
-    f'<sc-if value="{{{{ isMon }}}}" hint-placeholder-val="{{{{ true }}}}">{MON}</sc-if>'
-    f'<sc-if value="{{{{ isAdmin }}}}" hint-placeholder-val="{{{{ false }}}}">{COG}</sc-if>'
-    '<sc-if value="{{ isLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ tileStyle }}">{{ letter }}</span></sc-if>'
-    '{{ appLabel }}</button>'
+    '<nav aria-label="Breadcrumb" style="position:relative;display:inline-flex;align-items:stretch;vertical-align:top">'
+    f'<sc-if value="{{{{ chipBtn }}}}" hint-placeholder-val="{{{{ true }}}}"><button type="button" onClick="{{{{ goApp }}}}" style="{{{{ chipStyle }}}}">{CHIP}</button></sc-if>'
+    f'<sc-if value="{{{{ chipPlain }}}}" hint-placeholder-val="{{{{ false }}}}"><span style="{{{{ chipPlainStyle }}}}">{CHIP}</span></sc-if>'
     '<sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="2">'
     '<sc-if value="{{ c.btn }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ c.go }}" style="{{ c.style }}">{{ c.label }}</button></sc-if>'
+    '<sc-if value="{{ c.plain }}" hint-placeholder-val="{{ false }}"><span style="{{ c.style }}">{{ c.label }}</span></sc-if>'
     '<sc-if value="{{ c.link }}" hint-placeholder-val="{{ false }}"><a href="{{ c.href }}" style="{{ c.style }}">{{ c.label }}</a></sc-if>'
     '<sc-if value="{{ c.cur }}" hint-placeholder-val="{{ false }}"><span aria-current="page" style="{{ c.style }}">{{ c.label }}'
-    '<sc-if value="{{ c.caret }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Pages next to this one" aria-haspopup="menu" aria-expanded="false" '
+    '<sc-if value="{{ c.caret }}" hint-placeholder-val="{{ false }}"><button type="button" class="c22-caret" aria-label="Pages next to this one" aria-haspopup="menu" aria-expanded="{{ expanded }}" onClick="{{ toggle }}" '
     f'style="display:grid;place-items:center;width:20px;height:20px;margin-right:-6px;border:0;padding:0;background:none;color:#666;cursor:pointer">{CARET}</button></sc-if>'
-    '</span></sc-if></sc-for></nav>')
+    '</span></sc-if></sc-for>'
+    # R11 "Sibling pages menu": 230 wide, padding 8, radius 10; the current item has a check
+    '<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Pages next to this one" onKeyDown="{{ menuKey }}" '
+    'style="position:absolute;right:0;top:calc(100% + 8px);width:230px;padding:8px;border-radius:10px;background:#1b1f27;border:1px solid rgba(204,204,220,.12);box-shadow:0 24px 60px #000c;z-index:20;color:#eceef1">'
+    '<sc-for list="{{ sibItems }}" as="s" hint-placeholder-count="3"><button type="button" role="menuitem" class="c22-item" onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}'
+    f'<sc-if value="{{{{ s.on }}}}" hint-placeholder-val="{{{{ false }}}}"><span style="margin-left:auto;display:inline-flex">{CHECK}</span></sc-if></button></sc-for>'
+    '</div></sc-if></nav>')
 
 JS = r"""class Component extends DCLogic {
 // AppBreadcrumb (C22, R11, R12): the app chip, then up to four crumbs; the last one is the current page.
@@ -44,14 +54,30 @@ const p = this.props; const F = "'Inter','Helvetica','Arial',sans-serif";
 const go = (i) => () => { if (typeof p.onNavigate === 'function') p.onNavigate(i); };
 const cs = [1, 2, 3, 4].map((i) => ({ i, t: i === 1 && p.c1 === undefined ? 'Home' : p['c' + i], l: p['l' + i] })).filter((c) => c.t);
 const menu = p.menu === true || p.menu === 'true';  // a static mount passes the text "false"
+// targets: levels that have a page ("0,2"); left out on a static board, where every crumb stays a button
+const tg = p.targets === undefined || p.targets === null ? null : String(p.targets).split(',').filter((x) => x !== '').map(Number);
+const can = (i) => !tg || tg.indexOf(i) >= 0;
+const open = p.open === true || p.open === 'true';
+const sibs = String(p.siblings || '').split('|').filter(Boolean);
+const caretFocus = () => { if (typeof document !== 'undefined') setTimeout(() => { const el = document.querySelector('.c22-caret'); if (el) el.focus(); }, 0); };
+const setOpen = (o) => { if (typeof p.onMenu === 'function') p.onMenu(o); };
+if (open && typeof document !== 'undefined') setTimeout(() => { const el = document.querySelector('.c22-item'); if (el && !el.closest('[role=menu]').contains(document.activeElement)) el.focus(); }, 0);
 const base = 'display:flex;align-items:center;gap:8px;min-height:36px;margin-left:-8px;border:0;text-decoration:none;white-space:nowrap;font:500 14px/22px ' + F + ';';
 const mid = base + 'padding:0 22px 0 24px;background:#1d2026;color:#c9cdd3;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%)';
 const last = base + 'padding:0 14px 0 24px;background:#f2f2f2;color:#111;border-radius:0 6px 6px 0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,10px 50%)';
 const crumbs = cs.map((c, k) => { const cur = k === cs.length - 1;
-  return { label: c.t, cur, link: !cur && !!c.l, btn: !cur && !c.l, href: c.l || '', go: go(c.i), style: cur ? last : mid, caret: cur && menu }; });
+  return { label: c.t, cur, link: !cur && !!c.l, btn: !cur && !c.l && can(c.i), plain: !cur && !c.l && !can(c.i), href: c.l || '', go: go(c.i),
+    style: cur ? last : (can(c.i) || c.l ? mid : mid.replace('cursor:pointer', 'cursor:default')), caret: cur && menu }; });
+const here = cs.length ? cs[cs.length - 1].t : '';
+const item = 'display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:6px;color:#eceef1;text-align:left;cursor:pointer;font:400 14px/20px ' + F + ';background:';
+const sibItems = sibs.map((n) => ({ label: n, on: n === here, style: item + (n === here ? '#262a31' : 'transparent'),
+  pick: () => { setOpen(false); caretFocus(); if (n !== here && typeof p.onPick === 'function') p.onPick(n); } }));
 const icon = p.icon || 'monitoring'; const ac = p.ac || '#eceef1';
-return { crumbs, appLabel: p.app || 'Monitoring', goApp: go(0),
-  chipStyle: base + 'margin-left:0;padding:0 22px 0 14px;border-radius:6px 0 0 6px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);background:' + (p.bg || '#2a2e35') + ';color:' + ac,
+const chipStyle = base + 'margin-left:0;padding:0 22px 0 14px;border-radius:6px 0 0 6px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);background:' + (p.bg || '#2a2e35') + ';color:' + ac;
+return { crumbs, appLabel: p.app || 'Monitoring', goApp: go(0), chipBtn: can(0), chipPlain: !can(0), chipPlainStyle: chipStyle.replace('cursor:pointer', 'cursor:default'),
+  open: open && sibs.length > 0, expanded: open ? 'true' : 'false', sibItems, toggle: () => setOpen(!open),
+  menuKey: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); setOpen(false); caretFocus(); } },
+  chipStyle,
   isMon: icon === 'monitoring', isAdmin: icon === 'administration', isLetter: icon === 'letter', letter: (p.app || 'M').charAt(0),
   tileStyle: 'display:grid;place-items:center;width:20px;height:20px;border-radius:4px;font:600 11px/1 ' + F + ';background:rgba(0,0,0,.28);color:' + ac };
 }
@@ -64,7 +90,8 @@ PROPS = {
     'c3': {'editor': 'text', 'default': ''}, 'c4': {'editor': 'text', 'default': ''},
     'l1': {'editor': 'text', 'default': ''}, 'l2': {'editor': 'text', 'default': ''}, 'l3': {'editor': 'text', 'default': ''}, 'l4': {'editor': 'text', 'default': ''},
     'menu': {'editor': 'boolean', 'default': True},
-    'onNavigate': {'editor': None},
+    'targets': {'editor': None}, 'siblings': {'editor': 'text', 'default': ''}, 'open': {'editor': 'boolean', 'default': False},
+    'onNavigate': {'editor': None}, 'onMenu': {'editor': None}, 'onPick': {'editor': None},
     '$preview': {'width': 900, 'height': 36},
 }
 HELMET = ('<helmet>\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
@@ -124,22 +151,30 @@ crumbs(A) {
 const { view, opened, viewApp, lcMode } = this.state;
 const mon = { bcApp: 'Monitoring', bcIcon: 'monitoring', bcAc: '#eceef1', bcBg: '#2a2e35' };
 const adm = { bcApp: 'Administration', bcIcon: 'administration', bcAc: '#eceef1', bcBg: '#2a2e35' };
-const t = (who, c, go) => Object.assign({ bc1: '', bc2: '', bc3: '', bc4: '', bcMenu: false }, who, c, { crumbGo: (i) => { if (go[i]) go[i](); } });
+// Every level has a page or is plain text (BUG-143); the caret lists the pages next to the current one (R11), and
+// its menu is one more overlay of the page, so opening it closes the others (sib).
+const t = (who, c, go, sibs, pick) => Object.assign({ bc1: '', bc2: '', bc3: '', bc4: '', bcMenu: !!sibs }, who, c, {
+  crumbGo: (i) => { if (go[i]) go[i](); }, bcTargets: Object.keys(go).filter((k) => go[k]).join(','), bcSibs: (sibs || []).join('|'), bcOpen: !!(sibs && this.state.sib),
+  bcMenuSet: (o) => this.setState({ sib: o, menu: false, apps: false, adding: false, switcher: false }), bcPick: pick || (() => {}) });
 const home = () => this.go('home'); const apps = () => this.go('apps');
+const names = (ps) => ps.reduce((r, x) => r.concat(x.groups ? x.groups.reduce((g, y) => g.concat(y.subs), []) : [x]), []).map((x) => x.n);
 if (view === 'page' && opened) { const a = A[opened.app]; const isMon = opened.app === 'monitoring';
+  const pg = a.pages.find((x) => x.n === opened.page); const subs = opened.sub && pg ? names(pg.subs || pg.groups || []) : null;
   return t(isMon ? mon : { bcApp: a.name, bcIcon: 'letter', bcAc: a.ac, bcBg: a.bg }, { bc1: opened.page, bc2: opened.sub || '' },
-    { 0: isMon ? home : null, 1: opened.sub ? () => this.openPage(opened.app, opened.page) : null }); }
-if (view === 'dashboard') return t(mon, { bc1: 'Dashboards', bc2: 'Platform', bc3: 'Kubernetes / Compute Resources / Cluster', bcMenu: true }, { 0: home });
+    { 0: isMon ? home : () => this.openPage(opened.app, a.pages[0].n), 1: opened.sub ? () => this.openPage(opened.app, opened.page) : null },
+    subs || a.pages.map((x) => x.n), (n) => (subs ? this.openPage(opened.app, opened.page, n) : this.openPage(opened.app, n))); }
+if (view === 'dashboard') return t(mon, { bc1: 'Dashboards', bc2: 'Platform', bc3: 'Kubernetes / Compute Resources / Cluster' }, { 0: home, 1: () => this.openPage('monitoring', 'Dashboards') });
 if (view === 'bookmarks') return t(mon, { bc1: 'Bookmarks' }, { 0: home });
 if (view === 'apps') return t(adm, { bc1: 'Plugins and data', bc2: 'Apps' }, {});
 if (view === 'manage' || view === 'lifecycle') { const n = A[viewApp] ? A[viewApp].name : '';
   return t(adm, { bc1: 'Plugins and data', bc2: 'Apps', bc3: n, bc4: view === 'lifecycle' ? (lcMode === 'setup' ? 'Setup' : 'Review') : '' },
     { 2: apps, 3: view === 'lifecycle' ? () => this.go('manage', viewApp) : null }); }
-return t(mon, { bc1: 'Home', bcMenu: true }, {});
+return t(mon, { bc1: 'Home' }, {}, ['Home'].concat(A.monitoring.pages.map((x) => x.n)), (n) => this.openPage('monitoring', n));
 }
 """
 LIVE = ('<dc-import name="CmpBreadcrumb" app="{{ bcApp }}" icon="{{ bcIcon }}" ac="{{ bcAc }}" bg="{{ bcBg }}" c1="{{ bc1 }}" c2="{{ bc2 }}" '
-        'c3="{{ bc3 }}" c4="{{ bc4 }}" menu="{{ bcMenu }}" on-navigate="{{ crumbGo }}" hint-size="760px,36px"></dc-import>')
+        'c3="{{ bc3 }}" c4="{{ bc4 }}" menu="{{ bcMenu }}" targets="{{ bcTargets }}" siblings="{{ bcSibs }}" open="{{ bcOpen }}" '
+        'on-navigate="{{ crumbGo }}" on-menu="{{ bcMenuSet }}" on-pick="{{ bcPick }}" hint-size="760px,36px"></dc-import>')
 
 
 def bcr_inner(s):
@@ -153,7 +188,9 @@ for b in ('Prototype', 'DockMenuFlow'):
     f = P + b + '.dc.html'; s = open(f).read()
     a, e = bcr_inner(s)
     s = s[:a] + LIVE + s[e:]
-    if 'crumbs(A) {' not in s:
+    if 'crumbs(A) {' in s:  # replace an earlier build's trail code, so a change here always lands
+        c = s.index('// C22 AppBreadcrumb: the trail follows the view'); s = s[:c] + CRUMBS_JS + s[s.index('renderVals() {', c):]
+    else:
         r = s.index('renderVals() {')
         s = s[:r] + CRUMBS_JS + s[r:]
         k = s.index('const cur = A[app];', r) + len('const cur = A[app];')
