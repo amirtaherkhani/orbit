@@ -24,7 +24,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 | Design boards | `R01`-`R11` reference, `S01`-`S21` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
 | Seams | `SM01`-`SM15` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
-| Open decisions | `OD1`-`OD35` (some withdrawn) | section 20 |
+| Open decisions | `OD1`-`OD38` (some withdrawn) | section 20 |
 | Escalation triggers | `T1`-`T6` | section 12 |
 | Layers | `L1`-`L7` | section 5.2 |
 
@@ -1428,6 +1428,7 @@ Revision 4 (2026-11-04):
 108. 2026-12-16: from the owner's risk review of Orbit's migrations: a backup step before deploying any release (section 13.2), big data moves as a separate job instead of a start-up migration, one database per branch and only merged builds on staging (`orbit-structure.md`, `MIGRATIONS.md`), and tests on the oldest supported database versions (#120). A Grafana migration warning does not stop Orbit, following Grafana's behaviour.
 109. 2026-12-16: on the owner's ask, Orbit's backend API moves to Grafana's newest format, the resource API `/apis/orbit.grafana.app/…`, with version stages `v0alpha1`, `v1beta1`, `v1`, Grafana's resource permissions and OpenAPI (section 12, API format; OD23; issue #121). Sections 1, 5, 12 and 13 and the naming table updated. Route code is unchanged until the owner says yes.
 110. 2026-12-16: the owner chose the domain `orbit-lab.dev` for Orbit's API, so the group becomes `apps.orbit-lab.dev` (section 12, API format; OD23; #121). Routes and permission names follow it, for example `apps.orbit-lab.dev/applifecycles:get`. The domain is not bought yet; buy it before #121's first release. Renaming is free until then.
+111. 2026-12-17: three new open decisions from a review of the docs, the design board and the open issues: OD36 breadcrumb collapse (#126), OD37 dock and app switcher limits (#127), OD38 alpha API switch and storage (#128, blocks #121). OD4 now has its own issue (#129). Section 20 and the ID table updated.
 
 ## 18. Security and performance
 
@@ -1490,7 +1491,7 @@ Everything the document cannot settle alone. "Recommended" is my proposal, not a
 | OD1 | Kill switch mechanism | **Decided 2026-12-16 (owner):** A, a build-time default plus a local override (`?orbitShell=on|off`, section 9.4). B, the legacy `[feature_toggles]` key, is kept ready in `upstream/flags.ts`. C rejected. | Closed | v0.1 |
 | OD2 | Team-level bookmarks | Ignore in v1, or resolve user, team, org | Ignore in v1 | v0.3 |
 | OD3 | Fullscreen workspace | **Closed 2026-12-11:** Grafana v13.4.0 removed it from the frame; it is now a page of the Assistant app (section 9.2) | Closed | v0.2 |
-| OD4 | Version slicing (section 16) | Approve, or change | Approve, then derive `ROADMAP.md` | Now |
+| OD4 | Version slicing (section 16; #129) | Approve, or change | Approve, then derive `ROADMAP.md` | Now |
 | OD5 | Places for the top-bar parts that have none (Help, page actions, scopes selector, extension items, conditional buttons, second header level; section 9.2) | Top bar, breadcrumb row, page, or a menu | Design decision for the owner | v0.2 |
 | OD6 | Header geometry | The design's shell (63px top bar plus 36px breadcrumb row, per R06) versus the "40/48px height" row marked "Decision needed" in R01 | Owner to confirm | v0.2 |
 | OD7 | Who owns page padding, dock clearance and the scrolling element | The design floats the dock over the page (58px high, 17px from the bottom: 75px of overlap, computed from R06) and the page layouts use `NativeScrollbar` with padding 16 (32 from `md`, P01). The design does not say which layer reserves space for the dock. | Shell reserves the clearance; pages keep Grafana's padding | v0.2 |
@@ -1521,6 +1522,9 @@ Everything the document cannot settle alone. "Recommended" is my proposal, not a
 | OD35 | AI agent files next to Grafana's | **Decided 2026-11-17 (owner):** Grafana's AI files are never edited; ours are directory-scoped in our folders, skills `orbit-*` (section 13.6) | Decided | v0.1 |
 | OD28 | Where app migrations run | **Decided 2026-11-17 (owner): (a)** Migrate runs after Enable, in maintenance mode: the app is enabled in Grafana, but only Org Admins can open its pages and other users do not see it in the menu or dock. The migration starts by itself (`[orbit.apps] auto_migrate = true`, default, like Grafana's own start-up migrations); when the setting is off an admin starts it. A failed migration disables the app again; Retry enables it in maintenance mode and runs it again. Applied on R10, S16, S18 and the reference boards | Decided | v0.4 |
 | OD29 | Where "Check for updates" reads the latest version | **Decided 2026-11-17 (owner): (b)** each app implements one standard version API (a resource route with the same name and response in every app: installed version, latest version, release URL). Grafana serves app resource routes only for an enabled app, so the check works for enabled apps; for apps that are not enabled yet the button is not shown | Decided; route name and response to define | v0.4 |
+| OD36 | App breadcrumb collapse: when it collapses and which levels stay (C22 `AppBreadcrumb`, R11; #126) | Grafana's rule (every level stays, long ones shrink with an ellipsis and a tooltip), or a "..." menu after a set number of levels | Grafana's rule | v0.2 |
+| OD37 | Dock and app switcher limits: bookmarks per app (6 is a proposal, section 10), apps shown in the switcher, dock overflow below desktop width (R07, R10; #127) | Fixed caps, or scrolling past a cap | Check Grafana's own navigation first; design decision for the owner | v0.3 |
+| OD38 | How the `v0alpha1` API is switched on, and which dual-writer mode keeps data only in `orbit_app_lifecycle` (section 12; #128, blocks #121) | `[orbit]` setting or the manifest's `served` flag; the legacy-only dual-writer mode | What Grafana does for its own resources | v0.4 |
 
 ## 21. Traceability: design boards to modules and versions
 

@@ -20,11 +20,11 @@ A fork of Grafana OSS (`github.com/amirtaherkhani/orbit`, public) for a producti
 
 ## Next steps, in order
 
-1. v0.1 spike (ARCHITECTURE.md section 16): SM01 shell swap behind the kill switch (OD1 still open), `orbit/entry.ts`, an empty `AppShell` that renders the stock chrome; prove RK02 (import-time routes) and RK13 (Jest, tsconfig, rspack pick up `public/app/orbit`).
+1. v0.1 spike (ARCHITECTURE.md section 16): SM01 shell swap behind the kill switch (OD1 decided 2026-12-16, section 9.4), `orbit/entry.ts`, an empty `AppShell` that renders the stock chrome; prove RK02 (import-time routes) and RK13 (Jest, tsconfig, rspack pick up `public/app/orbit`).
 2. v0.4 spike: `pkg/orbit` wiring (SM13, SM14) and `orbit_app_lifecycle`; prove RK24 on SQLite, MySQL and PostgreSQL.
 3. Write the deletable check script and the contract-test folder (`public/app/orbit/__tests__/contract`), both described in 13.3 but not written.
 
-Open decisions with the version that needs them: ARCHITECTURE.md section 20 (OD1, OD4-OD9, OD13, OD16, OD19, OD22, OD25, OD26, OD30). Unverified items: section 15 (RK01-RK24).
+Open decisions with the version that needs them: ARCHITECTURE.md section 20 (OD4-OD9, OD13, OD16, OD19, OD22, OD25, OD26, OD30, OD36-OD38). Unverified items: section 15 (RK01-RK24).
 
 ## How the owner works (keep doing this)
 
