@@ -41,6 +41,7 @@ import (
 	"github.com/grafana/grafana/pkg/login/social/socialimpl"
 	"github.com/grafana/grafana/pkg/middleware/csrf"
 	"github.com/grafana/grafana/pkg/middleware/loggermw"
+	"github.com/grafana/grafana/pkg/orbit"
 	apiregistry "github.com/grafana/grafana/pkg/registry/apis"
 	legacystars "github.com/grafana/grafana/pkg/registry/apis/collections/legacy"
 	dashboardlegacy "github.com/grafana/grafana/pkg/registry/apis/dashboard/legacy"
@@ -260,6 +261,7 @@ var Basic = wire.NewSet(
 	wire.Bind(new(shorturls.Service), new(*shorturlimpl.ShortURLService)),
 	queryhistory.ProvideService,
 	wire.Bind(new(queryhistory.Service), new(*queryhistory.QueryHistoryService)),
+	orbit.ProvideService,
 	correlations.ProvideService,
 	correlations.ProvideLegacyService,
 	quotaimpl.ProvideService,

@@ -3,8 +3,8 @@
   "edits": [
     { "id": "SM01", "file": "public/app/routes/RoutesWrapper.tsx", "maxChangedLines": 2 },
     { "id": "SM06", "file": "i18next.config.ts", "maxChangedLines": 1 },
-    { "id": "SM13", "file": "pkg/server/wire_core.go", "maxChangedLines": 2 },
-    { "id": "SM14", "file": "pkg/services/sqlstore/migrations/migrations.go", "maxChangedLines": 2 }
+    { "id": "SM13", "file": "pkg/server/bootstrap/wire/sets.go", "maxChangedLines": 2 },
+    { "id": "SM15", "file": "pkg/registry/backgroundsvcs/background_services.go", "maxChangedLines": 2 }
   ],
-  "generated": ["pkg/server/wire_gen.go"]
+  "generated": ["pkg/server/bootstrap/wire/wire_gen.go", "pkg/server/wire_gen.go"]
 }

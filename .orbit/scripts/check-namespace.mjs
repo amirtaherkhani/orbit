@@ -26,7 +26,7 @@ for (const l of grep('orbit_[a-z_]+', 'pkg/services/sqlstore/migrations/')) {
 for (const l of grep('/api/orbit', 'pkg/api/')) {
   hits.push(`route: ${l}`);
 }
-// Our own seam lines (SM13, SM14) mention orbit inside Grafana files on purpose.
+// Our own seam lines (SM13, SM15) mention orbit inside Grafana files on purpose.
 const real = hits.filter((h) => !/orbitmigrations|pkg\/orbit/.test(h));
 real.forEach((h) => console.log(`✘ ${h}`));
 console.log(real.length ? `Result: ${real.length} ✘ (Grafana now uses "orbit"; rename ours before merging)` : 'Result: 1 ✔ (no Grafana use of "orbit")');

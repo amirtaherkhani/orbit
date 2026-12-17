@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ## [Unreleased]
 
 ### Added
+- Backend module `pkg/orbit` (FEA-65): `GET /api/orbit` (signed-in users) returns the Orbit API version and the organisation's app lifecycle rows from the new `orbit_app_lifecycle` table, created by Orbit's own migrator (`orbit_migration_log`) behind one adapter to Grafana's migration engine, which stops start-up before Orbit writes anything if Grafana's migrations are incomplete, a Grafana column Orbit refers to is missing, or a newer Orbit used the database; wired by seams SM13 and SM15 (SM14 withdrawn), and tested on SQLite, MySQL and PostgreSQL in CI.
 - First Orbit shell, a placeholder frame behind a kill switch: off by default, so Orbit looks like stock Grafana; `?orbitShell=on` turns it on in that browser and `?orbitShell=off` turns it off again.
 - `orbit-git.md`: a narrow auto-merge exception for OPS/DOC pull requests that touch only docs or CI config, are under 30 lines, and pass every check.
 - `orbit-git.md` and the `orbit-git-workflow` skill: a work branch always names a real GitHub issue; a session finds or files the issue before creating the branch. Removes the old "without an issue" branch-naming form.

@@ -22,7 +22,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 | Kind | IDs | Where |
 | --- | --- | --- |
 | Design boards | `R01`-`R11` reference, `S01`-`S21` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
-| Seams | `SM01`-`SM14` | section 6, `.orbit/seams.json` |
+| Seams | `SM01`-`SM15` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
 | Open decisions | `OD1`-`OD35` (some withdrawn) | section 20 |
 | Escalation triggers | `T1`-`T6` | section 12 |
@@ -36,9 +36,9 @@ Nothing has been built, type-checked, linted or tested. `node_modules` is not in
 
 ## 1. Summary
 
-1. **Overlay, not rewrite.** The new UI lives in `public/app/orbit/` as new files. Upstream frontend files are edited in exactly one place that is required (`RoutesWrapper.tsx`, one line, SM01) and one place that is optional (`i18next.config.ts`, one line, SM06). The backend module adds two small registrations of two lines each, an import and one call (SM13, SM14).
+1. **Overlay, not rewrite.** The new UI lives in `public/app/orbit/` as new files. Upstream frontend files are edited in exactly one place that is required (`RoutesWrapper.tsx`, one line, SM01) and one place that is optional (`i18next.config.ts`, one line, SM06). The backend module adds two small registrations of two lines each, an import and one line (SM13, SM15).
 2. **View-swap behind a stable model.** Pages talk to the shell only through the `AppChromeService` state (`chrome.update(...)`). The new `AppShell` reads that same state, so every existing Grafana page keeps working without changes.
-3. **Apps are app plugins** in their own repositories, using Grafana's existing plugin system. A sidecar file `ui.json` carries the UI-only metadata (accent, dock/menu defaults, page descriptions). Grafana's backend gets **one isolated module, `pkg/orbit`** (decided 2026-11-17, OD23): its own tables (`orbit_*`) and API (`/api/orbit/…`) for the app lifecycle, wired with two small registrations (SM13, SM14). Everything else uses existing Grafana APIs.
+3. **Apps are app plugins** in their own repositories, using Grafana's existing plugin system. A sidecar file `ui.json` carries the UI-only metadata (accent, dock/menu defaults, page descriptions). Grafana's backend gets **one isolated module, `pkg/orbit`** (decided 2026-11-17, OD23): its own tables (`orbit_*`) and API for the app lifecycle, in Grafana's resource format `/apis/apps.orbit-lab.dev/…` (owner, 2026-12-16; section 12, #121), wired with two small registrations (SM13, SM15) and its own migrator. Everything else uses existing Grafana APIs.
 4. **Bookmarks** (shown in the dock for the active app and in the Bookmarks list) are stored in Preferences (`navbar.bookmarkUrls`): the organization default lives in the `namespace` resource and the per-user override in `user-<uid>`. The client resolves them (section 11).
 5. **Upgrades follow every minor release tag** (13.4, 13.5, ...) with a patch-stack rebase. CI enforces three guards: a seam allow-list, import boundaries, and contract tests against the upstream shapes we depend on.
 6. **Two things changed during review** (details in section 17): Grafana's lint rules ban `config.apps` and `config.featureToggles`, so app discovery and the kill switch use different mechanisms than first proposed.
@@ -96,6 +96,10 @@ Principles:
 - **Fail soft.** A missing or invalid manifest degrades to defaults and logs a warning. It never breaks the page.
 - **Say what is verified.** Docs, PRs and commit messages carry the evidence labels.
 - **Grafana's design language first (decided 2026-11-17, owner).** The current designs stay as they are. Every new layout and component starts from Grafana UI (`@grafana/ui`) and its design principles, and our own UI language (dock, MenuSheet, app tiles, lifecycle colours, button zones) is built on top of it, not beside it. See section 4.1.
+- **Follow Grafana's architecture first (decided 2026-12-16, owner).** Orbit's backend and UI follow Grafana's own architecture, design patterns, structures and design language, migrations included, so a Grafana update stays easy. A new pattern is added only where a feature is new and Grafana has nothing for it, and then in Grafana's style. Example: Orbit's tables use Grafana's scoped migrator and Grafana's column types (`MIGRATIONS.md`).
+- **Modular and adaptable to Grafana changes (decided 2026-12-16, owner).** Every Orbit layer, not only migrations, reaches Grafana through one thin boundary of its own, so a Grafana change means changing that one place. Example: only `pkg/orbit/migrations/engine.go` calls Grafana's migration engine; in the frontend, `public/app/orbit/upstream/` is planned as the one folder that imports Grafana's internals (`.claude/rules/orbit-structure.md`).
+- **Data safety first (decided 2026-12-16, owner).** No Orbit change may lose data in production or staging: migrations only add, the operator backs up before an upgrade, and the start-up checks stop Orbit before it writes to a database it doesn't understand. The data and migration rules are in `MIGRATIONS.md`.
+- **Read freely, change with a yes (decided 2026-12-16, owner).** Reading Grafana's or Orbit's code never needs the owner's permission. Every change (code, docs, rules, issues) needs the owner's yes for that task.
 
 ### 4.1 UI reference: Grafana UI Storybook (decided 2026-11-17)
 
@@ -147,10 +151,10 @@ flowchart TB
     SM02["SM02 AppChromeService state"]
     SM03["SM03-SM05 extraRoutes, AppWrapper hooks, Branding"]
     SM08["SM08-SM11 Preferences, navTree, plugin assets, userstorage"]
-    SM13["SM13-SM14 wire_core.go, migrations.go: an import and one line each"]
+    SM13["SM13, SM15 bootstrap/wire/sets.go, background_services.go: an import and one line each"]
   end
   subgraph BK["Backend module: pkg/orbit/ (new files only)"]
-    PO["app lifecycle: orbit_* tables, /api/orbit"]
+    PO["app lifecycle: orbit_* tables, /apis/apps.orbit-lab.dev"]
   end
   subgraph UP["Grafana v13.4.0 upstream, otherwise untouched"]
     AC["AppChrome: kept and switchable"]
@@ -162,7 +166,7 @@ flowchart TB
   AP --> ACL
   PG --> ACL
   ACL --> SM
-  ACL -->|"/api/orbit"| PO
+  ACL -->|"/apis/apps.orbit-lab.dev"| PO
   PO --> SM13
   SM --> UP
   SM01 -. "swaps AppChrome for orbit/entry" .-> AC
@@ -172,7 +176,7 @@ Reading the diagram:
 
 - Everything new sits in the overlay. App plugins are separate products that talk to Grafana through the normal plugin contract.
 - All traffic from the overlay to Grafana passes the ACL and then one of the numbered seams (section 6).
-- The only frontend upstream edit that changes behaviour is SM01. SM13 and SM14 only register the backend module `pkg/orbit`, which the overlay reaches through the ACL and `/api/orbit`.
+- The only frontend upstream edit that changes behaviour is SM01. SM13 and SM15 only register and start the backend module `pkg/orbit`, which the overlay reaches through the ACL and `/api/orbit`.
 
 ### 5.2 Layers and patterns
 
@@ -193,7 +197,7 @@ flowchart TB
     B1["Plugin loader and static assets, SM10"]
     B2["Nav tree built from plugin includes, SM09"]
     B3["Preferences API SM08, userstorage SM11"]
-    B5["pkg/orbit module (OD23, T6)<br/>orbit_* tables, /api/orbit, SM13 SM14"]
+    B5["pkg/orbit module (OD23, T6)<br/>orbit_* tables, /apis/apps.orbit-lab.dev, SM13 SM15"]
     B4["Escalation only: in-tree App SDK app, triggers T1 to T5"]
   end
   L2 --> L4
@@ -207,7 +211,7 @@ flowchart TB
   L7 --> B1
   L7 --> B2
   L7 --> B3
-  L5 -- "/api/orbit" --> B5
+  L5 -- "/apis/apps.orbit-lab.dev" --> B5
   B3 -.-> B4
 ```
 
@@ -218,8 +222,8 @@ flowchart TB
 | **L3 Shell** | `orbit/shell/` | Frame, top bar, dock, menu sheet, switchers | View-swap behind a stable model; observer (reads `chrome.useState()`); kill switch with fail-safe default | L4, `theme/`, `upstream/chrome.ts` | None in v1 |
 | **L4 Apps domain** | `orbit/apps/` (non-view code), `apps/manifest/` | App registry, manifest parsing, bookmark resolution, active app | Adapter and resolver (user, then org, then computed); null object (defaults on failure); parse, don't cast (lint bans `as`); one place for each rule | `upstream/*` | Reads the existing nav tree, Preferences and plugin asset endpoints; reads and writes the app lifecycle through `/api/orbit/…` (`pkg/orbit`, OD23) |
 | **L5 ACL** | `orbit/upstream/` | Small, stable functions and hooks named after what we need | Anti-Corruption Layer (facade); one contract test per function | Grafana internals | The HTTP and API shapes consumed here |
-| **L6 Seams** | SM01-SM14 in section 6; `.orbit/seams.json` | The only points where the overlay meets Grafana | Hook registration (Grafana's own `extraRoutes`, `addEnterpriseProviders`, ...); seam registry with drift guard; patch stack | n/a | SM08-SM12 are existing server features used as they are; SM13 and SM14 register `pkg/orbit` |
-| **L7 Grafana** | `public/app/**`, `pkg/**` | Everything else | Unchanged. We follow it, we do not edit it. | n/a | Nav tree, Preferences, plugin loader; unchanged except the SM13 and SM14 lines |
+| **L6 Seams** | SM01-SM15 in section 6; `.orbit/seams.json` | The only points where the overlay meets Grafana | Hook registration (Grafana's own `extraRoutes`, `addEnterpriseProviders`, ...); seam registry with drift guard; patch stack | n/a | SM08-SM12 are existing server features used as they are; SM13 and SM15 register and start `pkg/orbit` |
+| **L7 Grafana** | `public/app/**`, `pkg/**` | Everything else | Unchanged. We follow it, we do not edit it. | n/a | Nav tree, Preferences, plugin loader; unchanged except the SM13 and SM15 lines |
 
 Rules that keep the layers honest (checked by `.orbit/scripts/check-boundaries.mjs`, section 8):
 
@@ -227,7 +231,7 @@ Rules that keep the layers honest (checked by `.orbit/scripts/check-boundaries.m
 2. Only L5 imports Grafana internals. A Grafana rename changes one file in L5 and one contract test.
 3. Every rule about data (bookmark resolution, manifest defaults, active app) lives in L4 once. Views never re-implement it.
 4. Views are dumb. They get data from hooks in L4 and render with `@grafana/ui` and theme tokens.
-5. Anything new that talks to the backend goes through L5 and uses an existing API, or `/api/orbit/…` for state that Orbit owns (the app lifecycle). If neither fits, that is an escalation trigger (section 12), not a reason to add a call from a view.
+5. Anything new that talks to the backend goes through L5 and uses an existing API, or Orbit's resource API `/apis/apps.orbit-lab.dev/…` for state that Orbit owns (the app lifecycle). If neither fits, that is an escalation trigger (section 12), not a reason to add a call from a view.
 
 ### 5.3 How it works at runtime
 
@@ -322,7 +326,7 @@ flowchart TB
   Q3 -- yes --> Q5{"Can Preferences or<br/>userstorage hold it?"}
   Q5 -- yes --> R4
   Q5 -- no --> Q6{"Is it app lifecycle or<br/>other Orbit-owned state?"}
-  Q6 -- yes --> R6["pkg/orbit module<br/>orbit_* table and /api/orbit<br/>no new seam"]
+  Q6 -- yes --> R6["pkg/orbit module<br/>orbit_* table and /apis/apps.orbit-lab.dev<br/>app registration seams"]
   Q6 -- no --> R5["Trigger T1 to T5, section 12<br/>in-tree App SDK app<br/>separate backend pull request"]
 ```
 
@@ -333,7 +337,7 @@ flowchart TB
 | New shell feature, UI only | `orbit/shell`, `orbit/apps` | Memory or chrome state | none | none | A keyboard-hint overlay |
 | New per-app UI metadata | Manifest parser plus a view | `ui.json` (additive field) | none | none | `shortcuts` (example A) |
 | New per-user UI setting | A hook in `orbit/apps` | userstorage (SM11) or a Preferences key | none | none | Dock position |
-| State the server must keep for Orbit (app lifecycle) | `pkg/orbit` module | An `orbit_*` table, `/api/orbit/…` | none beyond SM13, SM14 | **yes**, separate pull request | Review acceptance, last accepted version |
+| State the server must keep for Orbit (app lifecycle) | `pkg/orbit` module | An `orbit_*` table, `/apis/apps.orbit-lab.dev/…` | SM13, SM15, plus the app registration seams (section 12, API format) | **yes**, separate pull request | Review acceptance, last accepted version |
 | Org-wide rule enforced by the server | In-tree App SDK app | A new resource | Registration files (section 12) | **yes**, separate pull request | Locked org dock (example B) |
 | New behaviour inside an upstream page | A new seam | n/a | **yes**, one line, justified in `.orbit/seams.json` | none | Last resort |
 
@@ -372,7 +376,7 @@ flowchart TB
 
 ## 6. Seam registry
 
-A seam is any point where the overlay touches Grafana. There are fourteen. Three are required edits of upstream files: SM01 (frontend, one line) and SM13 and SM14 (the `pkg/orbit` backend module, OD23; an import and one line each). SM06 is an optional one-line edit. The rest use hooks or APIs that Grafana already exposes.
+A seam is any point where the overlay touches Grafana. There are fourteen (SM14 was withdrawn on 2026-12-16). Three are required edits of upstream files: SM01 (frontend, one line) and SM13 and SM15 (the `pkg/orbit` backend module, OD23; an import and one line each). SM06 is an optional one-line edit. The rest use hooks or APIs that Grafana already exposes.
 
 Columns: **churn** is the number of commits that touched that file on `main` (last year / last 90 days).
 
@@ -390,8 +394,9 @@ Columns: **churn** is the number of commits that touched that file on `main` (la
 | SM10 | Sidecar `ui.json` | `pkg/api/api.go:265` (`/public/plugins/:pluginId/*` to `getPluginAssets`) | existing endpoint | not measured | Verified for the endpoint; signed plugins **Not verified** |
 | SM11 | Optional per-user key-value store | `userstorage.grafana.app`; `packages/grafana-runtime/src/utils/userStorage.tsx` | existing API | not measured | Verified |
 | SM12 | `AddIndexDataHook` (reserved for later) | `pkg/services/hooks/hooks.go:18` | backend hook | 1 / 0 | Verified; unused in v1 |
-| SM13 | Register the `pkg/orbit` service | an import and one provider line, `orbit.ProvideService,`, in `pkg/server/wire_core.go` (the list where, for example, `queryhistory.ProvideService` sits at `:260`); `pkg/server/wire_gen.go` is regenerated with `make gen-go`, never edited by hand | **edit**, import plus one line | not measured | Pattern Verified; our line Proposed |
-| SM14 | Register the `orbit_*` table migrations | an import and one line, `orbitmigrations.AddMigration(mg)`, in `pkg/services/sqlstore/migrations/migrations.go` (as `anonservice.AddMigration(mg)` at `:102`). The import is `pkg/orbit/migrations`, a leaf package that imports only `migrator`, as Grafana's own `migrations/anonservice` does; anything more would be an import cycle, because `sqlstore` imports `migrations` (`sqlstore.go:30`) | **edit**, import plus one line | not measured | Pattern Verified; our line Proposed |
+| SM13 | Register the `pkg/orbit` service | an import and one provider line, `orbit.ProvideService,`, in `pkg/server/bootstrap/wire/sets.go`, the OSS provider set (the list where `queryhistory.ProvideService` sits at `:261`). `pkg/server/wire_core.go` is Enterprise's copy (`//go:build wireinject && (enterprise \|\| pro)`) and is not edited. `pkg/server/bootstrap/wire/wire_gen.go` is regenerated with `make gen-go`, never edited by hand | **edit**, import plus one line | not measured | Verified 2026-12-16 (FEA-65) |
+| SM14 | Withdrawn 2026-12-16 (FEA-65) | was: one line in `pkg/services/sqlstore/migrations/migrations.go`. Grafana's `TestOSSMigrationIDsGolden` pins every OSS migration ID in `testdata/migration_ids.txt`, so Orbit's IDs there would be a Grafana file to edit at every update. Orbit runs its own migrator instead (below, and section 12) | none | none | Withdrawn |
+| SM15 | Start the `pkg/orbit` service with Grafana | an import and one parameter, `_ *orbit.Service,`, in `ProvideBackgroundServiceRegistry` in `pkg/registry/backgroundsvcs/background_services.go`, under Grafana's own comment `// Need to make sure these are initialized` (`:103-109`). Wire builds only what an injector needs, so a provider listed in SM13 alone is never called | **edit**, import plus one line | not measured | Verified 2026-12-16 (FEA-65) |
 
 Notes:
 
@@ -399,7 +404,8 @@ Notes:
 - **SM03 timing.** `getAppRoutes()` is called while rendering (`AppWrapper.tsx:111`), so routes pushed into `extraRoutes` at module-import time are present. Because `orbit/entry` is imported from SM01, it runs before the first render. Inferred. The v0.1 spike confirms it, including the absence of an import cycle through `routes.tsx`.
 - **SM04 must not be called while `orbit/entry` loads** (Verified by reading v13.4.0, not run). `AppWrapper` imports `RoutesWrapper`, which imports `orbit/entry` (SM01). So `orbit/entry` runs before `AppWrapper.tsx` has created the arrays the hooks push into (`:48-50`), and a call throws a `ReferenceError` that stops the page. `AppShell` wraps its own providers instead; a hook may be called later, for example in an effect.
 - **SM06 is optional but recommended.** `eslint.config.js:457-476` (pattern `public/app/!(plugins)/**`) makes `@grafana/i18n/no-untranslated-strings` an error for files in `public/app/orbit/`. Whether the `basePaths` option narrows that rule was not reviewed (Inferred). Using `t()` is therefore required, and without the ignore line `make i18n-extract` copies our keys into `public/locales/en-US/grafana.json`, a file with 1,085 commits in a year.
-- **SM13 and SM14 follow Grafana's own pattern** (Verified on query history): a service takes `routing.RouteRegister` in its `ProvideService` and registers its own API endpoints (`pkg/services/queryhistory/queryhistory.go:17-35`, `pkg/services/queryhistory/api.go:17`), so no route file is edited; its provider is listed once in `wire_core.go`, and its tables are added by one `AddMigration` line from a leaf package (`migrations/anonservice/migrations.go` imports only `migrator`).
+- **SM13 and SM15 follow Grafana's own pattern** (Verified on query history and FEA-65): a service takes `routing.RouteRegister` in its `ProvideService` and registers its own API endpoints (`pkg/services/queryhistory/queryhistory.go:17-35`, `pkg/services/queryhistory/api.go:17`), so no route file is edited; its provider is listed once in the OSS set, and it is listed as `_` in `ProvideBackgroundServiceRegistry` like `ofrep` and `tokenexchange`, so Grafana builds it at start-up.
+- **Orbit's tables need no seam.** `ProvideService` runs Orbit's own migrator, `migrator.NewScopedMigrator(engine, cfg, "orbit")`, with its own log table `orbit_migration_log`, the way unified storage runs its own (`pkg/storage/unified/sql/db/migrations/migrator.go:13`). Grafana's `migration_log` and its golden ID list never contain Orbit's migrations. It honours Grafana's `[database] migration_locking` settings, and Grafana does not start if an Orbit migration fails. Only `pkg/orbit/migrations/engine.go` calls Grafana's migration engine; the migration list talks to an Orbit interface (`Steps`), so a change in Grafana's engine changes that one file (contract in `.orbit/contracts.json`, test `engine_test.go`). Downgrades (decided 2026-12-16): Orbit's migrations stay add-only with a version gate (#116), so the previous Orbit release still starts on the newer database and anything older stops with a message to restore the backup; before a new migration Orbit copies only its own `orbit_` tables and keeps only the newest copy, with a restore command (#117). There are no undo migrations. Rules in `.claude/rules/orbit-structure.md`.
 - Every edit row is recorded in the allow-list `.orbit/seams.json`, and CI rejects any other modified upstream file (section 13).
 
 ## 7. Dry run against `main`
@@ -989,7 +995,7 @@ Consequences to document for admins:
 
 ## 12. Backend
 
-**v1 adds one isolated backend module, `pkg/orbit`** (decided 2026-11-17, OD23; trigger T6). It owns the app lifecycle state (`orbit_app_lifecycle`), the update check and the lifecycle gates, with its own API under `/api/orbit/…`. It is registered with two small seams, an import and one line each (SM13 provider, SM14 migrations), registers its own routes like Grafana's own services do, and can be removed by deleting `pkg/orbit` and reverting those two lines. Everything else uses what exists:
+**v1 adds one isolated backend module, `pkg/orbit`** (decided 2026-11-17, OD23; trigger T6). It owns the app lifecycle state (`orbit_app_lifecycle`), the update check and the lifecycle gates, with its own API in Grafana's resource format `/apis/apps.orbit-lab.dev/…` (see **API format** below; the first wiring test in PR #108 still answers `GET /api/orbit`). It is registered with two small seams, an import and one line each (SM13 provider, SM15 start-up), runs its own migrations with its own log table `orbit_migration_log` (section 6), registers its own routes like Grafana's own services do, and can be removed by deleting `pkg/orbit` and reverting those two seams (left-over `orbit_*` tables are ignored). Everything else uses what exists: How Orbit's data and migrations work, and the rules for them, are in `MIGRATIONS.md`.
 
 - Apps and pages: plugin system and nav tree.
 - App backends: Go plugin SDK in the plugin's own repository.
@@ -1012,10 +1018,43 @@ T6 is met in v1. It is answered with the lighter `pkg/orbit` module (a classic G
 **What an escalation costs** (so the decision is informed):
 
 - New code in `apps/<name>` and registration edits in `pkg/registry/apps/wireset.go` (10 commits a year) and `apps.go` (`ProvideAppInstallers`, 23 a year), plus `go.work` and `make update-workspace` (per `apps/example/README.md`).
-- `pkg/server/wire_gen.go` is regenerated with `make gen-go`. It has 205 commits a year; **never resolve conflicts in it by hand, regenerate it.**
+- `pkg/server/bootstrap/wire/wire_gen.go` (and `pkg/server/wire_gen.go`) are regenerated with `make gen-go`. The old single file had 205 commits a year; **never resolve conflicts in it by hand, regenerate it.**
 - Backend and frontend go in separate pull requests (`AGENTS.md`).
 - The server-side hook `AddIndexDataHook` (`pkg/services/hooks/hooks.go:18`) could inject nav data without touching `navtree.go`, but registering it needs a service in the Wire graph, so it would count as an escalation too (Inferred).
 - The Enterprise overlay mechanism (gitignored `pkg/extensions/*`, `wireexts_enterprise.go`) is reserved for Enterprise code and is not repurposed.
+
+**API format (owner, 2026-12-16; issue #121).** Orbit's own backend API follows Grafana's newest API style, the resource API under `/apis/`, not the legacy `/api/…` style. Grafana 13 deprecates `/api` (`docs/sources/developer-resources/api-reference/http-api/apis.md`), and the App SDK approach "is the standard pattern for all future Grafana resources" (`contribute/architecture/k8s-inspired-backend-arch.md`). This replaces the `/api/orbit/…` plan. The escalation triggers T1 to T5 no longer gate it: the owner chose this format for Orbit's own API now. No route code changes until the owner says yes; until then `GET /api/orbit` stays only as the first wiring test, and it is removed when the resource API ships (nothing has been released, so it needs no deprecation period).
+
+| Part | Plan | Grafana source (Verified in 13.4.0) |
+| --- | --- | --- |
+| Path | `/apis/<group>/<version>/namespaces/<namespace>/<resource>[/<name>]` | `apis.md`, API path |
+| Group | `apps.orbit-lab.dev` (owner, 2026-12-16). It follows Grafana's `<app>.<domain>` pattern (`playlist.grafana.app`, `plugins.grafana.app`) on a domain Orbit can own, so Orbit never takes a name in Grafana's own `grafana.app` domain. `apps` is the part for app lifecycle data; later groups can sit beside it (for example `audit.orbit-lab.dev`). The full name is not Kubernetes' core `apps` group. A hyphen is valid: a group must be a DNS subdomain (lowercase letters, digits, `-` and `.`, each part starting and ending with a letter or digit) | `apps/*/kinds/manifest.cue`, `groupOverride`; Kubernetes DNS-1123 subdomain rule |
+| Versions | `v0alpha1` first, then `v1beta1`, then `v1` (stages below) | `apis.md`, Version |
+| Namespace | The organisation: `default` for org 1, `org-<id>` for the others | `apis.md`; `request.GetNamespaceMapper` |
+| Resource | `applifecycles`, kind `AppLifecycle`, name is the plugin ID; body `kind`, `apiVersion`, `metadata`, `spec`, `status` | `apis.md`, API response format |
+| Permissions | Grafana's `ResourceAuthorizer`. Actions are named automatically `apps.orbit-lab.dev/applifecycles:<get, create, update, delete>`, so Grafana's RBAC mapper is not edited. Orbit declares its own fixed roles from its own code | `pkg/services/apiserver/auth/authorizer/resource.go`, `pkg/services/authz/rbac/k8s_native_mapping.go`, `pkg/registry/apps/playlist/accesscontrol.go` |
+| Errors | Kubernetes status errors (400, 401 or 403, 404, 409) | `k8s-inspired-backend-arch.md` |
+| Docs | OpenAPI made from the CUE kind, shown in `/swagger` | same |
+| Storage | `orbit_app_lifecycle` stays, served as legacy storage (`GetLegacyStorage`); every rule in `MIGRATIONS.md` still holds | `pkg/registry/apps/shorturl/register.go` |
+
+Example routes for org 1:
+
+- API info (discovery, built in): `GET /apis/apps.orbit-lab.dev/v0alpha1`
+- List apps: `GET /apis/apps.orbit-lab.dev/v0alpha1/namespaces/default/applifecycles`
+- One app: `GET /apis/apps.orbit-lab.dev/v0alpha1/namespaces/default/applifecycles/<plugin-id>`
+- Accept an app: `POST /apis/apps.orbit-lab.dev/v0alpha1/namespaces/default/applifecycles/<plugin-id>/accept` (a subresource; action `apps.orbit-lab.dev/applifecycles/accept:create`)
+
+Domain note (owner, 2026-12-16): `orbit-lab.dev` is **not bought yet** (on 2026-12-16 the .dev registry showed no record for it, so it is probably free; not confirmed). Buy it before the first release of #121, because the group name is part of every route and every permission name. Until that first release, renaming the group is free: `orbit_app_lifecycle` stores no group, and only generated code, frontend URLs and docs change. After release, a rename is an API break and needs custom-role permissions moved. Grafana checks for the `grafana.app` suffix only in remote (cloud) routing and audiences (`pkg/router/remote_services.go`, `remote_services_auth.go`) and in the upstream compat test (`pkg/tests/compat/compat.go`); none of these affects an app that runs inside Grafana's own process, and Grafana's RBAC has no pattern check on action names (only `ValidateFixedRole`, a role-name prefix check, `pkg/services/accesscontrol/roles.go`).
+
+Version stages, as Grafana's policy in `apis.md` defines them. Each move to the next stage needs the owner's yes:
+
+1. `v0alpha1`: experimental, served only when switched on, may change without a new version. Built first.
+2. `v1beta1`: no breaking schema change (a breaking change needs `v1beta2`), still off by default.
+3. `v1`: on by default and stable; only bug fixes, anything else is a new version. Older versions can be served side by side until removed.
+
+The Orbit release version (`.orbit/VERSION`, SemVer, section 13) is separate and stays as it is.
+
+Modular and easy to update: all logic stays in `pkg/orbit` (service, storage, migrations). `apps/orbit/` (CUE kinds, App SDK generated code) and `pkg/registry/apps/orbit/` (installer) only adapt it, as playlist and shorturl do. Cost: three more registration points in Grafana files become seams, `go.work` (one line), `pkg/registry/apps/wireset.go` (one line) and `pkg/registry/apps/apps.go` (`ProvideAppInstallers`, a parameter and an append), and the seam guard needs a rule for them. To check while building (Inferred): which dual-writer mode Grafana picks for a resource with legacy storage and no unified-storage setting (it must keep data only in `orbit_app_lifecycle`), and how the alpha version is switched on (Orbit's `[orbit]` section or the manifest's `served` flag).
 
 ### 12.1 Audit log reference (input for OD30)
 
@@ -1088,22 +1127,24 @@ One-time setup: `upstream` remote (push URL disabled) and `git config rerere.ena
 5. Boundary and namespace checks: `node .orbit/scripts/check-boundaries.mjs`, `node .orbit/scripts/check-namespace.mjs`.
 6. Contract tests: run the tests under `public/app/orbit/__tests__/contract`. A failure points at one `upstream/` function; fix the adapter, not the callers.
 7. **Parity watch**: `node .orbit/scripts/check-grafana.mjs --from <old base> --plan` lists, part by part, what changed (`!`) and what is gone (`✘`). Fix every ✘, and write the plan to `.orbit/docs/updates/<tag>.md`. Rules: `.claude/rules/orbit-update.md`. Example: `.orbit/docs/updates/v13.4.0.md`.
-8. `make gen-go` must leave `pkg/server/wire_gen.go` unchanged; `go test ./pkg/orbit/...`; typecheck, lint and Jest with the package manager of the new tag (`packageManager` in `package.json`; pnpm since 13.4).
+8. `make gen-go` must leave `pkg/server/bootstrap/wire/wire_gen.go` and `pkg/server/wire_gen.go` unchanged; `go test ./pkg/orbit/...`; typecheck, lint and Jest with the package manager of the new tag (`packageManager` in `package.json`; pnpm since 13.4).
 9. Optional test build: a release candidate tag on the update branch (`v13.3.2+orbit.1.rc.1`); `orbit-release.yml` builds its image.
 10. Playwright smoke test against a built instance: sign in, home, dashboards list, open a dashboard, apps view, bookmark a page, check it shows in the dock, reload and check it persists, toggle the stock shell on and off.
 11. Pull request into `orbit`, merged with **a merge commit**, never squashed. Then release `v13.3.2+orbit.1` with the `orbit-release` skill. Default branch, rulesets and settings do not change.
 
 For a patch release, steps 7 and 10 can be short: the diff is small. For a minor or major release, do all of them.
 
+**Deploying any Orbit release** (a Grafana update or Orbit's own) to staging or production: first back up the database, which holds Grafana's and Orbit's tables, and keep that backup until the new release has run well (owner, 2026-12-16; `MIGRATIONS.md` section 8). Orbit's migrations run at start-up and only add, but the backup is the way back if one goes wrong.
+
 ### 13.3 CI guards
 
 | Guard | Rule | Stops |
 | --- | --- | --- |
-| Seam allow-list (`.orbit/scripts/check-seams.mjs`) | Every changed path outside `public/app/orbit/`, `pkg/orbit/`, `.orbit/` and new fork workflow files must be listed in `.orbit/seams.json` with a maximum number of changed lines. Files under `generated` (only `pkg/server/wire_gen.go`) must equal the output of `make gen-go`. Deleted or renamed upstream files fail. | Accidental upstream edits |
+| Seam allow-list (`.orbit/scripts/check-seams.mjs`) | Every changed path outside `public/app/orbit/`, `pkg/orbit/`, `.orbit/` and new fork workflow files must be listed in `.orbit/seams.json` with a maximum number of changed lines. Files under `generated` (the two `wire_gen.go` files) must equal the output of `make gen-go`. Deleted or renamed upstream files fail. | Accidental upstream edits |
 | Import boundaries (`.orbit/scripts/check-boundaries.mjs`) | Rules in section 8 | Leaking Grafana internals into the overlay |
 | Grafana contracts (`.orbit/scripts/check-grafana.mjs`) | Everything in `.orbit/contracts.json` is still in Grafana's files at the base tag: frontend, backend and infrastructure | An update that silently removes what Orbit relies on |
 | Contract tests | One per `upstream/` function | Silent breakage on upgrade |
-| Deletable check | Remove `public/app/orbit/`, `pkg/orbit/`, `.orbit/` and our AI files (section 13.6), revert the seam commits (SM01, SM06, SM13, SM14) and regenerate `wire_gen.go`; `git diff --quiet <base tag>` must pass | Hidden coupling to upstream files |
+| Deletable check | Remove `public/app/orbit/`, `pkg/orbit/`, `.orbit/` and our AI files (section 13.6), revert the seam commits (SM01, SM06, SM13, SM15) and regenerate `wire_gen.go`; `git diff --quiet <base tag>` must pass | Hidden coupling to upstream files |
 | Namespace check (`check-namespace.mjs`) | No upstream path, `.ini` section, table, route or skill named `orbit` (section 13.4) | A future upstream collision with our name |
 | AI files check (in `.orbit/scripts/check-seams.mjs`) | Grafana's `CLAUDE.md`, `AGENTS.md`, `.claude/skills/*` (theirs), `AI_POLICY.md` and `.gitignore` unchanged (section 13.6) | Conflicts in agent configuration |
 | Lint, typecheck, Jest | Existing repository commands | Regressions |
@@ -1116,10 +1157,10 @@ For a patch release, steps 7 and 10 can be short: the diff is small. For a minor
   "edits": [
     { "id": "SM01", "file": "public/app/routes/RoutesWrapper.tsx", "maxChangedLines": 2 },
     { "id": "SM06", "file": "i18next.config.ts", "maxChangedLines": 1 },
-    { "id": "SM13", "file": "pkg/server/wire_core.go", "maxChangedLines": 2 },
-    { "id": "SM14", "file": "pkg/services/sqlstore/migrations/migrations.go", "maxChangedLines": 2 }
+    { "id": "SM13", "file": "pkg/server/bootstrap/wire/sets.go", "maxChangedLines": 2 },
+    { "id": "SM15", "file": "pkg/registry/backgroundsvcs/background_services.go", "maxChangedLines": 2 }
   ],
-  "generated": ["pkg/server/wire_gen.go"]
+  "generated": ["pkg/server/bootstrap/wire/wire_gen.go", "pkg/server/wire_gen.go"]
 }
 ```
 
@@ -1148,12 +1189,12 @@ Everything the fork adds uses one short name, **`orbit`**. One search finds all 
 | --- | --- |
 | Fork tooling, version, compatibility table, changelog, docs, CI guards | `.orbit/` at the repository root (hidden, like Grafana's own `.citools`) |
 | Frontend | `public/app/orbit/` (section 8; inside `public/app` so Grafana's build compiles it) |
-| Backend module | `pkg/orbit/` (inside Grafana's Go module); wired with seams SM13 and SM14 (an import and one line each) |
+| Backend module | `pkg/orbit/` (inside Grafana's Go module); wired with seams SM13 and SM15 (an import and one line each); own migrator with `orbit_migration_log` |
 | Branches | `orbit` (the product, default branch), `hotfix/<version>` only when needed; work branches `orbit-<type>/<issue>-<topic>` |
 | Git tags and Docker tags | `v13.3.1+orbit.<n>` and `13.3.1-orbit.<n>`; release candidates `v13.3.1+orbit.<n>.rc.<m>` and `13.3.1-orbit.<n>-rc.<m>` (section 13.5) |
 | Settings in `grafana.ini` | `[orbit]`, `[orbit.apps]` (`auto_migrate`), `[orbit.audit]` (later, OD30). Our own settings instead of entries in Grafana's feature-toggle registry, which is an upstream file |
 | Database tables | `orbit_` prefix, for example `orbit_app_lifecycle` (OD23) |
-| HTTP API of the backend module | `/api/orbit/…` |
+| HTTP API of the backend module | `/apis/apps.orbit-lab.dev/<version>/namespaces/<namespace>/<resource>` (section 12, API format) |
 | User storage service, i18n namespace, CSS class prefix | `orbit-bookmarks`, `orbit`, `orbit-` |
 | AI agent files | section 13.6 |
 | App manifest | `requires.orbit` in `ui.json` (section 10.4) |
@@ -1177,7 +1218,7 @@ Three version numbers, kept apart.
 **Why `+orbit.<n>` and not `-patch.<n>` or `-custom.<n>`.** In SemVer, anything after `-` is a pre-release: `13.3.0-patch.4` sorts before `13.3.0`, and semver libraries leave pre-releases out of ranges such as `>=13.0.0`. "patch" is also the name of the third SemVer number. Anything after `+` is build metadata and is ignored when versions are compared, so `13.3.0+orbit.4` counts as Grafana 13.3.0. This is the usual pattern for a distribution built on an upstream release (for example k3s tags `v1.28.3+k3s1`). Docker tags cannot contain `+`, so images use `-orbit.<n>`.
 
 **Rules**
-1. Orbit API version: **major** when something apps or users depend on breaks (the `ui.json` format, the `/api/orbit` API, the `orbit_` tables), **minor** for new features, **patch** for fixes. It does not change with Grafana's version unless our API changes. It is `0.1.0` until v1 ships, then `1.0.0` (decided 2026-11-19).
+1. Orbit API version: **major** when something apps or users depend on breaks (the `ui.json` format, Orbit's API `/apis/apps.orbit-lab.dev`, the `orbit_` tables), **minor** for new features, **patch** for fixes. It does not change with Grafana's version unless our API changes. It is `0.1.0` until v1 ships, then `1.0.0` (decided 2026-11-19).
 2. An app declares two ranges: `grafanaDependency` in `plugin.json` (checked by Grafana) and `requires.orbit` in `ui.json`, for example `">=1.2.0 <2"` (checked by the apps module in Initialize, as one more line in the checks list).
 3. Three schema numbers are never mixed: `ui.json` `schemaVersion` (the manifest format), each app's database schema (OD25, OD28), and our module's own tables (Grafana-style migrations, OD23).
 4. Shown in the UI: Help and About show "Grafana 13.3.1 · Orbit 1.4.0 (v13.3.1+orbit.4)". The Version block on S15 shows the app version, its Grafana range and its Orbit range.
@@ -1247,7 +1288,7 @@ Tests:
 | RK21 | Header geometry and dock clearance are undecided (OD6, OD7) | Design | Owner decision | v0.2 |
 | RK22 | App health can be read only for an app that is enabled in Grafana's plugin settings | Verified (`pkg/api/api.go:434`, `plugin_checks.go:13`) | **Resolved 2026-11-16**: health runs after Enable (section 10.9) | v0.4 |
 | RK23 | A lifecycle kept only in the frontend can be bypassed through Grafana's own endpoints; "hidden page" and "hidden button" are not access control | Design | Server-side state and gates (T6); permissions decide access | v0.4 |
-| RK24 | `pkg/orbit` registration: the SM13 provider line and the regenerated `wire_gen.go` build, and the SM14 migration creates `orbit_*` tables on a new database and on an upgraded one | Pattern Verified (query history); our lines Not verified | Build the module in the v0.4 spike; run Grafana's migration tests on SQLite, MySQL and PostgreSQL; rebase onto a newer tag once to see the conflict surface | v0.4 |
+| RK24 | `pkg/orbit` registration: the SM13 and SM15 lines and the regenerated `wire_gen.go` build, and Orbit's own migrator creates `orbit_*` tables on a new database and on an upgraded one | Verified 2026-12-16 (FEA-65): builds, starts, tests pass on SQLite, MySQL 8.0 and PostgreSQL 17; CI runs them on each backend change | Build the module in the v0.4 spike; run Grafana's migration tests on SQLite, MySQL and PostgreSQL; rebase onto a newer tag once to see the conflict surface | v0.4 |
 
 ## 16. Proposed version slicing
 
@@ -1379,6 +1420,14 @@ Revision 4 (2026-11-04):
 100. 2026-12-12: the `in progress` label goes when the task closes (OPS-103). Nothing removed the label after a merge, so closed issues kept it (#100). A new `unlabel` job in `orbit-board-sync.yml` runs when an issue that has the label closes, merged or not, and removes the label with the workflow's own token (`issues: write` on that job only), so `ORBIT_BOARD_TOKEN` keeps only its board scopes; a 404 means the label was already gone. A session still removes the label itself when work stops without a pull request, because the issue stays open. Not verified on GitHub until the workflow runs from `orbit` after the merge.
 101. 2026-12-12: work branches get the `orbit-` prefix (OPS-105). The repository holds Grafana's 1,100+ branches, many starting with the same `fix/`, `docs/` or `feat/`, so Orbit's `<type>/<topic>` branches could not be listed on their own, and Claude's default names (`worktree-<name>`, `claude/<name>`) are used by Grafana engineers too. Work branches are now `orbit-<type>/<issue>-<topic>` (`orbit-ci/91-govulncheck`), or `orbit-<type>/<topic>` without an issue (`orbit-update/v13.4.1`). `orbit/` can't be the prefix, because Git can't hold the branch `orbit` and branches under `orbit/` at once. Claude desktop's Branch prefix is global for every project, so the change lives in the repository: the rule and skills say to rename the branch before the first commit, the agent guard blocks commits and pushes on other names with a rename hint, session start reminds a worktree session, and the `guards` check fails a pull request whose head branch lacks the prefix (`hotfix/*`, `dependabot/*` and `renovate/*` pass). Workflow patterns `update/*` and `release/*` became `orbit-update/*` and `orbit-release/*`. Worktree folders keep Claude's names; a `WorktreeCreate` hook was not added, since it could not be tested with the desktop app.
 102. 2026-12-16: the first frontend spike (FEA-64). OD1 is decided by the owner: option A, a build-time default plus a local override (`?orbitShell=on|off`, remembered in `store` as `orbit-shell`, default `stock`), with B kept ready in `upstream/flags.ts` (9.4, 20). Built: the SM01 edit, `orbit/entry.ts`, `shell/ShellSwitch.tsx`, a placeholder `shell/AppShell.tsx` that draws the page anchors (9.2), and `upstream/flags.ts` and `upstream/chrome.ts` with their contract tests. The placeholder header uses Grafana's own height until OD6 is decided. RK13 verified (Jest, typecheck, and the frontend build in CI); RK01, RK02 and RK03 still need a browser run. `contracts.json` gains the Grafana names `upstream/chrome.ts` now uses.
+103. 2026-12-16: the first backend test (FEA-65) changed how `pkg/orbit` is wired (owner's decision: "Option 1 plus the rules"). Building it showed three gaps in section 6. `pkg/server/wire_core.go` builds only for Enterprise, so SM13 moved to the OSS set `pkg/server/bootstrap/wire/sets.go`. Wire builds only what an injector needs, so a provider in SM13 alone is never called; new seam SM15 lists `_ *orbit.Service` in `ProvideBackgroundServiceRegistry`. Grafana's `TestOSSMigrationIDsGolden` pins every OSS migration ID, so SM14 was withdrawn: Orbit runs its own scoped migrator with `orbit_migration_log`, as unified storage does. The migration rules (add only, additive, tested on SQLite, MySQL and PostgreSQL in CI) are in `.claude/rules/orbit-structure.md`.
+104. 2026-12-16: on the owner's ask, Orbit's migrations are split into the migration list (`migrations.go`) and one adapter to Grafana's migration engine (`engine.go`), so a Grafana update changes one small file. `TestMigrationIDsAreAppendOnly` fails when a released migration ID changes, and `TestIntegrationEngineContract` checks on SQLite, MySQL and PostgreSQL that each migration is logged once in `orbit_migration_log` and that a rerun keeps existing rows. `.claude/rules/orbit-structure.md` adds the data-safety rule, backup before upgrade and the one-thin-boundary principle for every layer; `orbit-update.md` adds reading Grafana's migrator changes before an update's merge.
+105. 2026-12-16: on the owner's ask, `engine.go` checks the database before any Orbit migration runs and stops start-up, writing nothing, when a migration Grafana registered is not logged as successful (Grafana keeps no trace of a failure or a warning, so a missing successful row is the signal), a Grafana column in `GrafanaColumns` is missing, or `orbit_migration_log` holds an ID this build doesn't know (no downgrades). `orbit.ProvideService` gets Grafana's migration list from Wire for this. The other production and development risks (MySQL DDL, several instances, long data steps, hand edits) are rules in `.claude/rules/orbit-structure.md`. Tested by `TestIntegrationSafetyChecks` on SQLite, MySQL and PostgreSQL.
+106. 2026-12-16: owner decisions on Orbit's migrations. Every Orbit column follows Grafana's own convention for the same kind of data (`orbit_app_lifecycle.accepted_by` stays the numeric `user.id`, `DB_BigInt`; rule in `.claude/rules/orbit-data.md`). Downgrades: a version gate (oldest compatible Orbit version recorded in the database, #116) plus a copy of the `orbit_` tables before each new migration, newest copy only, with a restore command (#117). Undo migrations rejected (data loss risk, Grafana has none); dual tables behind a setting kept for a future big data move only. Until #116 ships, an older Orbit refuses a newer database.
+107. 2026-12-16: on the owner's ask, a base page `MIGRATIONS.md` collects every data and migration decision from FEA-65 (built versus planned, with issues #116 to #119), and section 4 adds four principles the owner set that day: follow Grafana's architecture first, every layer modular and adaptable to Grafana changes, data safety first, and read freely but change only with a yes. The owner also approved the many-replica rule: follow Grafana's migration lock exactly, MySQL or PostgreSQL for more than one replica, `locking_attempt_timeout_sec` on MySQL, and a startup probe that allows restarts (`orbit-data.md`, `MIGRATIONS.md` section 7).
+108. 2026-12-16: from the owner's risk review of Orbit's migrations: a backup step before deploying any release (section 13.2), big data moves as a separate job instead of a start-up migration, one database per branch and only merged builds on staging (`orbit-structure.md`, `MIGRATIONS.md`), and tests on the oldest supported database versions (#120). A Grafana migration warning does not stop Orbit, following Grafana's behaviour.
+109. 2026-12-16: on the owner's ask, Orbit's backend API moves to Grafana's newest format, the resource API `/apis/orbit.grafana.app/…`, with version stages `v0alpha1`, `v1beta1`, `v1`, Grafana's resource permissions and OpenAPI (section 12, API format; OD23; issue #121). Sections 1, 5, 12 and 13 and the naming table updated. Route code is unchanged until the owner says yes.
+110. 2026-12-16: the owner chose the domain `orbit-lab.dev` for Orbit's API, so the group becomes `apps.orbit-lab.dev` (section 12, API format; OD23; #121). Routes and permission names follow it, for example `apps.orbit-lab.dev/applifecycles:get`. The domain is not bought yet; buy it before #121's first release. Renaming is free until then.
 
 ## 18. Security and performance
 
@@ -1459,7 +1508,7 @@ Everything the document cannot settle alone. "Recommended" is my proposal, not a
 | OD19 | Unsigned apps | Allow unsigned apps (needs `allow_loading_unsigned_plugins`) or signed only. Automatic updates are out: updating is a CLI install | Signed or allow-listed only | v0.4 |
 | OD20 | Per-user overrides for a bookmark in the dock (S11) | Allow Label and Icon overrides next to Position | Position only; label and icon always come from the app or Grafana | v0.4 |
 | OD22 | Sub pages of app plugins (section 10.10) | Turn on `grafana.pluginPathNesting` (experimental) in the fork, or nest includes by path in `useApps()` | Nest in `useApps()` with the same rule, so the result does not depend on an experimental flag; switch to the flag when it is GA | v0.4 |
-| OD23 | Where the lifecycle status (other than Enabled) lives | **Decided 2026-11-17 (owner): (c) a small table of our own**, `orbit_app_lifecycle` (org_id, plugin_id, status, accepted_by, accepted_at, versions), in an isolated Go module of the fork with its own API. Grafana core gets one line: the module's migration registered in `OSSMigrations.AddMigration` (`pkg/services/sqlstore/migrations/migrations.go:36`, the same way `anonservice.AddMigration(mg)` is added). The module can be upgraded or removed without touching Grafana's plugin tables. Enabled stays Grafana's `enabled` flag. Not (a): Grafana does not call an app backend before Enable. Not (b): any Org Admin could edit `jsonData` and skip the gates | Decided | v0.4 |
+| OD23 | Where the lifecycle status (other than Enabled) lives | **Decided 2026-11-17 (owner): (c) a small table of our own**, `orbit_app_lifecycle` (org_id, plugin_id, status, accepted_by, accepted_at, versions), in an isolated Go module of the fork with its own API. The module runs its own migrator with its own log table, `orbit_migration_log` (changed 2026-12-16, FEA-65: Grafana's golden list of migration IDs ruled out a line in `OSSMigrations.AddMigration`; see SM14 in section 6). The module can be upgraded or removed without touching Grafana's plugin tables. Enabled stays Grafana's `enabled` flag. Not (a): Grafana does not call an app backend before Enable. Not (b): any Org Admin could edit `jsonData` and skip the gates. API format changed 2026-12-16 (owner): Orbit's API follows Grafana's resource API `/apis/apps.orbit-lab.dev/…` with version stages (section 12, #121), not `/api/orbit/…`; group `apps.orbit-lab.dev` on the owner's domain `orbit-lab.dev` (not bought yet, buy before #121's first release; renaming is free until then) | Decided | v0.4 |
 | OD24 | Contract for app self-tests | **Decided 2026-11-17 (owner accepted the proposal):** two kinds. Before Enable our module runs checks that need no app backend: the manifest is valid, the routes and pages it declares exist in `plugin.json`, the data sources it needs exist and answer. After Enable the app may offer backend self-tests through one standard resource route; they run in Manage › Health and on "Run checks" | Decided; route name and result format to define with the reference app | v0.4 |
 | OD25 | Contract for app migrations | Follows OD28 (a): the manifest declares the schema version the app needs; our module compares it with the stored version (OD23 table) and shows Migration required. The app runs its own migration after Enable, while in maintenance mode. No rollback promise in v1 | Proposal, to confirm with the reference app | v0.4 |
 | OD26 | Card statuses | Whether every transitional state (Initializing, Validation in progress, Migration in progress, Updating / Uninstalling) gets its own card status, and the exact labels and recovery actions | Keep all 13 as drawn on R10 until the first build shows which are visible long enough to matter | v0.4 |
