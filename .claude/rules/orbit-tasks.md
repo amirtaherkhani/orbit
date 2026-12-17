@@ -25,6 +25,14 @@ The issue's status follows the work. The owner's decision, 2026-12-11 (OPS-66). 
 - The `orbit-board-sync` workflow runs the same `sync` on GitHub when an issue, its `in progress` label or a pull request into `orbit` changes, and once a day, with the owner's token in the secret `ORBIT_BOARD_TOKEN`. It sets `In progress` only for an issue with the label; approving a task is still the owner's move. A ready pull request still wins (`Waiting for PR`), and the merge still makes it `Done`, label or not.
 - If you cannot reach the board, say so in your report and name the status the issue should have; the owner or a session that can reach the board moves it.
 
+## Tasks tied to an open decision
+
+A task is tied to an open decision when it, or the work it needs, depends on an `OD` in `.orbit/docs/ARCHITECTURE.md` section 20 that is not decided, closed or withdrawn (for example DES-63 needs OD5 and OD6). The owner's instruction, 2026-12-17 (AI-124).
+- Before starting such a task, settle the decision with the owner first. Do one of these: ask the owner the technical questions the decision raises; ask the owner for a call; or tell the owner "Claude is waiting for your call to discuss <OD>."
+- Each question names the OD, its options and the "Recommended" one from section 20, and says simply what each option changes in the code or design.
+- The owner's yes to the task does not settle the decision, and "Recommended" is only a proposal. Do not start the branch, the `in progress` label or any edit until the owner has decided.
+- Record the decision in section 20 (`Decided <date> (owner): …`) and on the issue, then start the work.
+
 ## Task IDs
 
 Explained with examples in `.orbit/docs/TASKS.md`.

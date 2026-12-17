@@ -1483,7 +1483,7 @@ Nothing below has been measured (RK15). No budget number is claimed; v0.6 sets b
 
 ## 20. Open decisions
 
-Everything the document cannot settle alone. "Recommended" is my proposal, not a decision.
+Everything the document cannot settle alone. "Recommended" is my proposal, not a decision. A task that needs an open decision starts only after the owner settles it with Claude: questions or a call first (`.claude/rules/orbit-tasks.md`, AI-124).
 
 | ID | Decision | Options | Recommended | Needed by |
 | --- | --- | --- | --- | --- |
