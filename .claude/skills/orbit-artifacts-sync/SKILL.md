@@ -47,7 +47,7 @@ Anything that makes a new live version records it in `artifacts.json` in the sam
 2. Edit the builder in `.orbit/design/tools/` (boards start from `.orbit/design/pre_lifecycle/`), never only the output: the next build would overwrite a hand edit.
 3. Build twice; the second build must change nothing. Render and look: `sh tools/py tools/shot.py <Board>.dc.html` from `.orbit/design/`; the map: `sh .orbit/design/tools/py .orbit/map/shot_map.py`.
 4. Check the live version against `.orbit/artifacts.json` (`list_files`, sha256). Different means changes on claude.ai: bring them back first (below).
-5. Click test the changed boards first (`.orbit/docs/README.md`, Tools): `node .orbit/design/tools/canvas_test/run.mjs sweep <Board>.dc.html --dir .orbit/design/project`, and for a Prototype change also `flow Prototype.dc.html .orbit/design/tools/canvas_test/flows/prototype.json --dir .orbit/design/project`, which must pass. If `~/.cache/orbit/dc-runtime.js` is missing, read `artifact-type/dc-runtime.js` from the canvas (`read_file`) and save it there, never in the repository. Put the sweep's lists in the review message.
+5. Click test the changed boards first (`.orbit/docs/README.md`, Tools): `node .orbit/design/tools/canvas_test/run.mjs sweep <Board>.dc.html --dir .orbit/design/project`, and always `flow Prototype.dc.html .orbit/design/tools/canvas_test/flows/prototype.json --dir .orbit/design/project`, which must pass: a component change can break a Prototype path (OPS-147). If `~/.cache/orbit/dc-runtime.js` is missing, read `artifact-type/dc-runtime.js` from the canvas (`read_file`) and save it there, never in the repository. Put the sweep's lists in the review message.
    **Review publish**: publish only the changed files to the live artifact, from this branch. Give the owner the link and the list of changed boards, then wait. Nothing is recorded in `.orbit/published/` yet.
 6. Owner says no: fix and publish again, or put the previous files back by publishing them from `.orbit/published/`.
 7. Owner says yes: update the docs the change touches, add a revision note in `.orbit/docs/ARCHITECTURE.md`, copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), commit `orbit(design): <what>`, checks, then push and PR (automatic when the checks pass). The merge is the backup.
@@ -61,7 +61,16 @@ At session start, `session-start.mjs` compares the files merged into `orbit` wit
 2. Start `orbit-design/sync-<date>` from `origin/orbit`.
 3. Read the live files. If a file to publish differs from both `.orbit/published/` and `origin/orbit`, or any other live file differs from `.orbit/published/`, the owner changed it on claude.ai: publish nothing and ask the owner.
 4. Read the files in full, then publish the ones that differ from live, with the version just read as the base version. Files that already match need no publish.
-5. Copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), commit, run the checks, push and open the pull request. Tell the owner in one line.
+5. Copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), commit, run the checks, push and open the pull request as a draft. Tell the owner in one line.
+6. Click test it on the Mac mini, as every design pull request (below), with `--dir .orbit/published/design/project`.
+
+## Click test on every design pull request (OPS-147)
+
+The Design runtime never leaves the Mac mini (owner, 2026-12-17), so CI cannot run the click test: the Design session on the Mac mini does, for every design pull request, the review kind above and the sync kind alike.
+
+1. Run `flow Prototype.dc.html .orbit/design/tools/canvas_test/flows/prototype.json --dir <folder>` on the folder the pull request changes (`.orbit/design/project` or `.orbit/published/design/project`); for a board change, also `sweep` each changed board.
+2. Save the report and post one pull request comment, named as `orbit-structure.md` ("Test reports") says, with the result line, the commit SHA and the runtime's sha256 (`shasum -a 256 ~/.cache/orbit/dc-runtime.js`); for a board change, the sweep lists too.
+3. The pull request stays a draft until the comment for its latest commit shows `0 ✘`. A new push needs a new run and comment.
 
 If this session has no tool that publishes artifacts, tell the owner in one line and go on with their task.
 

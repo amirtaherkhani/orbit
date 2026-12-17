@@ -87,6 +87,14 @@ Imports point down. Only `public/app/orbit/upstream/` (L5, the anti-corruption l
 - Before design work, run `sh .orbit/design/tools/py --check`. If it fails, nothing was changed: show the owner the install commands it prints. Never install packages, browsers or Python versions yourself; the guard asks the owner first.
 - Do not port the design tools to another language: their output is the published design, and the docs describe them (owner's decision, 2026-11-19).
 
+## Test reports
+
+How every session names test output, so reports and comments are easy to find and compare (OPS-147).
+
+- Report file: `<yyyy-mm-dd>_<task>_<test>_<target>.md`, for example `2026-12-17_OPS-147_canvas-flow_Prototype.md`. The test name is lowercase with hyphens; the task ID and the board name are written as they are.
+- Reports stay on the Mac mini in `~/.cache/orbit/reports/`, never in the repository: it is public.
+- Pull request comment: the heading `Canvas click test · <mode> · <board> · <short SHA>`, then the line `Result: <n> ✔ · <n> ✘`. When and how the click test runs: the `orbit-artifacts-sync` skill.
+
 ## UI
 
 Build from `@grafana/ui` and theme tokens first; the Grafana UI Storybook is the reference. Follow the button zones (ARCHITECTURE.md 10.11), icons from Unicons or Tabler stored as `grafana:<name>` / `tabler:<name>` (10.12), and the page templates P01-P07.
