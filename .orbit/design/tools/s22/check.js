@@ -138,4 +138,12 @@ assert.ok(v.dockOverlay === 'none' && v.dockApp.id === 'maintenance' && v.dockBm
 v.appsPage(); t.v().navigate('bookmark', t.v().dockBms[0]); v = t.v(); assert.ok(v.vPage && v.crumbApp === 'Maintenance', 'bookmark opens its page');
 t.v().navigate('alerting'); assert.ok(t.v().vPage && t.v().crumbPage === 'Alerting');
 t.c.pickApp('monitoring'); t.v().toggleBm('monitoring/Drilldown'); assert.equal(t.v().dockBms.find((b) => b.page === 'Drilldown').icon, 'drill', 'Grafana pages keep their own icon');
+// DES-131: the TopBar logo (Grafana's HomeLogo) opens Home from every view and closes every overlay
+for (const open of [(x) => x.navigate('dashboards'), (x) => x.appsPage(), (x) => x.manage('maintenance'), (x) => x.step('maintenance'), (x) => x.navigate('bookmarks'), (x) => x.navigate('alerting')]) {
+  for (const ov of [null, 'toggleMenu', 'toggleSwitcher', 'toggleAdd']) {
+    t = page(); open(t.v()); if (ov) t.v()[ov](); t.v().goHome(); flush(); v = t.v();
+    assert.ok(v.vHome && v.isHome && !v.vPage && !v.vDash && !v.vApps && !v.vManage && !v.vLife && !v.vBm, 'logo opens Home');
+    assert.ok(!v.menuOpen && !v.appsOpen && v.dockOverlay === 'none' && v.dockSel === 'home' && v.viewCrumb === '' && !v.hasViewSub, 'Home, overlays closed');
+  }
+}
 console.log('s22 logic ok');

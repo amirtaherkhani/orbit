@@ -212,6 +212,7 @@
     "Search → opens Grafana's command palette",
     "Add → toggles AddMenu",
     "Avatar → toggles UserMenu",
+    "Logo → opens Home, as Grafana's HomeLogo (homeNav.url); in S23 from every view, closing every overlay",
     "Ctrl or Cmd + K opens search, as in Grafana"
    ],
    "data": [

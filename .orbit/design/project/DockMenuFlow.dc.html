@@ -424,7 +424,7 @@ viewApp, lcMode, dockSel: { home: 'home', dashboard: 'dashboards', bookmarks: 'b
 viewCrumb: { dashboard: 'Dashboards', apps: 'Apps', manage: 'Apps', lifecycle: 'Apps', bookmarks: 'Bookmarks' }[view] || '', viewSub: view === 'manage' || view === 'lifecycle' ? A[viewApp].name : '', hasViewSub: view === 'manage' || view === 'lifecycle',
 // the dock's bookmarks open their page and Alerting opens Grafana's Alerting page, from every view
 navigate: (k, b) => (k === 'bookmark' && b ? this.openPage(b.app, b.page, b.sub) : k === 'alerting' ? this.openPage('monitoring', 'Alerting')
-: this.go({ home: 'home', dashboards: 'dashboard', starred: 'dashboard', bookmarks: 'bookmarks' }[k] || 'home')), appsPage: () => this.go('apps'),
+: this.go({ home: 'home', dashboards: 'dashboard', starred: 'dashboard', bookmarks: 'bookmarks' }[k] || 'home')), appsPage: () => this.go('apps'), goHome: () => this.go('home'),
 manage: (id) => this.go('manage', id), step: (id) => this.go('lifecycle', id), toggleSwitcher: () => this.toggleSwitcher()
 };
 }
