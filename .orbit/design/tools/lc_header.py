@@ -20,8 +20,9 @@ def svg(inner):
 
 
 # the app icons are drawn once, on C13 AppCard; sized here for the 32px tile
-ICONS = re.search(r'(?:<sc-if value="\{\{ i_\w+ \}\}"[^>]*><svg.*?</svg></sc-if>)+', open(P + 'CmpAppCard.dc.html').read(), re.S).group(0)
+ICONS = re.search(r'(?:<sc-if value="\{\{ i_\w+ \}\}"[^>]*>(?:<svg.*?</svg>|<span class="oic.*?</span>)</sc-if>)+', open(P + 'CmpAppCard.dc.html').read(), re.S).group(0)
 ICONS = ICONS.replace('class="i gf"', 'style="width:20px;height:20px;fill:currentColor"').replace('class="i"', 'style="width:20px;height:20px"')
+ICONS = re.sub(r'<span class="oic[^"]*" style="[^"]*"', '<span class="oic" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:20px;height:20px"', ICONS)  # C26 mounts (lc_icon)
 APPS = re.findall(r'i_(\w+)', ICONS)
 COG = svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>')
 REFRESH = svg('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>')

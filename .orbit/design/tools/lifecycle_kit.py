@@ -1,18 +1,12 @@
 """Shared definitions for the app lifecycle (owner's lifecycle doc, 2026-11-16).
 Statuses, icons, colour groups and the card buttons per status. Used by the S12, S15, S16, S18 and R10 edits."""
-SV = '<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>'
-ICON = {
- 'notinit': '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3.6"/>',
- 'progress': '<path d="M21 12a9 9 0 1 1-6.2-8.56"/>',
- 'review': '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
- 'setup': '<path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
- 'setupwip': '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
- 'migrate': '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>',
- 'ready': '<path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
- 'enabled': '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
- 'disabled': '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
- 'failed': '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5"/><path d="M12 17.3v.2"/>',
-}
+# icons are C26 (CmpIcon) mounts, by Grafana icon name (DES-17, owner 2026-12-17); the span keeps the board's class and box
+def gicon(name, size='md', cls='i', extra=''):
+    px = {'xs': 12, 'sm': 14, 'md': 16, 'lg': 18, 'xl': 24}[size]
+    return (f'<span class="oic {cls}" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:{px}px;height:{px}px" aria-hidden="true">'
+            f'<dc-import name="CmpIcon" icon="{name}" size="{size}"{extra} hint-size="{px}px,{px}px"></dc-import></span>')
+ICON = {'notinit': 'circle', 'progress': 'spinner', 'review': 'eye', 'setup': 'sliders-v-alt', 'setupwip': 'pen', 'migrate': 'database',
+        'ready': 'power', 'enabled': 'check', 'disabled': 'pause-circle', 'failed': 'exclamation-triangle'}
 # key, label, icon, colour group, meaning, card buttons
 STATUS = [
  ('notinit', 'Not initialized', 'notinit', 'n', 'Installed and discovered, but initialization has not run.', 'Initialize'),
@@ -38,13 +32,13 @@ CSS = ('/*lifecycle*/.lst{display:grid;place-items:center;width:28px;height:28px
  '.lsl{font-weight:500}.lsl.g-n{color:#c9cdd3}.lsl.g-p{color:#6e9fff}.lsl.g-a{color:#fbad37}.lsl.g-v{color:#b877d9}.lsl.g-r{color:#58cfec}.lsl.g-k{color:#73bf69}.lsl.g-f{color:#ff5286}'
  '.lsc{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font:500 12px/18px Inter,Helvetica,Arial,sans-serif;white-space:nowrap}.lsc .i{width:14px;height:14px}'
  '.p.pri{background:#3d71d9;border-color:#3d71d9;color:#fff}.p.pri:hover{background:#4a7fe6}.p[disabled]{opacity:.45;cursor:not-allowed}')
-def icon(key): return SV % ICON[BY[key][2]]
+def icon(key, size='md'): return gicon(ICON[BY[key][2]], size)
 def tile(key, extra=''):
     s = BY[key]
     return '<span class="lst g-%s" role="img" aria-label="Status: %s" title="%s. %s"%s>%s</span>' % (s[3], s[1], s[1], s[4], extra, icon(key))
 def chip(key):
     s = BY[key]
-    return '<span class="lsc g-%s">%s%s</span>' % (s[3], icon(key), s[1])
+    return '<span class="lsc g-%s">%s%s</span>' % (s[3], icon(key, 'sm'), s[1])
 def label(key):
     s = BY[key]
     return '<span class="lsl g-%s">%s</span>' % (s[3], s[1])
@@ -77,14 +71,14 @@ CSS = CSS + ACSS
 BCSS = ('/*badges*/html body :is(.lsc,.nw2,.upc,.chp,.pill){display:inline-flex;align-items:center;justify-content:center;align-self:center;'
  'box-sizing:border-box;height:22px;min-height:22px;padding:2px 8px;border-radius:4px;font:500 12px/18px Inter,Helvetica,Arial,sans-serif;'
  'white-space:nowrap;vertical-align:middle;flex:none}'
- 'html body .nw2{padding:2px 6px;margin-left:0}html body :is(.lsc,.upc,.pill) svg{flex:none;display:block}')
+ 'html body .nw2{padding:2px 6px;margin-left:0}html body :is(.lsc,.upc,.pill) .oic{flex:none;display:block}')
 CSS = CSS + BCSS
 
 
 # ---- "Updated" note (owner, 2026-11-17): shown after a version change. Information, not a status.
-UPD_SVG='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>'
+UPD_SVG=gicon('arrow-up', 'sm', '')
 def updnote(text): return f'<span class="lup">{UPD_SVG}{text}</span>'
 UCSS=('html body .lup{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:22px;padding:2px 8px;border-radius:4px;'
       'background:#1b2433;color:#9fbef7;font:500 12px/18px Inter,Helvetica,Arial,sans-serif;white-space:nowrap;vertical-align:middle;flex:none;align-self:center}'
-      'html body .lup svg{flex:none;display:block}')
+      'html body .lup .oic{flex:none;display:block}')
 CSS = CSS + UCSS

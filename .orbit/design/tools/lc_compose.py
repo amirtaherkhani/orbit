@@ -142,7 +142,7 @@ STATUS='const S = '+json.dumps({x[0]:{'label':x[1],'icon':x[2],'tone':x[3],'desc
 for f,js in [('CmpAppsView','appsview.js'),('CmpAppCard','appcard.js'),('CmpAppPreview','apppanel.js'),('CmpStatusChip','statuschip.js'),('CmpLcButton','lcbutton.js')]:
     s=open(P+f+'.dc.html').read(); open(P+f+'.dc.html','w').write(set_logic(s,open(T+js).read().replace('/*MOCK*/',MOCK).replace('/*STATUS*/',STATUS)))
 s=open(P+'CmpStatusChip.dc.html').read()
-miss=[x[2] for x in K.STATUS if K.SV % K.ICON[x[2]] not in s]
+miss=[x[2] for x in K.STATUS if f'name="CmpIcon" icon="{K.ICON[x[2]]}"' not in s]
 if miss: raise SystemExit(f'lc_compose: C15 StatusChip does not draw the lifecycle icons {sorted(set(miss))} of lifecycle_kit.py; add them to its board')
 # S12 (AppsAdd) is rebuilt by lc_s12.py every build, so it is swapped every build: C12 AppsView replaces its header, cards and panel.
 f='AppsAdd'; s=open(P+f+'.dc.html').read()

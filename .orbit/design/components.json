@@ -55,6 +55,7 @@
   "CardToggle",
   "FilterTabs",
   "StatusChip",
+  "Icon",
   "AppsView",
   "AppCard",
   "AppStatus",
@@ -793,6 +794,29 @@
     "One per colour group: neutral, in progress, needs attention, setup, ready, enabled, failed"
    ],
    "board": "CmpStatusChip.dc.html"
+  },
+  {
+   "name": "Icon",
+   "group": "Shared parts",
+   "status": "Specified",
+   "summary": "Every icon of the design (C26): one Grafana icon by its Grafana name, written grafana:<name>, at one of Grafana's sizes. Each board mounts it instead of drawing its own copy; the paths come from Grafana's own files in public/img/icons, so no copy can drift.",
+   "code": "None: Grafana's <code>Icon</code> from <code>@grafana/ui</code>",
+   "spec": "R05, C26",
+   "screens": "All screens and page templates",
+   "replaces": "Nothing (Grafana's Icon, used as it is)",
+   "parts": [
+    "One SVG from Grafana's set: unicons (default), solid or mono",
+    "No box of its own: the board's wrapper keeps its own size, colour and rotation rules"
+   ],
+   "props": [
+    "icon: IconName (Grafana's icon name, without the grafana: prefix)",
+    "size: IconSize, xs 12 · sm 14 · md 16 · lg 18 · xl 24 · xxl 36 · xxxl 48 (default md)",
+    "type: 'default' | 'solid' | 'mono' (bookmark on and starred are solid; library-panel is always mono)"
+   ],
+   "states": [
+    "Colour from the parent (currentColor): default, hover, selected and disabled come from the control around it"
+   ],
+   "board": "CmpIcon.dc.html"
   },
   {
    "name": "AppCard",

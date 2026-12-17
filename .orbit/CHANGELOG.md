@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ## [Unreleased]
 
 ### Added
+- Design canvas: C26 · Icon, one component for every icon, with Grafana's icon names and sizes; all boards use it, and the lifecycle boards now show Grafana icons instead of line icons (DES-17).
 - Backend module `pkg/orbit` (FEA-65): `GET /api/orbit` (signed-in users) returns the Orbit API version and the organisation's app lifecycle rows from the new `orbit_app_lifecycle` table, created by Orbit's own migrator (`orbit_migration_log`) behind one adapter to Grafana's migration engine, which stops start-up before Orbit writes anything if Grafana's migrations are incomplete, a Grafana column Orbit refers to is missing, or a newer Orbit used the database; wired by seams SM13 and SM15 (SM14 withdrawn), and tested on SQLite, MySQL and PostgreSQL in CI.
 - First Orbit shell, a placeholder frame behind a kill switch: off by default, so Orbit looks like stock Grafana; `?orbitShell=on` turns it on in that browser and `?orbitShell=off` turns it off again.
 - `orbit-git.md`: a narrow auto-merge exception for OPS/DOC pull requests that touch only docs or CI config, are under 30 lines, and pass every check.
