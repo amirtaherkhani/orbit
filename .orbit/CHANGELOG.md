@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ## [Unreleased]
 
 ### Added
+- Design canvas: the "New" badge is C15 StatusChip `kind="new"` on every board; the six boards that drew their own badge (C05, C06, C10, C11, R09, R10) now mount it (DES-19).
 - `orbit-artifacts-sync` skill: every sync or publish compares the live claude.ai version with `artifacts.json`, and every new live version, a rename included, is recorded in the same pull request (AI-137).
 - Design canvas: C26 · Icon, one component for every icon, with Grafana's icon names and sizes; all boards use it, and the lifecycle boards now show Grafana icons instead of line icons (DES-17).
 - Backend module `pkg/orbit` (FEA-65): `GET /api/orbit` (signed-in users) returns the Orbit API version and the organisation's app lifecycle rows from the new `orbit_app_lifecycle` table, created by Orbit's own migrator (`orbit_migration_log`) behind one adapter to Grafana's migration engine, which stops start-up before Orbit writes anything if Grafana's migrations are incomplete, a Grafana column Orbit refers to is missing, or a newer Orbit used the database; wired by seams SM13 and SM15 (SM14 withdrawn), and tested on SQLite, MySQL and PostgreSQL in CI.
