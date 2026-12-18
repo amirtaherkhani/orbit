@@ -4,7 +4,7 @@ class Component extends DCLogic {
 // The prototype (S23) also routes views in place: home, dashboard, apps, manage, lifecycle, bookmarks, page (an opened menu page).
 constructor(props) {
 super(props);
-this.state = { viewer: false, menu: false, apps: false, opened: null, app: 'monitoring', loading: false, bm: this.mockBookmarks(), hidden: this.mockHidden(), adding: false, fresh: null };
+this.state = { viewer: false, menu: false, apps: false, opened: null, app: 'monitoring', loading: false, bm: this.mockBookmarks(), hidden: this.mockHidden(), live: {}, adding: false, fresh: null };
 Object.assign(this.state, { view: 'home', viewApp: 'management', lcMode: 'review', switcher: false });
 }
 componentWillUnmount() { clearTimeout(this.loadTimer); clearTimeout(this.freshTimer); }
@@ -24,7 +24,7 @@ toggleAdd() { this.setState({ adding: !this.state.adding, menu: false, apps: fal
 // the dock's app button opens C05 AppSwitcher (S06), whose Apps row opens the Apps page
 toggleSwitcher() { this.setState({ switcher: !this.state.switcher, menu: false, apps: false, adding: false }); }
 // one view at a time; opening a view closes every overlay. A lifecycle view opens on the step the app's status needs.
-go(view, id) { const A = this.apps(); const st = id && A[id] && A[id].lc ? A[id].lc.st : '';
+go(view, id) { const A = this.liveApps(this.state.live); const st = id && A[id] && A[id].lc ? A[id].lc.st : '';
 this.setState({ view, viewApp: id || this.state.viewApp, lcMode: st === 'setupwip' || st === 'setup' ? 'setup' : 'review', menu: false, apps: false, adding: false, switcher: false, opened: null }); }
 // a bookmark just added lands in the dock with a short animation (S20)
 toggleBm(k) { const on = !this.state.bm[k]; this.setState({ bm: Object.assign({}, this.state.bm, { [k]: on }), fresh: on ? k : null });
@@ -37,7 +37,7 @@ this.setState({ app: id, apps: false, switcher: false, loading: id !== 'monitori
 if (id !== 'monitoring') this.loadTimer = setTimeout(() => this.setState({ loading: false }), 650);
 }
 renderVals() {
-const A = this.apps(); const { viewer, menu, apps, opened, app, loading, bm, hidden, adding, fresh, view, viewApp, lcMode, switcher } = this.state; const cur = A[app];
+const A = this.liveApps(this.state.live); const { viewer, menu, apps, opened, app, loading, bm, hidden, adding, fresh, view, viewApp, lcMode, switcher } = this.state; const cur = A[app];
 const DK = ['chart', 'doc', 'cube', 'list', 'clock', 'bell', 'pl', 'lp', 'ex', 'dash', 'drill', 'alert', 'conn', 'admin'];
 const dockBms = [];
 cur.pages.filter((x) => !(viewer && x.adm)).forEach((x) => {
@@ -65,7 +65,7 @@ viewCrumb: { dashboard: 'Dashboards', apps: 'Apps', manage: 'Apps', lifecycle: '
 // the dock's bookmarks open their page and Alerting opens Grafana's Alerting page, from every view
 navigate: (k, b) => (k === 'bookmark' && b ? this.openPage(b.app, b.page, b.sub) : k === 'alerting' ? this.openPage('monitoring', 'Alerting')
 : this.go({ home: 'home', dashboards: 'dashboard', starred: 'dashboard', bookmarks: 'bookmarks' }[k] || 'home')), appsPage: () => this.go('apps'), goHome: () => this.go('home'),
-manage: (id) => this.go('manage', id), step: (id) => this.go('lifecycle', id), toggleSwitcher: () => this.toggleSwitcher()
+live: this.state.live, enableApp: (id, look) => this.setState({ live: Object.assign({}, this.state.live, { [id]: look }) }), manage: (id) => this.go('manage', id), step: (id) => this.go('lifecycle', id), toggleSwitcher: () => this.toggleSwitcher()
 };
 }
 }

@@ -178,6 +178,58 @@
           "expect": "start"
         }
       ]
+    },
+    {
+      "name": "Energy goes from Continue setup to Enabled, then opens from the dock (DES-145)",
+      "do": [
+        "AppMonitoring",
+        "AppsAll apps: set up and manage",
+        "Continue setup",
+        "Meter data source",
+        {
+          "css": "[role=\"listbox\"] [role=\"option\"]"
+        },
+        "Test connection",
+        "Colour #58cfec",
+        "Change icon",
+        "Save",
+        "Save and validate",
+        {
+          "wait": 1200
+        },
+        {
+          "css": ".a-enable:not([disabled]):not([aria-disabled=\"true\"])"
+        },
+        {
+          "wait": 1200
+        },
+        "AppMonitoring",
+        "AppsAll apps: set up and manage",
+        {
+          "css": "[aria-label=\"Filter apps\"] button:nth-child(2)"
+        },
+        "AppMonitoring",
+        "EnergyPower use · 2 pagesNew",
+        {
+          "expect": "changed"
+        }
+      ]
+    },
+    {
+      "name": "Validation without a data source reports the problem and keeps the form (DES-145)",
+      "do": [
+        "AppMonitoring",
+        "AppsAll apps: set up and manage",
+        "Continue setup",
+        "Save and validate",
+        {
+          "wait": 1200
+        },
+        "Meter data source",
+        {
+          "css": "[role=\"listbox\"] [role=\"option\"]"
+        }
+      ]
     }
   ]
 }

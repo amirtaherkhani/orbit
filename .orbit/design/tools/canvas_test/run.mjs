@@ -81,7 +81,7 @@ function snapshot(doc) {
     for (const c of node.childNodes) {
       if (c.nodeType === 3) out.push(c.data);
       else if (c.nodeType === 1 && !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(c.tagName)) {
-        for (const a of ['aria-expanded', 'aria-pressed', 'aria-selected', 'aria-current']) {
+        for (const a of ['aria-expanded', 'aria-pressed', 'aria-checked', 'aria-selected', 'aria-current']) {
           if (c.hasAttribute(a)) out.push(`[${a}=${c.getAttribute(a)}]`);
         }
         walk(c);
@@ -171,7 +171,7 @@ async function sweep() {
   reportErrors();
 }
 
-// A flow file: { "paths": [ { "name": "...", "do": [ "Button name", { "css": "selector" }, { "expect": "start" | "changed" } ] } ] }
+// A flow file: { "paths": [ { "name": "...", "do": [ "Button name", { "css": "selector" }, { "wait": 1000 }, { "expect": "start" | "changed" } ] } ] }
 async function flow() {
   let spec;
   try {
@@ -188,7 +188,8 @@ async function flow() {
     const startScreen = snapshot(doc);
     let problem = null;
     for (const [i, step] of path.do.entries()) {
-      if (step && step.expect) {
+      if (step && step.wait) await wait(step.wait);
+      else if (step && step.expect) {
         const now = snapshot(doc);
         if (step.expect === 'start' && now !== startScreen) problem = `step ${i + 1}: expected the first screen, got another one`;
         else if (step.expect === 'changed' && now === startScreen) problem = `step ${i + 1}: expected the screen to change, it did not`;

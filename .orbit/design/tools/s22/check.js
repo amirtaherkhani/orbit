@@ -125,6 +125,19 @@ v = new LV({}).renderVals(); assert.ok(v.isReview && v.review.run === 'Run again
 v = new CL({ checks: v.review.checks, summary: true, lastRun: v.review.last, runLabel: v.review.run }).renderVals();
 assert.deepEqual(v.sums.map((x) => x.text), ['6 passed', '1 warning', '1 not available']); assert.ok(!v.runIcon && v.rows[5].icls === 'ci idle' && v.rows[5].label === 'Not run');
 assert.equal(new LV({ mode: 'setup' }).renderVals().setup.checks.filter((c) => c.st === 'idle').length, 4);
+// DES-145: Energy from setup to Enabled, then in the cards, the menu and the dock
+{ const tick = () => { const q = timers.splice(0); q.forEach((f) => f()); }; let on = null;
+  const c = new LV({ mode: 'setup', onEnable: (id, look) => { on = { [id]: look }; } }); const r = () => c.renderVals();
+  assert.ok(r().dsBad && r().enOff && r().s3.num && r().s5.lock); r().enable(); assert.ok(r().s5.lock, 'Enable waits for validation');
+  r().validate(); assert.equal(r().s4.txt, 'Running'); tick(); assert.ok(r().s4.txt === '1 problem' && r().suChecks.find((x) => x.t === 'Connections').st === 'fail' && r().enOff, 'no data source: validation fails');
+  r().ds.toggle(); assert.equal(r().ds.exp, 'true'); r().ds.opts[0].pick(); assert.ok(r().dsOk && r().ds.exp === 'false'); r().c0.pick();
+  r().validate(); tick(); assert.ok(r().s3.done && r().s4.done && !r().enOff && !r().showCfg); r().enable(); assert.ok(!on && r().s6.txt === 'Running'); tick();
+  assert.ok(r().suDone && r().suSt === 'enabled' && on.energy.ac === '#58cfec');
+  const ac = new AC({ app: 'energy', live: on }).renderVals(); assert.ok(ac.enabled && ac.pages === '2 pages' && ac.st === 'enabled');
+  assert.ok(new Sheet({ appsOpen: true, live: on }).renderVals().apps.some((x) => x.name === 'Energy') && !new Sheet({ appsOpen: true }).renderVals().apps.some((x) => x.name === 'Energy'));
+  const g = page(); g.v().enableApp('energy', on.energy); g.v().pickApp('energy'); assert.equal(g.v().dockApp.ac, '#58cfec');
+  const u = new LV({ mode: 'update' }); const ur = () => u.renderVals(); ur().accept(); assert.ok(ur().uSetup && ur().isUpdate); ur().uValidate(); tick(); assert.equal(ur().u4.txt, '1 problem');
+  ur().uds.opts[1].pick(); ur().uValidate(); tick(); assert.equal(ur().u6.txt, 'Running'); tick(); assert.equal(ur().upSt, 'enabled'); }
 // S23 prototype routing: the dock, the app switcher and the views' buttons open the views in place, one at a time
 t = page(); v = t.v(); assert.ok(v.vHome && v.dockSel === 'home');
 v.navigate('dashboards'); assert.ok(t.v().vDash && t.v().dockSel === 'dashboards'); t.v().navigate('bookmarks'); assert.ok(t.v().vBm);

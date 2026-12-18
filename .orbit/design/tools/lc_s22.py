@@ -130,7 +130,7 @@ TABS=('<sc-if value="{{ hasGroups }}" hint-placeholder-val="{{ false }}"><div cl
       '<span>{{ g.label }}</span><em>{{ g.count }}</em></button></sc-for></div></sc-if>')
 x='<sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="mzg">'; assert sheet.count(x)==1
 sheet=sheet.replace(x,TABS+x)
-SPROPS={k:{"editor":None} for k in ['app','bm','loading','viewer','appsOpen','page','focus','anchored','onPickApp','onToggle','onOpen','onClose','onToggleApps']}
+SPROPS={k:{"editor":None} for k in ['app','bm','loading','viewer','appsOpen','page','focus','anchored','onPickApp','live','onToggle','onOpen','onClose','onToggleApps']}
 SPROPS['$preview']={"width":1112,"height":500}
 head=s[:s.index('</helmet>')+9].replace('<title>Menu flow</title>','<title>Menu sheet</title>')
 open(P+'CmpMenuSheet.dc.html','w').write(head+'\n'+sheet+"\n</x-dc>\n<script type=\"text/x-dc\" data-dc-script data-props='"+json.dumps(SPROPS,separators=(',',':'))+"'>\n"+logic('sheet.js')+"</script>\n</body>\n</html>\n")

@@ -4,7 +4,7 @@ class Component extends DCLogic {
 constructor(props) { super(props); this.state = {}; }
 /*MOCK*/
 renderVals() {
-const p = this.props; const A = this.apps(); const id = A[p.app] && A[p.app].lc ? p.app : 'maintenance'; const a = A[id]; const lc = a.lc;
+const p = this.props; const A = this.liveApps(p.live); const id = A[p.app] && A[p.app].lc ? p.app : 'maintenance'; const a = A[id]; const lc = a.lc;
 const sel = p.onSelect ? !!p.selected : (this.state.sel === undefined ? !!p.selected : this.state.sel);
 const on = lc.st === 'enabled'; const n = on ? a.pages.length : lc.n;
 const v = { id, name: a.name, sub: 'v' + lc.v + (lc.note ? ' · ' + lc.note : ''), desc: lc.d, pages: n + (n === 1 ? ' page' : ' pages'), st: lc.st, step: lc.step,

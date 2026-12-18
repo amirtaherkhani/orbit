@@ -9,7 +9,7 @@ if (typeof document === 'undefined') return;
 setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 0);
 }
 renderVals() {
-const p = this.props; const A = this.apps();
+const p = this.props; const A = this.liveApps(p.live);
 const app = (p.onPickApp ? p.app : this.state.app || p.app) || 'monitoring';
 const bm = (p.onToggle ? p.bm : this.state.bm || p.bm) || this.mockBookmarks();
 const appsOpen = p.onToggleApps ? !!p.appsOpen : (this.state.apps === undefined ? !!p.appsOpen : this.state.apps);
