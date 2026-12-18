@@ -236,7 +236,7 @@ class Component extends DCLogic {
 // The prototype (S23) also routes views in place: home, dashboard, apps, manage, lifecycle, bookmarks, page (an opened menu page).
 constructor(props) {
 super(props);
-this.state = { viewer: false, menu: true, apps: false, opened: null, app: 'management', loading: false, bm: this.mockBookmarks(), hidden: this.mockHidden(), adding: false, fresh: null };
+this.state = { viewer: false, menu: true, apps: false, opened: null, app: 'management', loading: false, bm: this.mockBookmarks(), hidden: this.mockHidden(), appOff: {}, adding: false, fresh: null };
 Object.assign(this.state, { view: 'home', viewApp: 'management', lcMode: 'review', switcher: false });
 }
 componentWillUnmount() { clearTimeout(this.loadTimer); clearTimeout(this.freshTimer); }
@@ -358,6 +358,8 @@ closeMenu() { this.setState({ menu: false, apps: false }); this.focusEl('s22-men
 openPage(app, page, sub) { this.setState({ menu: false, apps: false, switcher: false, sib: false, opened: { app, page, sub }, view: 'page' }); this.focusEl('s22-menu'); }
 toggleApps() { const { menu, apps } = this.state; this.setState({ menu: true, apps: menu ? !apps : true, adding: false, sib: false }); }
 // "Show in the dock" (S11): a hidden bookmark stays in Bookmarks and the menu, not in the dock
+// C17's switches (BUG-144): menu/<app> and dock/<app> off take the app out of the menu's Apps list and the dock app selector
+toggleAppOff(k) { this.setState({ appOff: Object.assign({}, this.state.appOff, { [k]: !this.state.appOff[k] }) }); }
 toggleHidden(k) { this.setState({ hidden: Object.assign({}, this.state.hidden, { [k]: !this.state.hidden[k] }) }); }
 toggleAdd() { this.setState({ adding: !this.state.adding, menu: false, apps: false, switcher: false, sib: false }); }
 // the dock's app button opens C05 AppSwitcher (S06), whose Apps row opens the Apps page
@@ -368,6 +370,8 @@ this.setState({ view, viewApp: id || this.state.viewApp, lcMode: st === 'setupwi
 // a bookmark just added lands in the dock with a short animation (S20)
 toggleBm(k) { const on = !this.state.bm[k]; this.setState({ bm: Object.assign({}, this.state.bm, { [k]: on }), fresh: on ? k : null });
 clearTimeout(this.freshTimer); if (on) this.freshTimer = setTimeout(() => this.setState({ fresh: null }), 1300); }
+// Open on Apps and Bookmarks (BUG-146): the app becomes the current one, at its home page. Monitoring's home is Home itself.
+openHome(id) { const a = this.apps()[id]; this.setState({ app: id }); if (id === 'monitoring') this.go('home'); else this.openPage(id, a.home); }
 pickApp(id) {
 if (id === this.state.app) { this.setState({ apps: false }); return; }
 clearTimeout(this.loadTimer);
@@ -388,7 +392,7 @@ dockBms.forEach((b) => { if (DK.indexOf(b.icon) < 0) b.icon = 'list'; });
 const crumb = opened ? { a: A[opened.app].name, p: opened.page, s: opened.sub || '' } : { a: '', p: '', s: '' };
 const keyOf = (e) => (e && e.key) || '';
 return {
-app, bm, hidden, loading, viewer, toggleHidden: (k) => this.toggleHidden(k), appsOpen: apps, menuOpen: menu,
+app, bm, hidden, loading, viewer, toggleHidden: (k) => this.toggleHidden(k), appOff: this.state.appOff, toggleAppOff: (k) => this.toggleAppOff(k), appsOpen: apps, menuOpen: menu,
 dockApp: { id: app, name: cur.name, icon: cur.icon, ac: cur.ac, bg: cur.bg }, dockBms, dockOverlay: menu ? 'menu' : adding ? 'bookmark' : switcher ? 'apps' : 'none',
 pickApp: (id) => this.pickApp(id), toggleBm: (k) => this.toggleBm(k), toggleAdd: () => this.toggleAdd(),
 openPage: (a, p, s) => this.openPage(a, p, s), closeMenu: () => this.closeMenu(), toggleApps: () => this.toggleApps(),
@@ -404,7 +408,7 @@ viewCrumb: { dashboard: 'Dashboards', apps: 'Apps', manage: 'Apps', lifecycle: '
 // the dock's bookmarks open their page and Alerting opens Grafana's Alerting page, from every view
 navigate: (k, b) => (k === 'bookmark' && b ? this.openPage(b.app, b.page, b.sub) : k === 'alerting' ? this.openPage('monitoring', 'Alerting')
 : this.go({ home: 'home', dashboards: 'dashboard', starred: 'dashboard', bookmarks: 'bookmarks' }[k] || 'home')), appsPage: () => this.go('apps'), goHome: () => this.go('home'),
-manage: (id) => this.go('manage', id), step: (id) => this.go('lifecycle', id), toggleSwitcher: () => this.toggleSwitcher()
+openHome: (id) => this.openHome(id), manage: (id) => this.go('manage', id), step: (id) => this.go('lifecycle', id), toggleSwitcher: () => this.toggleSwitcher()
 };
 }
 }

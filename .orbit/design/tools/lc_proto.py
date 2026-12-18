@@ -21,10 +21,10 @@ s=s[:e]+hole('viewCrumb','false')+('<nav class="cb" aria-label="Breadcrumb"><but
 m3=d3.index('<main class="mn"'); e3=d3.index('>',m3)+1; dash=d3[e3:d3.index('</main>',m3)]  # S03's main has no breadcrumb of its own
 assert dash.count('<section')>=2,'S03 dashboard sample'
 VIEWS=(hole('vDash','false')+dash+'</sc-if>'
-       +hole('vApps','false')+mount('CmpAppsView','on-manage="{{ manage }}" on-step="{{ step }}"',1100)+'</sc-if>'
+       +hole('vApps','false')+mount('CmpAppsView','on-open="{{ openHome }}" on-manage="{{ manage }}" on-step="{{ step }}"',1100)+'</sc-if>'
        +hole('vManage','false')+mount('CmpAppManage','app="{{ viewApp }}" bm="{{ bm }}" on-toggle="{{ toggleBm }}" off="{{ appOff }}" on-show="{{ toggleAppOff }}"',1000)+'</sc-if>'
        +hole('vLife','false')+mount('CmpLifecycle','mode="{{ lcMode }}"',1600)+'</sc-if>'
-       +hole('vBm','false')+mount('CmpDockPages','bm="{{ bm }}" hidden="{{ hidden }}" on-toggle="{{ toggleBm }}" on-toggle-dock="{{ toggleHidden }}"',560)+'</sc-if>')
+       +hole('vBm','false')+mount('CmpDockPages','on-open="{{ openHome }}" bm="{{ bm }}" hidden="{{ hidden }}" on-toggle="{{ toggleBm }}" on-toggle-dock="{{ toggleHidden }}"',560)+'</sc-if>')
 k=s.index('</main>'); s=s[:k]+VIEWS+s[k:]
 # 2. The dock routes: its items open views, the app button opens C05 AppSwitcher, whose Apps row opens the Apps page
 one('selected="none" open-overlay="{{ dockOverlay }}"','selected="{{ dockSel }}" open-overlay="{{ dockOverlay }}"')
