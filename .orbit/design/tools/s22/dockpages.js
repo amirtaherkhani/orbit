@@ -2,10 +2,10 @@ class Component extends DCLogic {
 // DockPagesView (R10, R12): the bookmarks page (/bookmarks, S11). It mounts C09 PageCard per page, C10 PagePanel and C11 DockPreview.
 // Shared state from props: bm, hidden (useBookmarks) with onToggle(key) and onToggleDock(key). The view keeps its own state: app
 // filter, All / Bookmarked / Available, the selected item and its tab, open expanders and "Always show the name".
-// Without the callbacks (on its own board) it keeps the bookmarks too.
+// Without the callbacks (on its own board) it keeps the bookmarks too, and says which page onOpen(app) would open (BUG-146).
 constructor(props) {
 super(props);
-this.state = { tab: 'details', sel: 'monitoring/Explore', app: 'all', seg: 'all', appOpen: false, open: { 'monitoring/Dashboards': true }, showName: {} };
+this.state = { tab: 'details', sel: 'monitoring/Explore', app: 'all', seg: 'all', appOpen: false, open: { 'monitoring/Dashboards': true }, showName: {}, q: '', note: '' };
 // a click outside an open card closes its sub page list (PageCard contract)
 if (typeof document !== 'undefined') { if (window.__s11off) window.__s11off();
 const h = (e) => { const hit = e.target && e.target.closest ? e.target.closest('article[data-cid]') : null; const keep = hit ? hit.getAttribute('data-cid') : null;
@@ -25,17 +25,20 @@ const toggleBm = (k) => (p.onToggle ? p.onToggle(k) : this.setState({ bm: Object
 const toggleDock = (k) => (p.onToggleDock ? p.onToggleDock(k) : this.setState({ hidden: Object.assign({}, hidden, { [k]: !hidden[k] }) }));
 const toggleName = (k) => this.setState({ showName: Object.assign({}, showName, { [k]: !showName[k] }) });
 const select = (k, t) => this.setState({ sel: k, tab: t }); const setTab = (t) => this.setState({ tab: t });
+const { q, note } = st; const needle = q.trim().toLowerCase();
 const segOk = (k) => seg === 'all' || (seg === 'bm' ? on(k) : !on(k));
+const hit = (x) => segOk(x.key) && x.n.toLowerCase().includes(needle);
+const openHome = (k) => (p.onOpen ? p.onOpen(k) : this.setState({ note: 'Opens ' + A[k].name + ' at ' + A[k].home }));
 const subsOf = (g) => IT.filter((x) => x.app === g.app && x.parent === g.n);
-const isOpenOf = (g) => subsOf(g).length > 0 && (g.key in open ? !!open[g.key] : (seg !== 'all' && subsOf(g).some((s) => segOk(s.key))));
+const isOpenOf = (g) => subsOf(g).length > 0 && (needle ? subsOf(g).some(hit) : g.key in open ? !!open[g.key] : (seg !== 'all' && subsOf(g).some((s) => segOk(s.key))));
 const pages = IT.filter((x) => !x.parent && (app === 'all' || x.app === app));
-const cards = pages.filter((g) => segOk(g.key) || subsOf(g).some((s) => segOk(s.key))).map((g) => ({ isHead: false, isCard: true, appKey: g.app, key: g.key,
+const cards = pages.filter((g) => hit(g) || subsOf(g).some(hit)).map((g) => ({ isHead: false, isCard: true, appKey: g.app, key: g.key,
 expanded: isOpenOf(g), bm, hidden, sel, tab, seg, toggleBm, select, expand: () => this.setState({ open: Object.assign({}, open, { [g.key]: !isOpenOf(g) }) }) }));
 const items = [];
 Object.keys(A).forEach((k) => { const cs = cards.filter((c) => c.appKey === k); if (!cs.length) return; const ap = A[k];
 const ps = IT.filter((x) => x.app === k && !x.parent); const subsN = IT.filter((x) => x.app === k && x.parent).length;
 const bmN = IT.filter((x) => x.app === k && on(x.key)).length; const dockN = IT.filter((x) => x.app === k && dockOf(x.key)).length;
-items.push({ isHead: true, isCard: false, name: ap.name, initial: ap.name[0], home: ap.home, vars: '--ac:' + ap.ac + ';--bg:' + ap.bg,
+items.push({ isHead: true, isCard: false, name: ap.name, initial: ap.name[0], home: ap.home, openHome: () => openHome(k), vars: '--ac:' + ap.ac + ';--bg:' + ap.bg,
 meta: ps.length + (ps.length === 1 ? ' page' : ' pages') + ' · ' + subsN + ' sub pages · ' + bmN + ' bookmarked · ' + dockN + ' of 6 in the dock' });
 cs.forEach((c) => items.push(c)); });
 const inApp = IT.filter((x) => app === 'all' || x.app === app); const cnt = (f) => inApp.filter(f).length;
@@ -45,8 +48,8 @@ const appOpts = [['all', 'All apps', null]].concat(Object.keys(A).map((k) => [k,
 const np = k === 'all' ? IT.filter((x) => !x.parent).length : IT.filter((x) => x.app === k && !x.parent).length;
 return { name: n, count: dis ? 'Not enabled' : np + (np === 1 ? ' page' : ' pages'), dot: c ? 'background:' + c : 'background:transparent;box-shadow:inset 0 0 0 1px #8d939c', isSel,
 sel: isSel ? 'true' : 'false', dis: dis ? 'true' : 'false', cls: (isSel ? 'sel' : '') + (dis ? ' dis' : ''), pick: () => { if (!dis) this.setState({ app: k, appOpen: false }); } }; });
-return { items, cards, noCards: cards.length === 0, noCardsMsg: seg === 'bm' ? 'Nothing in this app is bookmarked yet. Switch to All or Available.' : 'Every page and sub page of this app is bookmarked.',
-segs, appOpts, appOpen, appOpenStr: appOpen ? 'true' : 'false', toggleApp: () => this.setState({ appOpen: !appOpen }),
+return { items, cards, noCards: cards.length === 0, noCardsMsg: needle ? 'No page matches this search and filter.' : seg === 'bm' ? 'Nothing in this app is bookmarked yet. Switch to All or Available.' : 'Every page and sub page of this app is bookmarked.',
+q, note, onQ: (e) => this.setState({ q: e && e.target ? e.target.value : '' }), segs, appOpts, appOpen, appOpenStr: appOpen ? 'true' : 'false', toggleApp: () => this.setState({ appOpen: !appOpen }),
 appIsAll: app === 'all', appNotAll: app !== 'all', appLabel: app === 'all' ? 'All apps' : A[app].name, appDot: app === 'all' ? '' : 'background:' + A[app].ac,
 bm, hidden, sel, tab, showName, toggleBm, toggleDock, toggleName, setTab,
 rootStyle: 'display:flex;flex-direction:column;gap:12px;min-width:0' + (p.embedded ? '' : ';padding:24px;color:#eceef1;font:400 14px/22px \'Inter\',\'Helvetica\',\'Arial\',sans-serif') };
