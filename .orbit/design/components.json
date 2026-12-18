@@ -308,8 +308,11 @@
    "props": [
     "crumbs: { text, href }[] from buildBreadcrumbs (the board takes c1–c4 and links l1–l4)",
     "app: App, for the chip (board: app, icon, ac, bg)",
-    "siblings: { text, href, current }[] (board: menu shows the caret)",
-    "onNavigate(level): a crumb was chosen"
+    "siblings: { text, href, current }[] (board: menu shows the caret, siblings lists the names, open shows the menu)",
+    "onNavigate(level): a crumb was chosen",
+    "A crumb with no page is plain text, not a button (board: targets lists the levels that have a page)",
+    "onMenu(open): the caret asks to open or close the sibling menu; the page owns it, one overlay at a time",
+    "onPick(text): a sibling page was chosen"
    ],
    "states": [
     "Core page",
@@ -322,10 +325,11 @@
    "events": [
     "Crumb → navigates",
     "Caret → opens the sibling menu",
+    "Sibling item → closes the menu and opens that page",
     "'...' → shows the hidden levels",
     "Crumbs are links in tab order",
     "Enter or Space on the caret or '...' opens its menu",
-    "Esc closes it"
+    "Esc closes it, and focus goes back to the caret"
    ],
    "data": [
     "buildBreadcrumbs(sectionNav, pageNav, homeNav) via upstream/"

@@ -1,6 +1,6 @@
 {
   "board": "Prototype.dc.html",
-  "note": "DES-131 paths: every way away from Home, then the TopBar logo (C21 onHome) must bring back the same first screen.",
+  "note": "DES-131 paths: every way away from Home, then the TopBar logo (C21 onHome) must bring back the same first screen. BUG-143 paths: the breadcrumb caret menu and crumb targets.",
   "paths": [
     {
       "name": "Logo returns Home from Dashboards",
@@ -171,6 +171,64 @@
     {
       "name": "Logo on Home stays on Home",
       "do": [
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Breadcrumb caret opens and closes the sibling menu (BUG-143)",
+      "do": [
+        {
+          "css": ".c22-caret"
+        },
+        {
+          "expect": "changed"
+        },
+        {
+          "css": ".c22-caret"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Sibling menu item opens its page, logo returns Home (BUG-143)",
+      "do": [
+        {
+          "css": ".c22-caret"
+        },
+        {
+          "css": "[role=menu] button:nth-child(3)"
+        },
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Dashboards crumb opens the Dashboards page (BUG-143)",
+      "do": [
+        "Dashboards",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "nav[aria-label=Breadcrumb] button:nth-of-type(2)"
+        },
+        {
+          "expect": "changed"
+        },
         {
           "css": "button[aria-label=\"Home\"][title=\"Home\"]"
         },
