@@ -62,6 +62,15 @@
       "docs": "6 (SM03), 5.3", "boards": "C22, C23, P01-P07", "code": "public/app/orbit/routes.ts, public/app/orbit/pages/"
     },
     {
+      "area": "frontend", "concept": "Breadcrumb trail",
+      "needs": {
+        "public/app/core/components/Breadcrumbs/utils.ts": ["export function buildBreadcrumbs(sectionNav: NavModelItem, pageNav?: NavModelItem, homeNav?: NavModelItem)"],
+        "public/app/core/components/Breadcrumbs/types.ts": ["text: string;", "href?: string;", "export type Breadcrumb ="]
+      },
+      "do": "Check that the trail still arrives in the same shape. AppBreadcrumb only draws it; Grafana's breadcrumb code is never changed.",
+      "docs": "20 (OD36)", "boards": "C22, R11", "code": "public/app/orbit/shell/AppBreadcrumb.tsx (planned)"
+    },
+    {
       "area": "frontend", "concept": "Grafana's hooks (SM04, SM05)",
       "needs": {
         "public/app/AppWrapper.tsx": ["export function addEnterpriseProviders", "export function addBodyRenderHook", "export function addPageBanner"],

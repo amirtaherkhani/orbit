@@ -528,7 +528,7 @@ The stock `AppChrome.tsx` does more than draw a frame. A custom shell must mirro
 | Docked MegaMenu and `useResponsiveDockedMegaMenu` | `:118,224` | **Replace** with Dock + MenuSheet |
 | Menu opens on hover (`grafana.megaMenuPeekAndDock`, experimental, off) | `:119,352` | **Replace**: the Dock has no hover menu |
 | `SingleTopBar` with `actions`, `breadcrumbActions` | `:227` | **Replace** with `TopBar` |
-| Header height that pages read (`useChromeHeaderHeight`, one or two levels of 48px; set in `app.ts:430`) | `:235` | **Replace**: Orbit sets its own height after `app.ts` did, or sticky bars on dashboards and alerting sit in the wrong place. Pages that scroll inside Orbit's container need 0 (OD6, Inferred) |
+| Header height that pages read (`useChromeHeaderHeight`, one or two levels of 48px; set in `app.ts:430`) | `:235` | **Replace**: Orbit reports its real height, 112px (top bar 64, breadcrumb row 48; OD6), after `app.ts` did, or sticky bars on dashboards and alerting sit in the wrong place. Pages that scroll inside Orbit's container may need 0: check in the first build (Inferred) |
 | Section side panel (`state.sidePanel`) | `:253-263` | **Mirror**; place: DES-63 |
 | `ScopesDashboards` drawer | `:249` | **Reuse** the upstream component |
 | Menu opens by itself for scoped content (`grafana.scopesDashboardsMegaMenu`, experimental, off) | `:360` | **Leave out** with the MegaMenu |
@@ -546,27 +546,25 @@ Gone in v13.4.0: the fullscreen workspace (it is now a page of the Assistant app
 
 ### 9.2.1 Top-bar parts that need a place
 
-The stock top bar (`TopBar/SingleTopBar.tsx:93-160`, **Verified**) draws more than breadcrumbs and actions. The design's custom top bar (R01, R06) has a logo, date and clock, a search trigger, Add and the user menu. The rule in R01 is that any Grafana part not listed as replaced stays as Grafana ships it, so each part below must be placed or consciously dropped. R01 itself says these have "no place yet".
+The stock top bar (`TopBar/SingleTopBar.tsx:93-160`, **Verified**) draws more than breadcrumbs and actions. The design's custom top bar (R01, R06) has a logo, date and clock, a search trigger, Add and the user menu. The rule in R01 is that any Grafana part not listed as replaced stays as Grafana ships it, so each part below must be placed or consciously dropped. The owner placed them on 2026-12-18 (OD5).
 
 | Stock part | Shown when (`SingleTopBar.tsx`) | Design status | Proposed v1 decision |
 | --- | --- | --- | --- |
 | `HomeLogo` (`:93`) | the menu is not docked open | The custom top bar has its own logo, which opens Home like `HomeLogo` (C02, DES-131) | Replace; image through the Branding seam SM05 (Inferred) |
-| `ScopesSelector` | `topLevelScopes` is set (`:133`) | Kept by the rule, needs a place | OD5; reuse the component |
+| `ScopesSelector` | `topLevelScopes` is set (`:133`) | Kept by the rule, placed (R06) | Breadcrumb row, left, before the breadcrumb; reuse the component |
 | `Breadcrumbs` | always (`:134`) | Replaced by the chevron breadcrumb with the app chip first | Replace with `AppBreadcrumb` over `buildBreadcrumbs(sectionNav, pageNav, homeNav)` |
-| `TopBarExtensionPoint` | always (`:145`) | Kept by the rule, needs a place | OD5; reuse |
+| `TopBarExtensionPoint` | always (`:145`) | Kept by the rule, placed (R06) | Top bar, icon group before Add; reuse |
 | `TopSearchBarCommandPaletteTrigger` | always (`:146`) | The custom search trigger still opens Grafana's command palette | Replace the trigger, reuse `CommandPalette` |
-| `LazyFeatureControlButton` | conditional (`:148`) | Kept, needs a place | OD5; development builds only |
-| `HelpTopBarButton` | always (`:149`) | Kept, no place yet | OD5 |
-| `ExtensionToolbarItem` | not on small screens (`:151`) | Kept, needs a place | OD5; reuse |
-| `SignInLink` | user not signed in (`:156`) | Kept, needs a place | OD5 |
-| `NavRightButton` (`InviteUserButton.tsx`) | `:153` | Kept, needs a place | OD5 |
-| `AssistantToolbarButtons` | `:154` | Kept, needs a place | OD5 |
+| `LazyFeatureControlButton` | conditional (`:148`) | Kept, placed (R06) | Top bar, icon group before Add; reuse; development builds only |
+| `HelpTopBarButton` | always (`:149`) | Kept, placed (R06) | Top bar, icon group before Add; reuse |
+| `ExtensionToolbarItem` | not on small screens (`:151`) | Kept, placed (R06) | Top bar, icon group before Add; reuse |
+| `SignInLink` | user not signed in (`:156`) | Kept, placed (R06) | Takes the avatar's place when the user is signed out, as in Grafana; reuse |
+| `NavRightButton` (`InviteUserButton.tsx`) | `:153` | Kept, placed (R06) | Top bar, icon group before Add; reuse |
+| `AssistantToolbarButtons` | `:154` | Kept, placed (R06) | Top bar, icon group before Add; reuse |
 | `ProfileButton` | profile node exists (`:155`) | Replaced by the glass user menu, same items | Replace with `UserMenu`; items from the profile nav node. Trigger is the plain avatar (`UserAvatar`): 28px image or initials, 36px hit area, no caret, border or background; a faint round fill on hover and focus; a 2px accent ring while the menu is open. Menu header: avatar 32px, name (`text`) and login (`subTitle`) (R06, R09) |
 | `QuickAdd` | not on small screens (`:147`) | Replaced by the Add menu, items still from Grafana's create actions | Replace with `AddMenu` |
-| `SingleTopBarActions` | `:160` | Second header level; the custom chrome has the breadcrumb row there | OD5, decide together with page actions |
-| Page actions (`actions`, `breadcrumbActions`, set through `AppChromeUpdate`) | pages call `chrome.update` | Kept; dashboards push their toolbar here, so it needs a slot | OD5: top bar, breadcrumb row, or page |
-
-Until OD5 is decided, v0.2 cannot claim parity. The placement is a design decision, not a code decision.
+| `SingleTopBarActions` | `:160` | Second header level; the custom chrome has the breadcrumb row there | Breadcrumb row, right, with the page actions; reuse |
+| Page actions (`actions`, `breadcrumbActions`, set through `AppChromeUpdate`) | pages call `chrome.update` | Kept, placed (R06); dashboards push their toolbar here | Breadcrumb row, right |
 
 `AppChrome.tsx` is the file most likely to drift. `check-grafana.mjs` lists its new and removed parts at every update, and each one is added to or removed from this table.
 
@@ -1282,10 +1280,10 @@ Tests:
 | RK14 | Licensing and trademark: Grafana is AGPL-3.0-only by default (`LICENSING.md`; some packages Apache-2.0). Offering a modified version to users over a network carries a source-offer duty. Trademark rules for forks were not researched. | Not legal advice | Legal review before any external release | v0.6 |
 | RK15 | Cost of one `ui.json` fetch per app and the bundle size of the overlay | Not measured | Measure | v0.6 |
 | RK16 | Accessibility parity of the new shell | Not verified | Keyboard and screen-reader audit | v0.2, v0.6 |
-| RK18 | Several stock top-bar parts have no place in the custom top bar (OD5) | Verified (`SingleTopBar.tsx:133-160`, R01) | Owner decision, then update the parity table | v0.2 |
+| RK18 | Several stock top-bar parts had no place in the custom top bar | Verified (`SingleTopBar.tsx:133-160`, R01) | **Resolved 2026-12-18**: every part is placed (OD5, section 9.2.1) | v0.2 |
 | RK19 | Built-in apps: grouping and names of Grafana's own sections are not defined (OD13) | Not verified | Decide, then add contract tests on the nav section ids | v0.4 |
 | RK20 | Per-bookmark options cannot be stored in `bookmarkUrls` (OD8) | Verified for the data type | Option A in section 11 | v0.3 |
-| RK21 | Header geometry and dock clearance are undecided (OD6, OD7) | Design | Owner decision | v0.2 |
+| RK21 | Header geometry and dock clearance | Design | **Decided 2026-12-18**: header 112px (OD6); the shell reserves the dock clearance once (OD7). Left to check: sticky bars with the reported height (OD6, Open points) | v0.2 |
 | RK22 | App health can be read only for an app that is enabled in Grafana's plugin settings | Verified (`pkg/api/api.go:434`, `plugin_checks.go:13`) | **Resolved 2026-11-16**: health runs after Enable (section 10.9) | v0.4 |
 | RK23 | A lifecycle kept only in the frontend can be bypassed through Grafana's own endpoints; "hidden page" and "hidden button" are not access control | Design | Server-side state and gates (T6); permissions decide access | v0.4 |
 | RK24 | `pkg/orbit` registration: the SM13 and SM15 lines and the regenerated `wire_gen.go` build, and Orbit's own migrator creates `orbit_*` tables on a new database and on an upgraded one | Verified 2026-12-16 (FEA-65): builds, starts, tests pass on SQLite, MySQL 8.0 and PostgreSQL 17; CI runs them on each backend change | Build the module in the v0.4 spike; run Grafana's migration tests on SQLite, MySQL and PostgreSQL; rebase onto a newer tag once to see the conflict surface | v0.4 |
@@ -1432,6 +1430,7 @@ Revision 4 (2026-11-04):
 112. 2026-12-17: one icon component on the design canvas (DES-17, #38). New board C26 · Icon (page 3 · Components) draws any Grafana icon by its `IconName` at Grafana's `IconSize` (xs 12, sm 14, md 16, lg 18, xl 24, xxl 36, xxxl 48), type default, solid or mono, read from `public/img/icons`; every board now mounts it instead of keeping its own SVG copy (`tools/lc_icon.py`). The 143 Lucide-style line icons the lifecycle and app boards used (C13–C20, R10) are replaced by Grafana icons (owner, 2026-12-17), with `circle` for "Not initialized"; the icons in the designs are therefore all Grafana's, and section 10.12's Tabler pack stays for icons users pick. R05 lists the new names, R12 has the `Icon` contract. Verified: screenshots of all 63 boards before and after differ only in icon shapes. Not verified: the live canvas runtime (the browser pane cannot inspect claude.ai).
 113. 2026-12-17: the logo opens Home (DES-131, #131). On C02 · TopBar the Orbit logo is now a button named "Home" (tooltip "Home", hover and focus ring), as Grafana's `HomeLogo` (Verified, `public/app/core/components/Branding/Branding.tsx:57`) links to `homeNav.url`; C02 gets an `onHome` event. The S23 Prototype wires it to its Home view from every view, closing any open menu or panel (`tools/s22/logic.js` `goHome`, checked by `tools/s22/check.js`); R12 lists the event. Approved by the owner after a review on the live canvas (version 1797508090-07fc, which also holds the owner's own layout change: the Prototype board moved on its page, and the canvas capped three tall boards at its 8000 px limit). Verified: the live canvas runtime in a headless DOM (jsdom) with all 64 live files; the logo returns to the same Home screen from all 10 working controls and from open menus. Not verified: the look of hover and focus in a real browser.
 114. 2026-12-18: breadcrumb targets (BUG-143, #143). In the S23 Prototype every crumb that has a page opens it; a crumb or app chip without one is plain text, not a dead button. The caret on the last crumb opens the menu of pages next to it (R11); Esc closes it and focus returns to the caret. C22 gets `targets`, `siblings`, `onMenu` and `onPick`; R12 lists them. Approved by the owner after a review on the live canvas (version 1797544951-aa40). `published/` and `artifacts.json` now hold that version, with the six files of DES-19 (#140: the "New" badge through C15), which were on the canvas but not recorded.
+117. 2026-12-18: four decisions by the owner: OD5 (places for the stock top-bar parts), OD6 (header 64 + 48 = 112px), OD7 (the shell reserves the dock clearance), OD36 (breadcrumb collapse). Changed: sections 9.2, 9.2.1, RK18, RK21 and 20. Every entry of section 20 now has one layout (owner's rule, also in `orbit-tasks.md`); no decision or value changed. After each Grafana update the breadcrumb trail's shape is checked (`orbit-update.md`, `contracts.json`). Boards: R01, R06, R11, R12, P01, P03, C22.
 
 ## 18. Security and performance
 
@@ -1487,47 +1486,342 @@ Nothing below has been measured (RK15). No budget number is claimed; v0.6 sets b
 
 ## 20. Open decisions
 
-Everything the document cannot settle alone. "Recommended" is my proposal, not a decision. A task that needs an open decision starts only after the owner settles it with Claude: questions or a call first (`.claude/rules/orbit-tasks.md`, AI-124).
+Everything the document cannot settle alone. "Recommended" is a proposal, not a decision. A task that needs an open decision starts only after the owner settles it with Claude: questions or a call first (`.claude/rules/orbit-tasks.md`, AI-124).
 
-| ID | Decision | Options | Recommended | Needed by |
-| --- | --- | --- | --- | --- |
-| OD1 | Kill switch mechanism | **Decided 2026-12-16 (owner):** A, a build-time default plus a local override (`?orbitShell=on|off`, section 9.4). B, the legacy `[feature_toggles]` key, is kept ready in `upstream/flags.ts`. C rejected. | Closed | v0.1 |
-| OD2 | Team-level bookmarks | Ignore in v1, or resolve user, team, org | Ignore in v1 | v0.3 |
-| OD3 | Fullscreen workspace | **Closed 2026-12-11:** Grafana v13.4.0 removed it from the frame; it is now a page of the Assistant app (section 9.2) | Closed | v0.2 |
-| OD4 | Version slicing (section 16; #129) | Approve, or change | Approve, then derive `ROADMAP.md` | Now |
-| OD5 | Places for the top-bar parts that have none (Help, page actions, scopes selector, extension items, conditional buttons, second header level; section 9.2) | Top bar, breadcrumb row, page, or a menu | Design decision for the owner | v0.2 |
-| OD6 | Header geometry | The design's shell (63px top bar plus 36px breadcrumb row, per R06) versus the "40/48px height" row marked "Decision needed" in R01 | Owner to confirm | v0.2 |
-| OD7 | Who owns page padding, dock clearance and the scrolling element | The design floats the dock over the page (58px high, 17px from the bottom: 75px of overlap, computed from R06) and the page layouts use `NativeScrollbar` with padding 16 (32 from `md`, P01). The design does not say which layer reserves space for the dock. | Shell reserves the clearance; pages keep Grafana's padding | v0.2 |
-| OD8 | Per-bookmark metadata (section 11) | Extend Preferences, store extra keys in userstorage, or drop "always show the name" | userstorage for the flag, `bookmarkUrls` for membership and order | v0.3 |
-| OD9 | App rules from S13: icon format, `accent` contrast standard (the meaning of "initialized" is now the lifecycle of section 10.9; its storage is OD23) | See section 10.7 | Decide in v0.4 with the reference app | v0.4 |
-| OD10 | Location of the manifest | Sidecar `ui.json` (this document) or a `ui` block in `plugin.json` (the design draft) | Sidecar, because the loader drops unknown keys (section 10.3); recheck for signed plugins (RK06) | v0.4 |
-| OD11 | Production default of the new shell | On or off at the first release | Off until v1 is declared stable | v0.6 |
-| OD12 | Shared page templates for plugin authors | Publish a UI-kit package, or keep templates inside the fork | Keep inside the fork for v1 | After v1 |
-| OD13 | Built-in apps | Which Grafana sections form which built-in app (the design shows "Monitoring"), and their names (section 10.5) | Owner to define; the fork stores the mapping in `apps/builtin.ts` | v0.4 |
-| OD14 | Failed page check | Hide a failed page from the dock and the menu, or only mark it; and how "route responds" is tested (section 10.8) | Mark it; hide only when the nav tree no longer lists it | v0.4 |
-| OD15 | App card action | **Decided 2026-11-16:** no toggle on app cards. A status icon that is not a button, and the buttons for the status (section 10.9) | Closed | v0.4 |
-| OD16 | App management rights and scope | Which roles may initialize, accept a review, set up, migrate, enable, disable and uninstall; "Where it appears" per user or per organisation | Lifecycle actions for organisation admins, uninstall for server admins; org default with a user override for "Where it appears" | v0.4 |
-| OD17 | App link format | **Withdrawn 2026-11-16:** apps are installed with `grafana-cli`, not from the UI | Closed | n/a |
-| OD18 | Installing and updating from a link | **Withdrawn 2026-11-16** (section 10.9) | Closed | n/a |
-| OD19 | Unsigned apps | Allow unsigned apps (needs `allow_loading_unsigned_plugins`) or signed only. Automatic updates are out: updating is a CLI install | Signed or allow-listed only | v0.4 |
-| OD20 | Per-user overrides for a bookmark in the dock (S11) | Allow Label and Icon overrides next to Position | Position only; label and icon always come from the app or Grafana | v0.4 |
-| OD22 | Sub pages of app plugins (section 10.10) | Turn on `grafana.pluginPathNesting` (experimental) in the fork, or nest includes by path in `useApps()` | Nest in `useApps()` with the same rule, so the result does not depend on an experimental flag; switch to the flag when it is GA | v0.4 |
-| OD23 | Where the lifecycle status (other than Enabled) lives | **Decided 2026-11-17 (owner): (c) a small table of our own**, `orbit_app_lifecycle` (org_id, plugin_id, status, accepted_by, accepted_at, versions), in an isolated Go module of the fork with its own API. The module runs its own migrator with its own log table, `orbit_migration_log` (changed 2026-12-16, FEA-65: Grafana's golden list of migration IDs ruled out a line in `OSSMigrations.AddMigration`; see SM14 in section 6). The module can be upgraded or removed without touching Grafana's plugin tables. Enabled stays Grafana's `enabled` flag. Not (a): Grafana does not call an app backend before Enable. Not (b): any Org Admin could edit `jsonData` and skip the gates. API format changed 2026-12-16 (owner): Orbit's API follows Grafana's resource API `/apis/apps.orbit-lab.dev/…` with version stages (section 12, #121), not `/api/orbit/…`; group `apps.orbit-lab.dev` on the owner's domain `orbit-lab.dev` (not bought yet, buy before #121's first release; renaming is free until then) | Decided | v0.4 |
-| OD24 | Contract for app self-tests | **Decided 2026-11-17 (owner accepted the proposal):** two kinds. Before Enable our module runs checks that need no app backend: the manifest is valid, the routes and pages it declares exist in `plugin.json`, the data sources it needs exist and answer. After Enable the app may offer backend self-tests through one standard resource route; they run in Manage › Health and on "Run checks" | Decided; route name and result format to define with the reference app | v0.4 |
-| OD25 | Contract for app migrations | Follows OD28 (a): the manifest declares the schema version the app needs; our module compares it with the stored version (OD23 table) and shows Migration required. The app runs its own migration after Enable, while in maintenance mode. No rollback promise in v1 | Proposal, to confirm with the reference app | v0.4 |
-| OD26 | Card statuses | Whether every transitional state (Initializing, Validation in progress, Migration in progress, Updating / Uninstalling) gets its own card status, and the exact labels and recovery actions | Keep all 13 as drawn on R10 until the first build shows which are visible long enough to matter | v0.4 |
-| OD27 | Activity (user audit) in Manage | **Decided 2026-11-17 (owner): not in v1.** Checked twice in Grafana v13.3.0: OSS has no audit log. The audit backend and logger are no-ops (`pkg/apiserver/auditing/noop.go`, `logger.go`: `DefaultLogger = &NoopLogger{}`), wired in `pkg/registry/apis/wireset.go:51-52`; the Enterprise build only imports the package (`pkg/extensions/enterprise_imports.go:181`, a blank import); its real backend is not in this repository. Per the bundled docs, Enterprise writes files or Loki, not tables (details in section 12.1). What OSS does have is not an audit: request logging (`router_logging`, off by default) writes each request with `userId`, `orgId` and `uname` to the server log only (`pkg/middleware/loggermw/logger.go`, `contexthandler.go:154`); dashboard versions, annotations, alert state history, query history and login attempts each cover one feature. The Activity tab is removed from S15. The app's own logs stay in the server logs | Decided | v0.4 |
-| OD30 | One audit log for the whole fork | Added 2026-11-17 (owner): a later, global feature, not an apps feature. Follow Grafana's behaviour (section 12.1): records written to rotating files and optionally to Loki, not to database tables; retention by file rotation or by Loki; the same JSON fields as Grafana Enterprise; its own isolated module, settings section and one wiring line, off by default, and switched off when Grafana Enterprise auditing is used. Per-object views (such as an app's Activity) read from Loki | Open, after v1 | later |
-| OD31 | What happens after an app update | **Decided 2026-11-17 (owner):** classify the change (A same version, B simple update, C needs an admin, D new schema, downgrade) instead of returning every updated app to Not initialized; B passes by itself; C and D use maintenance mode (section 10.9, S21) | Decided | v0.4 |
-| OD32 | Icon pack for apps, pages and menu items | **Decided 2026-11-17 (owner):** Grafana's own icons (Unicons, 317 usable names) plus Tabler Icons (MIT), with one icon picker and prefixed names (section 10.12). Font Awesome was considered: its Classic Regular style is mostly Pro, Free Solid is filled and needs CC BY 4.0 attribution, and Pro cannot be included in an open-source project | Decided | v0.4 |
-| OD33 | Fork namespace and paths | **Decided 2026-11-17 (owner):** one name, `orbit`, for every path, setting, table, route, storage key, branch, tag and AI file the fork adds (section 13.4). Replaces `custom/` and `.fork/` | Decided | v0.1 |
-| OD34 | Version numbers | **Decided 2026-11-17 (owner):** Grafana's version stays upstream; fork releases `v<upstream>+orbit.<n>` (Docker `-orbit.<n>`); a separate SemVer Orbit API version; apps declare `requires.orbit` (section 13.5) | Decided | v0.1 |
-| OD35 | AI agent files next to Grafana's | **Decided 2026-11-17 (owner):** Grafana's AI files are never edited; ours are directory-scoped in our folders, skills `orbit-*` (section 13.6) | Decided | v0.1 |
-| OD28 | Where app migrations run | **Decided 2026-11-17 (owner): (a)** Migrate runs after Enable, in maintenance mode: the app is enabled in Grafana, but only Org Admins can open its pages and other users do not see it in the menu or dock. The migration starts by itself (`[orbit.apps] auto_migrate = true`, default, like Grafana's own start-up migrations); when the setting is off an admin starts it. A failed migration disables the app again; Retry enables it in maintenance mode and runs it again. Applied on R10, S16, S18 and the reference boards | Decided | v0.4 |
-| OD29 | Where "Check for updates" reads the latest version | **Decided 2026-11-17 (owner): (b)** each app implements one standard version API (a resource route with the same name and response in every app: installed version, latest version, release URL). Grafana serves app resource routes only for an enabled app, so the check works for enabled apps; for apps that are not enabled yet the button is not shown | Decided; route name and response to define | v0.4 |
-| OD36 | App breadcrumb collapse: when it collapses and which levels stay (C22 `AppBreadcrumb`, R11; #126) | Grafana's rule (every level stays, long ones shrink with an ellipsis and a tooltip), or a "..." menu after a set number of levels | Grafana's rule | v0.2 |
-| OD37 | Dock and app switcher limits: bookmarks per app (6 is a proposal, section 10), apps shown in the switcher, dock overflow below desktop width (R07, R10; #127) | Fixed caps, or scrolling past a cap | Check Grafana's own navigation first; design decision for the owner | v0.3 |
-| OD38 | How the `v0alpha1` API is switched on, and which dual-writer mode keeps data only in `orbit_app_lifecycle` (section 12; #128, blocks #121) | `[orbit]` setting or the manifest's `served` flag; the legacy-only dual-writer mode | What Grafana does for its own resources | v0.4 |
+When a decision is settled, record it clearly. No filler: extra text makes agents make mistakes later. Every entry has only these parts, in this order: Decision, Reason, Values and rules, Modularity notes, Implementation and tests, Open points. A part with nothing to say is "None". The same layout is used for every entry, open or settled (`.claude/rules/orbit-tasks.md`).
+
+### OD1 · Kill switch mechanism · needed by v0.1
+
+- **Decision:** **Decided 2026-12-16 (owner)**: option A, a build-time default plus a local override.
+- **Reason:** None recorded.
+- **Values and rules:** `?orbitShell=on|off` (section 9.4). B, the legacy `[feature_toggles]` key, is kept ready. C is rejected.
+- **Modularity notes:** B lives in `upstream/flags.ts`.
+- **Implementation and tests:** None.
+- **Open points:** None.
+
+### OD2 · Team-level bookmarks · needed by v0.3
+
+- **Decision:** **Open**. Options: ignore in v1; or resolve user, team, org. Recommended: ignore in v1.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD3 · Fullscreen workspace · needed by v0.2
+
+- **Decision:** **Closed 2026-12-11**: nothing to decide.
+- **Reason:** Grafana v13.4.0 removed it from the frame. It is now a page of the Assistant app (section 9.2).
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** None.
+
+### OD4 · Version slicing (section 16; #129) · needed by now
+
+- **Decision:** **Open**. Options: approve; or change. Recommended: approve, then derive `ROADMAP.md`.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD5 · Places for the stock top-bar parts (section 9.2.1; #63) · needed by v0.2
+
+- **Decision:** **Decided 2026-12-18 (owner)**: option B, split by job. App-wide tools go in the top bar, page tools in the breadcrumb row.
+- **Reason:** Each part sits with the job it does.
+- **Values and rules:** Top bar, a small icon group before Add: `HelpTopBarButton`, `AssistantToolbarButtons`, `ExtensionToolbarItem`, `TopBarExtensionPoint`, `NavRightButton` (Invite user), `LazyFeatureControlButton` (development builds only). Breadcrumb row, left, before the breadcrumb: `ScopesSelector`. Breadcrumb row, right: page actions (`actions`, `breadcrumbActions` through `AppChromeUpdate`) and `SingleTopBarActions`. Signed out: `SignInLink` takes the avatar's place, as in Grafana.
+- **Modularity notes:** Every part is Grafana's own component, reused through `upstream/`.
+- **Implementation and tests:** Update the parity table (9.2.1) when the parts are built.
+- **Open points:** Not covered by this decision and still without a place (#63): the section side panel (Administration), the Assistant's page tabs, the Assistant sidebar docked left or at the bottom.
+
+### OD6 · Header geometry (#63) · needed by v0.2
+
+- **Decision:** **Decided 2026-12-18 (owner)**: top bar 64px, breadcrumb row 48px, header 112px in total.
+- **Reason:** 48px is Grafana's own header-level height. Grafana's sticky toolbars must not hide behind the header.
+- **Values and rules:** Top bar 64px (was 63px). Breadcrumb row 48px (was 36px). Total 112px. Orbit reports the real header height to Grafana.
+- **Modularity notes:** The height goes to Grafana in one place, through `setChromeHeaderHeightHook`, read by `useChromeHeaderHeight`.
+- **Implementation and tests:** Set the height after `app.ts` sets Grafana's (section 9.2). Test the sticky bars on dashboards and alerting.
+- **Open points:** Grafana uses the height as the `top` of sticky bars (`DashboardControlsChrome.tsx:44`). If the page scrolls inside Orbit's container, below the header, 112px may push those bars too low. Check in the first build (Inferred).
+
+### OD7 · Page padding, dock clearance and the scrolling element (#42) · needed by v0.2
+
+- **Decision:** **Decided 2026-12-18 (owner)**: option B. The shell reserves the dock clearance once; pages keep Grafana's own padding.
+- **Reason:** One fix in one place. Works for Grafana and plugin pages. Grafana's page layout stays untouched.
+- **Values and rules:** The main scroll area keeps a fixed bottom space of about 75px (dock 58px high, 17px from the bottom) plus a small gap. Same on every page, never set per page. Page layouts keep `NativeScrollbar` and padding 16, 32 from `md`. The dock stays floating.
+- **Modularity notes:** Only the shell knows the dock's size. Pages know nothing about the dock.
+- **Implementation and tests:** None recorded.
+- **Open points:** The exact gap. Which element scrolls in the fork (Not verified, P01).
+
+### OD8 · Per-bookmark metadata (section 11) · needed by v0.3
+
+- **Decision:** **Open**. Options: extend Preferences; store extra keys in userstorage; or drop "always show the name". Recommended: userstorage for the flag, `bookmarkUrls` for membership and order.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD9 · App rules from S13: icon format and `accent` contrast standard · needed by v0.4
+
+- **Decision:** **Open**. Options: section 10.7. Recommended: decide in v0.4 with the reference app.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision. The meaning of "initialized" is the lifecycle of section 10.9; its storage is OD23.
+
+### OD10 · Location of the manifest · needed by v0.4
+
+- **Decision:** **Open**. Options: sidecar `ui.json` (this document); or a `ui` block in `plugin.json` (the design draft). Recommended: sidecar.
+- **Reason:** The loader drops unknown keys (section 10.3).
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision. Recheck for signed plugins (RK06).
+
+### OD11 · Production default of the new shell · needed by v0.6
+
+- **Decision:** **Open**. Options: on or off at the first release. Recommended: off until v1 is declared stable.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD12 · Shared page templates for plugin authors · needed by after v1
+
+- **Decision:** **Open**. Options: publish a UI-kit package; or keep templates inside the fork. Recommended: keep inside the fork for v1.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD13 · Built-in apps · needed by v0.4
+
+- **Decision:** **Open**. To decide: which Grafana sections form which built-in app (the design shows "Monitoring"), and their names (section 10.5). Recommended: the owner defines them.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** The fork stores the mapping in `apps/builtin.ts`.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD14 · Failed page check · needed by v0.4
+
+- **Decision:** **Open**. Options: hide a failed page from the dock and the menu; or only mark it. Recommended: mark it; hide only when the nav tree no longer lists it.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision. How "route responds" is tested (section 10.8).
+
+### OD15 · App card action · needed by v0.4
+
+- **Decision:** **Decided 2026-11-16**: no toggle on app cards.
+- **Reason:** None recorded.
+- **Values and rules:** A status icon that is not a button, and the buttons for the status (section 10.9).
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** None.
+
+### OD16 · App management rights and scope · needed by v0.4
+
+- **Decision:** **Open**. To decide: which roles may initialize, accept a review, set up, migrate, enable, disable and uninstall; "Where it appears" per user or per organisation. Recommended: lifecycle actions for organisation admins, uninstall for server admins; org default with a user override for "Where it appears".
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD17 · App link format
+
+- **Decision:** **Withdrawn 2026-11-16**.
+- **Reason:** Apps are installed with `grafana-cli`, not from the UI.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** None.
+
+### OD18 · Installing and updating from a link
+
+- **Decision:** **Withdrawn 2026-11-16 (section 10.9)**.
+- **Reason:** None recorded.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** None.
+
+### OD19 · Unsigned apps · needed by v0.4
+
+- **Decision:** **Open**. Options: allow unsigned apps; or signed only. Recommended: signed or allow-listed only.
+- **Reason:** None.
+- **Values and rules:** Unsigned apps need `allow_loading_unsigned_plugins`. Automatic updates are out: updating is a CLI install.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD20 · Per-user overrides for a bookmark in the dock (S11) · needed by v0.4
+
+- **Decision:** **Open**. Option: allow Label and Icon overrides next to Position. Recommended: Position only.
+- **Reason:** None.
+- **Values and rules:** Label and icon always come from the app or Grafana (recommended).
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD22 · Sub pages of app plugins (section 10.10) · needed by v0.4
+
+- **Decision:** **Open**. Options: turn on `grafana.pluginPathNesting` (experimental) in the fork; or nest includes by path in `useApps()`. Recommended: nest in `useApps()` with the same rule; switch to the flag when it is GA.
+- **Reason:** The result does not depend on an experimental flag.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD23 · Where the lifecycle status (other than Enabled) lives · needed by v0.4
+
+- **Decision:** **Decided 2026-11-17 (owner)**: option (c), a small table of our own.
+- **Reason:** Not (a): Grafana does not call an app backend before Enable. Not (b): any Org Admin could edit `jsonData` and skip the gates. Own migrator: Grafana's golden list of migration IDs ruled out a line in `OSSMigrations.AddMigration` (changed 2026-12-16, FEA-65; SM14 in section 6).
+- **Values and rules:** Table `orbit_app_lifecycle` (org_id, plugin_id, status, accepted_by, accepted_at, versions). Log table `orbit_migration_log`. Enabled stays Grafana's `enabled` flag. API (changed 2026-12-16, owner): Grafana's resource API `/apis/apps.orbit-lab.dev/…` with version stages (section 12, #121), not `/api/orbit/…`.
+- **Modularity notes:** An isolated Go module of the fork with its own API and migrator. It can be upgraded or removed without touching Grafana's plugin tables.
+- **Implementation and tests:** None.
+- **Open points:** Buy the domain `orbit-lab.dev` before #121's first release. Renaming the group is free until then.
+
+### OD24 · Contract for app self-tests · needed by v0.4
+
+- **Decision:** **Decided 2026-11-17 (owner accepted the proposal)**: two kinds, before and after Enable.
+- **Reason:** None recorded.
+- **Values and rules:** Before Enable, our module runs checks that need no app backend: the manifest is valid, the routes and pages it declares exist in `plugin.json`, the data sources it needs exist and answer. After Enable, the app may offer backend self-tests through one standard resource route; they run in Manage › Health and on "Run checks".
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** Route name and result format: define with the reference app.
+
+### OD25 · Contract for app migrations · needed by v0.4
+
+- **Decision:** **Open**. Proposal, follows OD28 (a): the manifest declares the schema version the app needs; our module compares it with the stored version (OD23 table) and shows Migration required.
+- **Reason:** None.
+- **Values and rules:** The app runs its own migration after Enable, while in maintenance mode. No rollback promise in v1.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** Confirm with the reference app.
+
+### OD26 · Card statuses · needed by v0.4
+
+- **Decision:** **Open**. To decide: whether every transitional state (Initializing, Validation in progress, Migration in progress, Updating / Uninstalling) gets its own card status. Recommended: keep all 13 as drawn on R10 until the first build shows which are visible long enough to matter.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision. The exact labels and recovery actions.
+
+### OD27 · Activity (user audit) in Manage · needed by v0.4
+
+- **Decision:** **Decided 2026-11-17 (owner)**: not in v1.
+- **Reason:** Grafana OSS has no audit log (checked twice in v13.3.0). The audit backend and logger are no-ops (`pkg/apiserver/auditing/noop.go`, `logger.go`: `DefaultLogger = &NoopLogger{}`), wired in `pkg/registry/apis/wireset.go:51-52`. The Enterprise build only imports the package (`pkg/extensions/enterprise_imports.go:181`, a blank import); its real backend is not in this repository. Per the bundled docs, Enterprise writes files or Loki, not tables (section 12.1).
+- **Values and rules:** The Activity tab is removed from S15. The app's own logs stay in the server logs. What OSS has is not an audit: request logging (`router_logging`, off by default) writes each request with `userId`, `orgId` and `uname` to the server log only (`pkg/middleware/loggermw/logger.go`, `contexthandler.go:154`); dashboard versions, annotations, alert state history, query history and login attempts each cover one feature.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** None. A fork-wide audit log is OD30.
+
+### OD28 · Where app migrations run · needed by v0.4
+
+- **Decision:** **Decided 2026-11-17 (owner)**: option (a). Migrate runs after Enable, in maintenance mode.
+- **Reason:** None recorded.
+- **Values and rules:** Maintenance mode: the app is enabled in Grafana, only Org Admins can open its pages, and other users do not see it in the menu or dock. The migration starts by itself (`[orbit.apps] auto_migrate = true`, the default, like Grafana's own start-up migrations); when the setting is off, an admin starts it. A failed migration disables the app again; Retry enables it in maintenance mode and runs it again.
+- **Modularity notes:** None.
+- **Implementation and tests:** Applied on R10, S16, S18 and the reference boards.
+- **Open points:** None.
+
+### OD29 · Where "Check for updates" reads the latest version · needed by v0.4
+
+- **Decision:** **Decided 2026-11-17 (owner)**: option (b). Each app implements one standard version API.
+- **Reason:** Grafana serves app resource routes only for an enabled app.
+- **Values and rules:** A resource route with the same name and response in every app: installed version, latest version, release URL. The check works for enabled apps. For apps that are not enabled yet the button is not shown.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** Route name and response.
+
+### OD30 · One audit log for the whole fork · needed by after v1
+
+- **Decision:** **Open, added 2026-11-17 (owner)**: a later, global feature, not an apps feature.
+- **Reason:** None recorded.
+- **Values and rules:** Follow Grafana's behaviour (section 12.1): records go to rotating files and optionally to Loki, not to database tables; retention by file rotation or by Loki; the same JSON fields as Grafana Enterprise. Off by default, and switched off when Grafana Enterprise auditing is used. Per-object views (such as an app's Activity) read from Loki.
+- **Modularity notes:** Its own isolated module, settings section and one wiring line.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
+
+### OD31 · What happens after an app update · needed by v0.4
+
+- **Decision:** **Decided 2026-11-17 (owner)**: classify the change instead of returning every updated app to Not initialized.
+- **Reason:** None recorded.
+- **Values and rules:** Classes: A same version, B simple update, C needs an admin, D new schema, and downgrade. B passes by itself. C and D use maintenance mode (section 10.9, S21).
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** None.
+
+### OD32 · Icon pack for apps, pages and menu items · needed by v0.4
+
+- **Decision:** **Decided 2026-11-17 (owner)**: Grafana's own icons (Unicons, 317 usable names) plus Tabler Icons (MIT).
+- **Reason:** Font Awesome was considered: its Classic Regular style is mostly Pro, Free Solid is filled and needs CC BY 4.0 attribution, and Pro cannot be included in an open-source project.
+- **Values and rules:** One icon picker and prefixed names (section 10.12).
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** None.
+
+### OD33 · Fork namespace and paths · needed by v0.1
+
+- **Decision:** **Decided 2026-11-17 (owner)**: one name, `orbit`.
+- **Reason:** None recorded.
+- **Values and rules:** Used for every path, setting, table, route, storage key, branch, tag and AI file the fork adds (section 13.4). Replaces `custom/` and `.fork/`.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** None.
+
+### OD34 · Version numbers · needed by v0.1
+
+- **Decision:** **Decided 2026-11-17 (owner)**: Grafana's version stays upstream; Orbit has its own release and API versions.
+- **Reason:** None recorded.
+- **Values and rules:** Fork releases `v<upstream>+orbit.<n>` (Docker `-orbit.<n>`). A separate SemVer Orbit API version. Apps declare `requires.orbit` (section 13.5).
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** None.
+
+### OD35 · AI agent files next to Grafana's · needed by v0.1
+
+- **Decision:** **Decided 2026-11-17 (owner)**: Grafana's AI files are never edited.
+- **Reason:** None recorded.
+- **Values and rules:** Ours are directory-scoped in our folders; skills are `orbit-*` (section 13.6).
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** None.
+
+### OD36 · App breadcrumb collapse (C22 `AppBreadcrumb`, R11; #126) · needed by v0.2
+
+- **Decision:** **Decided 2026-12-18 (owner)**: option C, Grafana's rule on wide screens and a "..." menu on narrow screens.
+- **Reason:** Wide screens keep Grafana's behaviour. Narrow screens keep the app chip and the current page visible.
+- **Values and rules:** Wide: every level stays; long names shrink with an ellipsis and show the full name in a tooltip. Narrow: the middle levels fold into one "..." button that opens a menu of the hidden levels. The app chip and the current page always stay visible.
+- **Modularity notes:** Orbit never changes Grafana's breadcrumb code. The change lives only in Orbit's `AppBreadcrumb`. Pages keep sending their trail the Grafana way (`buildBreadcrumbs`, `pageNav`); `AppBreadcrumb` only draws it. The "..." menu is its own small component that plugs into `AppBreadcrumb`: it can be tested alone and removed without touching the rest.
+- **Implementation and tests:** Grafana has no such behaviour, so it needs its own tests: wide and narrow, the menu opens, keyboard and screen-reader use, hidden levels navigate. After each Grafana update, check that the trail still arrives in the same shape (`.claude/rules/orbit-update.md`, `contracts.json`).
+- **Open points:** The breakpoint. Proposed: narrow below Grafana's `md` (769px).
+
+### OD37 · Dock and app switcher limits (R07, R10; #127) · needed by v0.3
+
+- **Decision:** **Open**. To decide: bookmarks per app (6 is a proposal, section 10), apps shown in the switcher, dock overflow below desktop width. Options: fixed caps; or scrolling past a cap. Recommended: check Grafana's own navigation first.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's design decision.
+
+### OD38 · How the `v0alpha1` API is switched on, and its dual-writer mode (section 12; #128, blocks #121) · needed by v0.4
+
+- **Decision:** **Open**. To decide: the switch (an `[orbit]` setting or the manifest's `served` flag), and which dual-writer mode keeps data only in `orbit_app_lifecycle` (the legacy-only mode). Recommended: what Grafana does for its own resources.
+- **Reason:** None.
+- **Values and rules:** None.
+- **Modularity notes:** None.
+- **Implementation and tests:** None.
+- **Open points:** The owner's decision.
 
 ## 21. Traceability: design boards to modules and versions
 

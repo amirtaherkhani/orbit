@@ -27,12 +27,17 @@ The issue's status follows the work. The owner's decision, 2026-12-11 (OPS-66). 
 
 ## Tasks tied to an open decision
 
-A task is tied to an open decision when it, or the work it needs, depends on an `OD` in `.orbit/docs/ARCHITECTURE.md` section 20 that is not decided, closed or withdrawn (for example DES-63 needs OD5 and OD6). The owner's instruction, 2026-12-17 (AI-124).
+A task is tied to an open decision when it, or the work it needs, depends on an `OD` in `.orbit/docs/ARCHITECTURE.md` section 20 that is not decided, closed or withdrawn. The owner's instruction, 2026-12-17 (AI-124).
 - Such an issue carries the label `OD` next to its prefix, and its **Issue** part names the OD. Add the label when you file or find such a task. Check for it before starting any task.
 - Before starting such a task, settle the decision with the owner first. Do one of these: ask the owner the technical questions the decision raises; ask the owner for a call; or tell the owner "Claude is waiting for your call to discuss <OD>."
 - Each question names the OD, its options and the "Recommended" one from section 20, and says simply what each option changes in the code or design.
 - The owner's yes to the task does not settle the decision, and "Recommended" is only a proposal. Do not start the branch, the `in progress` label or any edit until the owner has decided.
-- Record the decision in section 20 (`Decided <date> (owner): …`) and on the issue, remove the `OD` label, then start the work. If the task needs several ODs, the label stays until all of them are decided.
+- Record the decision in section 20 and on the issue, in the layout below, remove the `OD` label, then start the work. If the task needs several ODs, the label stays until all of them are decided.
+
+How to record a decision (owner, 2026-12-18). It holds for every `OD`, past and future:
+- Write it clearly and cleanly. No filler sentences or unimportant words: extra text makes agents make mistakes later.
+- Write only these parts, in this order: **Decision**, **Reason**, **Values and rules**, **Modularity notes**, **Implementation and tests**, **Open points**. A part with nothing to say is "None".
+- Use the same layout for every `OD`. Never guess a reason or a value: write "None recorded".
 
 ## Task IDs
 
