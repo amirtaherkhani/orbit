@@ -178,6 +178,33 @@
           "expect": "start"
         }
       ]
+    },
+    {
+      "name": "Apps: search keeps the matching app, Open shows its home page (BUG-146)",
+      "do": [
+        "AppMonitoring",
+        "AppsAll apps: set up and manage",
+        {
+          "css": "input[aria-label=\"Search apps\"]",
+          "type": "manag"
+        },
+        "Open",
+        "AppManagement"
+      ]
+    },
+    {
+      "name": "Bookmarks: search finds a sub page, Open shows the home page of the app (BUG-146)",
+      "do": [
+        "Bookmarks",
+        {
+          "css": "input[aria-label=\"Search pages\"]",
+          "type": "weekly"
+        },
+        {
+          "css": "button[aria-label^=\"Open Management at its home page\"]"
+        },
+        "AppManagement"
+      ]
     }
   ]
 }

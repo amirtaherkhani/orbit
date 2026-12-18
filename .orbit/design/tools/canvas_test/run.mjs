@@ -125,7 +125,7 @@ async function boot() {
   return dom;
 }
 
-const CONTROLS = 'button,[role=button],a[href]';
+const CONTROLS = 'button,[role=button],a[href],input[type=search]';
 const label = (el) => (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent).replace(/\s+/g, ' ').trim();
 
 // Controls by name; a repeated name gets "#2", "#3" in page order.
@@ -142,6 +142,13 @@ function find(doc, step) {
   if (typeof step === 'string') return controls(doc).find((c) => c.name === step)?.el;
   if (step.css) return doc.querySelector(step.css);
   return null;
+}
+
+// Typing: the native setter plus an input event, so that the runtime sees the change as it does from a person.
+async function type(el, dom, text) {
+  Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set.call(el, text);
+  el.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await wait(150);
 }
 
 async function click(el, dom) {
@@ -161,7 +168,8 @@ async function sweep() {
     const doc = dom.window.document;
     const before = snapshot(doc);
     const el = controls(doc).find((c) => c.name === name)?.el;
-    if (el) await click(el, dom);
+    // a search field works when text that matches nothing changes the screen
+    if (el) await (el.matches('input[type=search]') ? type(el, dom, 'zzzz') : click(el, dom));
     (el && snapshot(doc) !== before ? works : dead).push(name);
     dom.window.close();
   }
@@ -171,7 +179,7 @@ async function sweep() {
   reportErrors();
 }
 
-// A flow file: { "paths": [ { "name": "...", "do": [ "Button name", { "css": "selector" }, { "expect": "start" | "changed" } ] } ] }
+// A flow file: { "paths": [ { "name": "...", "do": [ "Button name", { "css": "selector" }, { "css": "selector", "type": "text" }, { "expect": "start" | "changed" } ] } ] }
 async function flow() {
   let spec;
   try {
@@ -195,7 +203,7 @@ async function flow() {
         else if (!['start', 'changed'].includes(step.expect)) problem = `step ${i + 1}: unknown expect "${step.expect}"`;
       } else {
         const el = find(doc, step);
-        if (el) await click(el, dom);
+        if (el) await (step.type === undefined ? click(el, dom) : type(el, dom, step.type));
         else problem = `step ${i + 1}: cannot find ${JSON.stringify(step)}`;
       }
       if (problem) break;

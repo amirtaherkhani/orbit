@@ -47,6 +47,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - Work branches are pushed and their pull requests into `orbit` opened without asking, once every check passes; PR titles are checked by the guard. Tags, releases, settings and merges still need the owner.
 
 ### Fixed
+- Design canvas, Apps and Bookmarks (C12, C13, C08, S11, S12, Prototype): both search fields filter by name, "Open" shows the home page of the app, and "Read the manifest draft" links to S13. The click test can type into search fields (BUG-146).
 - The agent guard test passes on macOS, where the temp folder is a symlink.
 - The Grafana preview reports Grafana's real version instead of 10.2.0, and the seam check fails when a Grafana update forgets to raise it.
 - The Claude app can start the Grafana preview on macOS: `.claude/launch.json` runs `go`, because macOS blocks `make` from the Documents folder.
