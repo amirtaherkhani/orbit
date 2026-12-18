@@ -59,7 +59,7 @@ kbd{font:500 12px/18px 'Inter','Helvetica','Arial',sans-serif;padding:2px 6px;bo
 <a href="AppsPin.dc.html" class="bml" title="Opens Bookmarks (S11 · DockPagesView) for {{ appName }}">Manage bookmarks<span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0" aria-hidden="true"><dc-import name="CmpIcon" icon="external-link-alt" size="xs" hint-size="12px,12px"></dc-import></span></a></footer>
 <div class="bkh"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>←</kbd> <kbd>→</kbd> collapse, expand</span><span><kbd>Enter</kbd> bookmark</span><span><kbd>Esc</kbd> close</span></div></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"anchored":{"editor":null},"app":{"editor":null},"bm":{"editor":null},"onToggle":{"editor":null},"onClose":{"editor":null},"limit":{"editor":"int","default":6,"min":1,"max":12},"$preview":{"width":492,"height":500}}'>
+<script type="text/x-dc" data-dc-script data-props='{"anchored":{"editor":null},"app":{"editor":null},"bm":{"editor":null},"onToggle":{"editor":null},"onClose":{"editor":null},"limit":{"editor":"int","default":6,"min":1,"max":12},"live":{"editor":null},"$preview":{"width":492,"height":500}}'>
 class Component extends DCLogic {
 // DockBookmarkAdd (R07, R10, R12): popover of the dock '+' slot. The shared state comes from props: app (an app id, useActiveApp),
 // bm (useBookmarks), onToggle, onClose. The popover keeps only its view: filter, search, the open page and the row just added.
@@ -150,6 +150,16 @@ quality: { name: 'Quality', inSelector: false, enabled: false, ac: '#73bf69', bg
 lc: { v: '1.0.1', st: 'review', step: 2, n: 4, d: 'Inspection results and defect tracking.',
 review: {"checks": [{"st": "ok", "t": "Grafana version and compatibility", "d": "The app needs >=13.0.0 <14. This Grafana is 13.3.0.", "src": "grafanaDependency"}, {"st": "ok", "t": "Orbit API version", "d": "The app needs Orbit >=1.0.0 <2. This server runs Orbit 1.0.0.", "src": "requires.orbit"}, {"st": "ok", "t": "Plugin loaded", "d": "Grafana discovered and loaded acme-quality-app v1.0.1 after the restart.", "src": "GET /api/plugins/acme-quality-app/settings"}, {"st": "ok", "t": "Signature", "d": "[SIGNATURE STATUS]. Grafana's loader checked it under this server's signature policy."}, {"st": "ok", "t": "Dependencies", "d": "No plugin dependencies are declared in plugin.json."}, {"st": "idle", "t": "App health", "d": "Runs after Enable. Grafana answers the health check only for an enabled app; this app has no backend, so nothing will run."}, {"st": "ok", "t": "Self-test: manifest and routes", "d": "The ui block is valid. 4 pages are registered."}, {"st": "warn", "t": "Self-test: sample query", "d": "Skipped with a warning: no data source is connected yet. It runs again in Validate."}], "last": "Finished 09:12", "run": "Run again"} } },
 energy: { name: 'Energy', inSelector: false, enabled: false, ac: '#f2cc0c', bg: '#2e2a14', sub: 'No pages yet', home: 'Setup', pages: [],
+
+live: { enabled: true, inSelector: true, isNew: true, sub: 'Power use · 2 pages', home: 'Usage by site', pages: [
+P('usage', 'Usage by site', 'chart', 'overview', 'chart', 'Power use of each site', '/a/acme-energy-app/usage', { who: 'Viewer', subs: [
+  P('machines', 'By machine', 'chart', 'overview', 'chart', 'Power use of each machine', '/a/acme-energy-app/usage/machines')] }),
+P('shifts', 'Shift usage', 'clock', 'clock', 'clock', 'Power use of each shift', '/a/acme-energy-app/shifts', { who: 'Editor', subs: [
+  P('top', 'Top users', 'list', 'list', 'list', 'The machines that use most power', '/a/acme-energy-app/shifts/top')] })] },
+liveLc: { st: 'enabled', step: 6, note: '', places: true, manage: { since: 'today', health: 'OK', healthAt: '09:16', init: 'Accepted', initAt: 'today', setup: 'Valid', migr: 'Up to date',
+needs: '>=13.0.0 <14', orbit: '>=1.0.0 <2', checked: 'Today 09:16', lastRun: 'Last run today 09:16', checks: [
+{ st: 'ok', t: 'Enabled for this organisation', d: 'On since today.', src: 'GET /api/plugins/acme-energy-app/settings' },
+{ st: 'ok', t: 'App loads without error', d: 'Health check answered in 110 ms.', src: 'GET /api/plugins/acme-energy-app/health' }] } },
 lc: { v: '0.2.0', st: 'setupwip', step: 3, n: 2, note: 'discovered 08:52', d: 'Power use per machine and per shift.',
 setup: {"checks": [{"st": "idle", "t": "Required fields", "d": "Not run yet."}, {"st": "idle", "t": "Permissions", "d": "Not run yet."}, {"st": "idle", "t": "Connections", "d": "Not run yet."}, {"st": "idle", "t": "App prerequisites", "d": "Not run yet."}]} } },
 safety: { name: 'Safety', inSelector: false, enabled: false, ac: '#c9cdd3', bg: '#262a31', sub: 'Not initialized', home: 'Home', pages: [],
@@ -157,6 +167,12 @@ lc: { v: '0.4.0', st: 'notinit', step: 1, n: 3, note: 'discovered 09:05', d: 'In
 };
 }
 
+
+liveApps(on) {
+const A = this.apps(); if (!on || !on.energy) return A;
+const e = A.energy; Object.assign(e, e.live, on.energy); e.lc = Object.assign({}, e.lc, e.liveLc);
+A.maintenance.isNew = false; return A;  // "New" marks the app enabled most recently
+}
 mockItems() {
 const A = this.apps(); const out = [];
 Object.keys(A).forEach((a) => A[a].pages.forEach((g) => {
@@ -175,7 +191,7 @@ return { 'monitoring/Administration/Settings': true };
 }
 
 renderVals() {
-const p = this.props; const CAP = +p.limit || 6; const A = this.apps();
+const p = this.props; const CAP = +p.limit || 6; const A = this.liveApps(p.live);
 const id = A[p.app] ? p.app : 'management'; const app = A[id]; const pre = id + '/';
 const bm = (p.onToggle ? p.bm : this.state.bm || p.bm) || this.mockBookmarks(); const hidden = p.hidden || this.mockHidden();
 const ICONS = ['chart', 'doc', 'cube', 'list', 'clock', 'bell'];
