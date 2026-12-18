@@ -169,7 +169,7 @@ class Component extends DCLogic {
 // The prototype (S23) also routes views in place: home, dashboard, apps, manage, lifecycle, bookmarks, page (an opened menu page).
 constructor(props) {
 super(props);
-this.state = { viewer: false, menu: false, apps: false, opened: null, app: 'monitoring', loading: false, bm: this.mockBookmarks(), hidden: this.mockHidden(), adding: false, fresh: null };
+this.state = { viewer: false, menu: false, apps: false, opened: null, app: 'monitoring', loading: false, bm: this.mockBookmarks(), hidden: this.mockHidden(), appOff: {}, adding: false, fresh: null };
 Object.assign(this.state, { view: 'home', viewApp: 'management', lcMode: 'review', switcher: false });
 }
 componentWillUnmount() { clearTimeout(this.loadTimer); clearTimeout(this.freshTimer); }
@@ -286,18 +286,20 @@ focusEl(id, alt) {
 if (typeof document === 'undefined') return;
 setTimeout(() => { const el = document.getElementById(id) || (alt && document.getElementById(alt)); if (el) el.focus(); }, 0);
 }
-openMenu() { this.setState({ menu: true, apps: false, adding: false, switcher: false }); this.focusEl('ms-t0', 'ms-rsw'); }
+openMenu() { this.setState({ menu: true, apps: false, adding: false, switcher: false, sib: false }); this.focusEl('ms-t0', 'ms-rsw'); }
 closeMenu() { this.setState({ menu: false, apps: false }); this.focusEl('s22-menu'); }
-openPage(app, page, sub) { this.setState({ menu: false, apps: false, switcher: false, opened: { app, page, sub }, view: 'page' }); this.focusEl('s22-menu'); }
-toggleApps() { const { menu, apps } = this.state; this.setState({ menu: true, apps: menu ? !apps : true, adding: false }); }
+openPage(app, page, sub) { this.setState({ menu: false, apps: false, switcher: false, sib: false, opened: { app, page, sub }, view: 'page' }); this.focusEl('s22-menu'); }
+toggleApps() { const { menu, apps } = this.state; this.setState({ menu: true, apps: menu ? !apps : true, adding: false, sib: false }); }
 // "Show in the dock" (S11): a hidden bookmark stays in Bookmarks and the menu, not in the dock
+// C17's switches (BUG-144): menu/<app> and dock/<app> off take the app out of the menu's Apps list and the dock app selector
+toggleAppOff(k) { this.setState({ appOff: Object.assign({}, this.state.appOff, { [k]: !this.state.appOff[k] }) }); }
 toggleHidden(k) { this.setState({ hidden: Object.assign({}, this.state.hidden, { [k]: !this.state.hidden[k] }) }); }
-toggleAdd() { this.setState({ adding: !this.state.adding, menu: false, apps: false, switcher: false }); }
+toggleAdd() { this.setState({ adding: !this.state.adding, menu: false, apps: false, switcher: false, sib: false }); }
 // the dock's app button opens C05 AppSwitcher (S06), whose Apps row opens the Apps page
-toggleSwitcher() { this.setState({ switcher: !this.state.switcher, menu: false, apps: false, adding: false }); }
+toggleSwitcher() { this.setState({ switcher: !this.state.switcher, menu: false, apps: false, adding: false, sib: false }); }
 // one view at a time; opening a view closes every overlay. A lifecycle view opens on the step the app's status needs.
 go(view, id) { const A = this.apps(); const st = id && A[id] && A[id].lc ? A[id].lc.st : '';
-this.setState({ view, viewApp: id || this.state.viewApp, lcMode: st === 'setupwip' || st === 'setup' ? 'setup' : 'review', menu: false, apps: false, adding: false, switcher: false, opened: null }); }
+this.setState({ view, viewApp: id || this.state.viewApp, lcMode: st === 'setupwip' || st === 'setup' ? 'setup' : 'review', menu: false, apps: false, adding: false, switcher: false, sib: false, opened: null }); }
 // a bookmark just added lands in the dock with a short animation (S20)
 toggleBm(k) { const on = !this.state.bm[k]; this.setState({ bm: Object.assign({}, this.state.bm, { [k]: on }), fresh: on ? k : null });
 clearTimeout(this.freshTimer); if (on) this.freshTimer = setTimeout(() => this.setState({ fresh: null }), 1300); }
@@ -323,7 +325,7 @@ dockBms.forEach((b) => { if (DK.indexOf(b.icon) < 0) b.icon = 'list'; });
 const crumb = opened ? { a: A[opened.app].name, p: opened.page, s: opened.sub || '' } : { a: '', p: '', s: '' };
 const keyOf = (e) => (e && e.key) || '';
 return {
-app, bm, hidden, loading, viewer, toggleHidden: (k) => this.toggleHidden(k), appsOpen: apps, menuOpen: menu,
+app, bm, hidden, loading, viewer, toggleHidden: (k) => this.toggleHidden(k), appOff: this.state.appOff, toggleAppOff: (k) => this.toggleAppOff(k), appsOpen: apps, menuOpen: menu,
 dockApp: { id: app, name: cur.name, icon: cur.icon, ac: cur.ac, bg: cur.bg }, dockBms, dockOverlay: menu ? 'menu' : adding ? 'bookmark' : switcher ? 'apps' : 'none',
 pickApp: (id) => this.pickApp(id), toggleBm: (k) => this.toggleBm(k), toggleAdd: () => this.toggleAdd(),
 openPage: (a, p, s) => this.openPage(a, p, s), closeMenu: () => this.closeMenu(), toggleApps: () => this.toggleApps(),

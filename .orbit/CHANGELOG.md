@@ -47,6 +47,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - Work branches are pushed and their pull requests into `orbit` opened without asking, once every check passes; PR titles are checked by the guard. Tags, releases, settings and merges still need the owner.
 
 ### Fixed
+- Design canvas, Prototype: every breadcrumb level opens its page or is plain text, and the caret on the current crumb opens C22's sibling pages menu (one overlay at a time, Esc closes it); C22 takes `targets`, `siblings`, `open`, `onMenu` and `onPick` (BUG-143).
+- Design canvas, app manage view (C17, S15, Prototype): the menu and dock switches flip and the menu and dock app selector follow them; Run checks, Check page and Test connections show a running state; a check's fix (C18) is a button only where it has a target. The click test also sees switches (BUG-144).
 - Design canvas, Apps and Bookmarks (C12, C13, C08, S11, S12, Prototype): both search fields filter by name, "Open" shows the home page of the app, and "Read the manifest draft" links to S13. The click test can type into search fields (BUG-146).
 - The agent guard test passes on macOS, where the temp folder is a symlink.
 - The Grafana preview reports Grafana's real version instead of 10.2.0, and the seam check fails when a Grafana update forgets to raise it.

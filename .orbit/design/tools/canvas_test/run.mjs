@@ -81,7 +81,7 @@ function snapshot(doc) {
     for (const c of node.childNodes) {
       if (c.nodeType === 3) out.push(c.data);
       else if (c.nodeType === 1 && !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(c.tagName)) {
-        for (const a of ['aria-expanded', 'aria-pressed', 'aria-selected', 'aria-current']) {
+        for (const a of ['aria-expanded', 'aria-pressed', 'aria-checked', 'aria-selected', 'aria-current']) {
           if (c.hasAttribute(a)) out.push(`[${a}=${c.getAttribute(a)}]`);
         }
         walk(c);
