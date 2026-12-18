@@ -179,7 +179,7 @@ async function sweep() {
   reportErrors();
 }
 
-// A flow file: { "paths": [ { "name": "...", "do": [ "Button name", { "css": "selector" }, { "css": "selector", "type": "text" }, { "expect": "start" | "changed" } ] } ] }
+// A flow file: { "paths": [ { "name": "...", "do": [ "Button name", { "css": "selector" }, { "css": "selector", "type": "text" }, { "wait": 1000 }, { "expect": "start" | "changed" } ] } ] }
 async function flow() {
   let spec;
   try {
@@ -196,7 +196,8 @@ async function flow() {
     const startScreen = snapshot(doc);
     let problem = null;
     for (const [i, step] of path.do.entries()) {
-      if (step && step.expect) {
+      if (step && step.wait) await wait(step.wait);
+      else if (step && step.expect) {
         const now = snapshot(doc);
         if (step.expect === 'start' && now !== startScreen) problem = `step ${i + 1}: expected the first screen, got another one`;
         else if (step.expect === 'changed' && now === startScreen) problem = `step ${i + 1}: expected the screen to change, it did not`;

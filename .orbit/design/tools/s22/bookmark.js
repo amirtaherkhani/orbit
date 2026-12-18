@@ -6,7 +6,7 @@ constructor(props) { super(props); this.state = { filter: 'all', q: '', last: nu
 componentWillUnmount() { clearTimeout(this._t); }
 /*MOCK*/
 renderVals() {
-const p = this.props; const CAP = +p.limit || 6; const A = this.apps();
+const p = this.props; const CAP = +p.limit || 6; const A = this.liveApps(p.live);
 const id = A[p.app] ? p.app : 'management'; const app = A[id]; const pre = id + '/';
 const bm = (p.onToggle ? p.bm : this.state.bm || p.bm) || this.mockBookmarks(); const hidden = p.hidden || this.mockHidden();
 const ICONS = ['chart', 'doc', 'cube', 'list', 'clock', 'bell'];

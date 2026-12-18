@@ -21,9 +21,9 @@ s=s[:e]+hole('viewCrumb','false')+('<nav class="cb" aria-label="Breadcrumb"><but
 m3=d3.index('<main class="mn"'); e3=d3.index('>',m3)+1; dash=d3[e3:d3.index('</main>',m3)]  # S03's main has no breadcrumb of its own
 assert dash.count('<section')>=2,'S03 dashboard sample'
 VIEWS=(hole('vDash','false')+dash+'</sc-if>'
-       +hole('vApps','false')+mount('CmpAppsView','on-open="{{ openHome }}" on-manage="{{ manage }}" on-step="{{ step }}"',1100)+'</sc-if>'
-       +hole('vManage','false')+mount('CmpAppManage','app="{{ viewApp }}" bm="{{ bm }}" on-toggle="{{ toggleBm }}" off="{{ appOff }}" on-show="{{ toggleAppOff }}"',1000)+'</sc-if>'
-       +hole('vLife','false')+mount('CmpLifecycle','mode="{{ lcMode }}"',1600)+'</sc-if>'
+       +hole('vApps','false')+mount('CmpAppsView','live="{{ live }}" on-open="{{ openHome }}" on-manage="{{ manage }}" on-step="{{ step }}"',1100)+'</sc-if>'
+       +hole('vManage','false')+mount('CmpAppManage','live="{{ live }}" app="{{ viewApp }}" bm="{{ bm }}" on-toggle="{{ toggleBm }}" off="{{ appOff }}" on-show="{{ toggleAppOff }}"',1000)+'</sc-if>'
+       +hole('vLife','false')+mount('CmpLifecycle','mode="{{ lcMode }}" on-enable="{{ enableApp }}"',1600)+'</sc-if>'
        +hole('vBm','false')+mount('CmpDockPages','on-open="{{ openHome }}" bm="{{ bm }}" hidden="{{ hidden }}" on-toggle="{{ toggleBm }}" on-toggle-dock="{{ toggleHidden }}"',560)+'</sc-if>')
 k=s.index('</main>'); s=s[:k]+VIEWS+s[k:]
 # 2. The dock routes: its items open views, the app button opens C05 AppSwitcher, whose Apps row opens the Apps page
@@ -32,6 +32,9 @@ one('on-apps="{{ toggleSwitcher }}" on-pick-app="{{ pickApp }}" on-key="{{ sheet
 # the dock stays at the bottom centre of the window on every view, also on views taller than the board (owner, 2026-11-22)
 one('<div class="dkh"><dc-import name="CmpDock"','<div class="s23dk"><dc-import name="CmpDock"')  # S22's host div (lc_compose) becomes S23's
 # the Orbit logo is the Home link, as Grafana's HomeLogo: from every view it opens Home and closes every overlay (DES-131)
+# an app enabled in the lifecycle view shows in the menu and the dock (DES-145)
+one('<dc-import name="CmpMenuSheet"','<dc-import name="CmpMenuSheet" live="{{ live }}"')
+one('<dc-import name="CmpDock"','<dc-import name="CmpDock" live="{{ live }}"')
 # C17's switches take the app out of the menu's Apps list and the dock app selector (BUG-144)
 one('on-pick-app="{{ pickApp }}" on-toggle="{{ toggleBm }}"','on-pick-app="{{ pickApp }}" app-off="{{ appOff }}" on-toggle="{{ toggleBm }}"')
 one('on-apps-page="{{ appsPage }}" on-pick-app="{{ pickApp }}" on-navigate','app-off="{{ appOff }}" on-apps-page="{{ appsPage }}" on-pick-app="{{ pickApp }}" on-navigate')

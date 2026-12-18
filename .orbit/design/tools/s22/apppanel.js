@@ -5,7 +5,7 @@ constructor(props) { super(props); this.state = {}; }
 /*MOCK*/
 renderVals() {
 /*STATUS*/
-const p = this.props; const A = this.apps(); const id = A[p.app] && A[p.app].lc ? p.app : 'maintenance'; const a = A[id]; const lc = a.lc;
+const p = this.props; const A = this.liveApps(p.live); const id = A[p.app] && A[p.app].lc ? p.app : 'maintenance'; const a = A[id]; const lc = a.lc;
 const on = lc.st === 'enabled'; const step = on ? 7 : lc.step; const base = '/a/acme-' + id + '-app';
 const subsOf = (g) => (g.groups ? [].concat(...g.groups.map((x) => x.subs)) : g.subs);
 const first = a.pages.find((g) => subsOf(g).length); const open = this.state.app === id ? this.state.open : (first ? first.id : null);

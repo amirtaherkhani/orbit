@@ -11,7 +11,7 @@ runKey(k) { this.setState({ run: Object.assign({}, this.state.run, { [k]: 'busy'
   setTimeout(() => this.setState({ run: Object.assign({}, this.state.run, { [k]: 'done' }) }), 900); }
 /*MOCK*/
 renderVals() {
-const p = this.props; const st = this.state; const A = this.apps(); const id = A[p.app] && A[p.app].lc && A[p.app].lc.manage ? p.app : 'management';
+const p = this.props; const st = this.state; const A = this.liveApps(p.live); const id = A[p.app] && A[p.app].lc && A[p.app].lc.manage ? p.app : 'management';
 const a = A[id]; const lc = a.lc; const m = lc.manage;
 const bm = (p.onToggle ? p.bm : st.bm || p.bm) || this.mockBookmarks();
 const flip = (k) => (p.onToggle ? p.onToggle(k) : this.setState({ bm: Object.assign({}, bm, { [k]: !bm[k] }) }));
@@ -27,7 +27,7 @@ on, off: !on, bkCls: on ? 'bd s-ad pt' : 'bd s-av pt', bkStr: on ? 'true' : 'fal
 bkTitle: on ? 'Bookmarked. Select to remove the bookmark' : 'Not bookmarked. Select to bookmark', toggle: () => flip(k) }; };
 const nBm = a.pages.filter((g) => bm[id + '/' + g.n]).length; const warns = m.checks.filter((c) => c.st === 'warn').length;
 const order = ['overview', 'pages', 'access', 'data', 'check'];  // the tabs of C23 PageHeader, in order
-const v = { id, name: a.name, appId: 'acme-' + id + '-app', ver: lc.v, st: lc.st, m, ac: a.ac, bg: a.bg, hdSub: 'acme-' + id + '-app · v' + lc.v + ' ·', hdSince: '· since ' + m.since, nWarn: warns || '',
+const v = { live: p.live, id, name: a.name, appId: 'acme-' + id + '-app', ver: lc.v, st: lc.st, m, ac: a.ac, bg: a.bg, hdSub: 'acme-' + id + '-app · v' + lc.v + ' ·', hdSince: '· since ' + m.since, nWarn: warns || '',
 hdTab: String(order.indexOf(st.tab) + 1), hdGo: (i) => this.setState({ tab: order[i - 1] }), swatch: 'background:' + a.ac, nPages: a.pages.length,
 tile32: tile(32, 8), tile22: tile(22, 6), p0: slot(a.pages[0], 0), p1: slot(a.pages[1], 1), p2: slot(a.pages[2], 2),
 swMenu: off['menu/' + id] ? 'false' : 'true', swDock: off['dock/' + id] ? 'false' : 'true', flipMenu: () => show('menu'), flipDock: () => show('dock'),

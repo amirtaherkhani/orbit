@@ -158,8 +158,8 @@ put('CmpAppManage', SECTION, mount(dict(
     ' tab="{{ hdTab }}" on-tab="{{ hdGo }}"'))
 put('CmpLifecycle', SECTION,
     mount(dict(title='Quality', sub='acme-quality-app · v1.0.1 ·', status='review', sub2='· Step 2 of 6: Review', icon='quality', ac='#73bf69', bg='#1b2a1d', acts=[UNI, SET])),
-    mount(dict(title='Energy', sub='acme-energy-app · v0.2.0 ·', status='setupwip', sub2='· Step 3 of 6: Setup', icon='energy', ac='#f2cc0c', bg='#2b2710', acts=[UNI, SET])),
-    mount(dict(title='Maintenance', sub='acme-maintenance-app · v0.4.0 ·', status='review', upd='from v0.3.2', sub2='· Step 2 of 6: Review', icon='maintenance', ac='#5794f2', bg='#17233b', acts=[UNI, DIS, SET, OPEN])))
+    mount(dict(title='Energy', sub='acme-energy-app · v0.2.0 ·', status='{{ suSt }}', sub2='{{ suSub2 }}', icon='energy', ac='{{ suAc }}', bg='{{ suBg }}', acts=[UNI, SET])),
+    mount(dict(title='Maintenance', sub='acme-maintenance-app · v0.4.0 ·', status='{{ upSt }}', upd='from v0.3.2', sub2='{{ upSub2 }}', icon='maintenance', ac='#5794f2', bg='#17233b', acts=[UNI, DIS, SET, OPEN])))
 put('CmpAppsView', r'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;width:100%"><div><h2.*?</div><div.*?</div></div>',
     mount(dict(title='Apps', sub='Apps installed in this Grafana, for Main Org. An app is initialized, reviewed, set up, validated and migrated before it is enabled. You see the actions you are allowed to take.',
                acts=[('Check for updates', '', 'refresh')])), wrap='<div style="width:100%">{}</div>')

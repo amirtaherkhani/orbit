@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ## [Unreleased]
 
 ### Added
+- Design canvas: the Prototype takes the Energy app from "Continue setup" to Enabled: the setup controls, "Save and validate", "Enable and migrate" and the steps after an update work, and the enabled app shows on Apps, in the menu and in the dock (DES-145).
 - Design canvas: the "New" badge is C15 StatusChip `kind="new"` on every board; the six boards that drew their own badge (C05, C06, C10, C11, R09, R10) now mount it (DES-19).
 - Board click test `.orbit/design/tools/canvas_test/run.mjs` (Node, jsdom): `sweep` reports which controls on a board work, which do nothing and any runtime errors; `flow` runs named click paths and fails when one breaks, starting with the Prototype's logo-returns-Home paths. The Design runtime stays out of the repository (local cache), so there is no CI job (OPS-134).
 - `orbit-artifacts-sync` skill: every sync or publish compares the live claude.ai version with `artifacts.json`, and every new live version, a rename included, is recorded in the same pull request (AI-137).
