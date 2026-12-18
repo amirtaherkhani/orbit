@@ -429,6 +429,8 @@ this.setState({ view, viewApp: id || this.state.viewApp, lcMode: st === 'setupwi
 // a bookmark just added lands in the dock with a short animation (S20)
 toggleBm(k) { const on = !this.state.bm[k]; this.setState({ bm: Object.assign({}, this.state.bm, { [k]: on }), fresh: on ? k : null });
 clearTimeout(this.freshTimer); if (on) this.freshTimer = setTimeout(() => this.setState({ fresh: null }), 1300); }
+// Open on Apps and Bookmarks (BUG-146): the app becomes the current one, at its home page. Monitoring's home is Home itself.
+openHome(id) { const a = this.liveApps(this.state.live)[id]; this.setState({ app: id }); if (id === 'monitoring') this.go('home'); else this.openPage(id, a.home); }
 pickApp(id) {
 if (id === this.state.app) { this.setState({ apps: false }); return; }
 clearTimeout(this.loadTimer);
@@ -465,7 +467,7 @@ viewCrumb: { dashboard: 'Dashboards', apps: 'Apps', manage: 'Apps', lifecycle: '
 // the dock's bookmarks open their page and Alerting opens Grafana's Alerting page, from every view
 navigate: (k, b) => (k === 'bookmark' && b ? this.openPage(b.app, b.page, b.sub) : k === 'alerting' ? this.openPage('monitoring', 'Alerting')
 : this.go({ home: 'home', dashboards: 'dashboard', starred: 'dashboard', bookmarks: 'bookmarks' }[k] || 'home')), appsPage: () => this.go('apps'), goHome: () => this.go('home'),
-live: this.state.live, enableApp: (id, look) => this.setState({ live: Object.assign({}, this.state.live, { [id]: look }) }), manage: (id) => this.go('manage', id), step: (id) => this.go('lifecycle', id), toggleSwitcher: () => this.toggleSwitcher()
+live: this.state.live, enableApp: (id, look) => this.setState({ live: Object.assign({}, this.state.live, { [id]: look }) }), openHome: (id) => this.openHome(id), manage: (id) => this.go('manage', id), step: (id) => this.go('lifecycle', id), toggleSwitcher: () => this.toggleSwitcher()
 };
 }
 }
