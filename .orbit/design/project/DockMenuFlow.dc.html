@@ -226,7 +226,7 @@ kbd{font:500 12px/18px 'Inter','Helvetica','Arial',sans-serif;padding:2px 6px;bo
 <div class="a"><dc-import name="CmpAppShell" part="banner" hint-size="1440px,260px"></dc-import><div class="s">
 <dc-import name="CmpTopBar" hint-size="1412px,64px"></dc-import>
 <div class="r">
-<main class="mn" style="{{ mnStyle }}"><div class="bcr"><dc-import name="CmpBreadcrumb" app="{{ bcApp }}" icon="{{ bcIcon }}" ac="{{ bcAc }}" bg="{{ bcBg }}" c1="{{ bc1 }}" c2="{{ bc2 }}" c3="{{ bc3 }}" c4="{{ bc4 }}" menu="{{ bcMenu }}" on-navigate="{{ crumbGo }}" hint-size="760px,36px"></dc-import></div><sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<main class="mn" style="{{ mnStyle }}"><div class="bcr"><dc-import name="CmpBreadcrumb" app="{{ bcApp }}" icon="{{ bcIcon }}" ac="{{ bcAc }}" bg="{{ bcBg }}" c1="{{ bc1 }}" c2="{{ bc2 }}" c3="{{ bc3 }}" c4="{{ bc4 }}" menu="{{ bcMenu }}" targets="{{ bcTargets }}" siblings="{{ bcSibs }}" open="{{ bcOpen }}" on-navigate="{{ crumbGo }}" on-menu="{{ bcMenuSet }}" on-pick="{{ bcPick }}" hint-size="760px,36px"></dc-import></div><sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
 <section class="pn" style="grid-column:span 12;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:26px"><h2 style="margin:0;font:400 28px/32px 'Inter','Helvetica','Arial',sans-serif;color:#eceef1">Welcome to Grafana</h2><span style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><span style="font-size:20px;color:#eceef1">Need help?</span><button type="button" class="lk">Documentation<span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:12px;height:12px;vertical-align:-1px;margin-left:5px" aria-hidden="true"><dc-import name="CmpIcon" icon="external-link-alt" size="xs" hint-size="12px,12px"></dc-import></span></button><button type="button" class="lk">Tutorials<span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:12px;height:12px;vertical-align:-1px;margin-left:5px" aria-hidden="true"><dc-import name="CmpIcon" icon="external-link-alt" size="xs" hint-size="12px,12px"></dc-import></span></button><button type="button" class="lk">Community<span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:12px;height:12px;vertical-align:-1px;margin-left:5px" aria-hidden="true"><dc-import name="CmpIcon" icon="external-link-alt" size="xs" hint-size="12px,12px"></dc-import></span></button><button type="button" class="lk">Public Slack<span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:12px;height:12px;vertical-align:-1px;margin-left:5px" aria-hidden="true"><dc-import name="CmpIcon" icon="external-link-alt" size="xs" hint-size="12px,12px"></dc-import></span></button></span></section>
 <section class="pn" style="grid-column:span 6"><div class="pt">Dashboards</div><div class="hd">Starred dashboards</div><div class="hd" style="margin-top:14px">Recently viewed dashboards</div><div class="rw2"><span><div>Node Exporter / USE Method / Cluster</div><div class="mu">Platform</div></span><button type="button" aria-label="Star dashboard" style="color:#c9cdd3"><span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:16px;height:16px;vertical-align:-3px" aria-hidden="true"><dc-import name="CmpIcon" icon="star" size="md" hint-size="16px,16px"></dc-import></span></button></div><div class="rw2"><span><div>Platform / PostgreSQL server</div><div class="mu">Platform</div></span><button type="button" aria-label="Star dashboard" style="color:#c9cdd3"><span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:16px;height:16px;vertical-align:-3px" aria-hidden="true"><dc-import name="CmpIcon" icon="star" size="md" hint-size="16px,16px"></dc-import></span></button></div><div class="rw2"><span><div>Kubernetes / Compute Resources / Cluster</div><div class="mu">Platform</div></span><button type="button" aria-label="Star dashboard" style="color:#c9cdd3"><span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:16px;height:16px;vertical-align:-3px" aria-hidden="true"><dc-import name="CmpIcon" icon="star" size="md" hint-size="16px,16px"></dc-import></span></button></div><div class="rw2"><span><div>Kubernetes / Networking / Pod</div><div class="mu">Platform</div></span><button type="button" aria-label="Star dashboard" style="color:#c9cdd3"><span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:16px;height:16px;vertical-align:-3px" aria-hidden="true"><dc-import name="CmpIcon" icon="star" size="md" hint-size="16px,16px"></dc-import></span></button></div><div class="rw2"><span><div>Kubernetes / Compute Resources / Nodes Overview</div><div class="mu">Platform</div></span><button type="button" aria-label="Star dashboard" style="color:#c9cdd3"><span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:16px;height:16px;vertical-align:-3px" aria-hidden="true"><dc-import name="CmpIcon" icon="star" size="md" hint-size="16px,16px"></dc-import></span></button></div><div class="rw2"><span><div>Grafana Overview</div><div class="mu">Platform</div></span><button type="button" aria-label="Star dashboard" style="color:#c9cdd3"><span class="oic i gf" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:16px;height:16px;vertical-align:-3px" aria-hidden="true"><dc-import name="CmpIcon" icon="star" size="md" hint-size="16px,16px"></dc-import></span></button></div></section>
 <section class="pn" style="grid-column:span 6"><div class="pt">Latest from the blog</div><div style="display:flex;gap:14px;padding:12px 0;border-top:1px solid rgba(204,204,220,.12)"><div style="width:96px;height:56px;border-radius:6px;flex:none;background:linear-gradient(135deg,#f2a03a,#e8643a)"></div><div><div class="mu">Oct 29</div><button type="button" class="lk" style="text-align:left">Grafana 13.3 release: cross-dashboard variables, Notebooks and a UI refresh</button></div></div><div style="display:flex;gap:14px;padding:12px 0;border-top:1px solid rgba(204,204,220,.12)"><div style="width:96px;height:56px;border-radius:6px;flex:none;background:linear-gradient(135deg,#2a1f3d,#5a2d4a)"></div><div><div class="mu">Oct 28</div><button type="button" class="lk" style="text-align:left">o11y-bench joins the Fireworks Specialized Intelligence Index</button></div></div><div style="display:flex;gap:14px;padding:12px 0;border-top:1px solid rgba(204,204,220,.12)"><div style="width:96px;height:56px;border-radius:6px;flex:none;background:linear-gradient(135deg,#10162b,#243055)"></div><div><div class="mu">Oct 27</div><button type="button" class="lk" style="text-align:left">Agent Observability FAQ: monitoring and improving AI agents</button></div></div></section></sc-if><sc-if value="{{ isPage }}" hint-placeholder-val="{{ false }}"><section class="pn" style="grid-column:span 12"><div class="pt">{{ openedTitle }}</div><div class="s22p"><span>Grafana content for {{ openedDesc }}</span></div></section></sc-if></main><sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}"><div class="s22s" aria-hidden="true" onClick="{{ closeMenu }}"></div><dc-import name="CmpMenuSheet" anchored="true" app="{{ app }}" bm="{{ bm }}" loading="{{ loading }}" viewer="{{ viewer }}" apps-open="{{ appsOpen }}" on-pick-app="{{ pickApp }}" on-toggle="{{ toggleBm }}" on-open="{{ openPage }}" on-close="{{ closeMenu }}" on-toggle-apps="{{ toggleApps }}" hint-size="1080px,470px"></dc-import></sc-if>
@@ -239,7 +239,7 @@ class Component extends DCLogic {
 // The prototype (S23) also routes views in place: home, dashboard, apps, manage, lifecycle, bookmarks, page (an opened menu page).
 constructor(props) {
 super(props);
-this.state = { viewer: false, menu: false, apps: false, opened: null, app: 'monitoring', loading: false, bm: this.mockBookmarks(), hidden: this.mockHidden(), live: {}, adding: false, fresh: null };
+this.state = { viewer: false, menu: false, apps: false, opened: null, app: 'monitoring', loading: false, bm: this.mockBookmarks(), hidden: this.mockHidden(), appOff: {}, live: {}, adding: false, fresh: null };
 Object.assign(this.state, { view: 'home', viewApp: 'management', lcMode: 'review', switcher: false });
 }
 componentWillUnmount() { clearTimeout(this.loadTimer); clearTimeout(this.freshTimer); }
@@ -372,18 +372,20 @@ focusEl(id, alt) {
 if (typeof document === 'undefined') return;
 setTimeout(() => { const el = document.getElementById(id) || (alt && document.getElementById(alt)); if (el) el.focus(); }, 0);
 }
-openMenu() { this.setState({ menu: true, apps: false, adding: false, switcher: false }); this.focusEl('ms-t0', 'ms-rsw'); }
+openMenu() { this.setState({ menu: true, apps: false, adding: false, switcher: false, sib: false }); this.focusEl('ms-t0', 'ms-rsw'); }
 closeMenu() { this.setState({ menu: false, apps: false }); this.focusEl('s22-menu'); }
-openPage(app, page, sub) { this.setState({ menu: false, apps: false, switcher: false, opened: { app, page, sub }, view: 'page' }); this.focusEl('s22-menu'); }
-toggleApps() { const { menu, apps } = this.state; this.setState({ menu: true, apps: menu ? !apps : true, adding: false }); }
+openPage(app, page, sub) { this.setState({ menu: false, apps: false, switcher: false, sib: false, opened: { app, page, sub }, view: 'page' }); this.focusEl('s22-menu'); }
+toggleApps() { const { menu, apps } = this.state; this.setState({ menu: true, apps: menu ? !apps : true, adding: false, sib: false }); }
 // "Show in the dock" (S11): a hidden bookmark stays in Bookmarks and the menu, not in the dock
+// C17's switches (BUG-144): menu/<app> and dock/<app> off take the app out of the menu's Apps list and the dock app selector
+toggleAppOff(k) { this.setState({ appOff: Object.assign({}, this.state.appOff, { [k]: !this.state.appOff[k] }) }); }
 toggleHidden(k) { this.setState({ hidden: Object.assign({}, this.state.hidden, { [k]: !this.state.hidden[k] }) }); }
-toggleAdd() { this.setState({ adding: !this.state.adding, menu: false, apps: false, switcher: false }); }
+toggleAdd() { this.setState({ adding: !this.state.adding, menu: false, apps: false, switcher: false, sib: false }); }
 // the dock's app button opens C05 AppSwitcher (S06), whose Apps row opens the Apps page
-toggleSwitcher() { this.setState({ switcher: !this.state.switcher, menu: false, apps: false, adding: false }); }
+toggleSwitcher() { this.setState({ switcher: !this.state.switcher, menu: false, apps: false, adding: false, sib: false }); }
 // one view at a time; opening a view closes every overlay. A lifecycle view opens on the step the app's status needs.
 go(view, id) { const A = this.liveApps(this.state.live); const st = id && A[id] && A[id].lc ? A[id].lc.st : '';
-this.setState({ view, viewApp: id || this.state.viewApp, lcMode: st === 'setupwip' || st === 'setup' ? 'setup' : 'review', menu: false, apps: false, adding: false, switcher: false, opened: null }); }
+this.setState({ view, viewApp: id || this.state.viewApp, lcMode: st === 'setupwip' || st === 'setup' ? 'setup' : 'review', menu: false, apps: false, adding: false, switcher: false, sib: false, opened: null }); }
 // a bookmark just added lands in the dock with a short animation (S20)
 toggleBm(k) { const on = !this.state.bm[k]; this.setState({ bm: Object.assign({}, this.state.bm, { [k]: on }), fresh: on ? k : null });
 clearTimeout(this.freshTimer); if (on) this.freshTimer = setTimeout(() => this.setState({ fresh: null }), 1300); }
@@ -399,18 +401,25 @@ crumbs(A) {
 const { view, opened, viewApp, lcMode } = this.state;
 const mon = { bcApp: 'Monitoring', bcIcon: 'monitoring', bcAc: '#eceef1', bcBg: '#2a2e35' };
 const adm = { bcApp: 'Administration', bcIcon: 'administration', bcAc: '#eceef1', bcBg: '#2a2e35' };
-const t = (who, c, go) => Object.assign({ bc1: '', bc2: '', bc3: '', bc4: '', bcMenu: false }, who, c, { crumbGo: (i) => { if (go[i]) go[i](); } });
+// Every level has a page or is plain text (BUG-143); the caret lists the pages next to the current one (R11), and
+// its menu is one more overlay of the page, so opening it closes the others (sib).
+const t = (who, c, go, sibs, pick) => Object.assign({ bc1: '', bc2: '', bc3: '', bc4: '', bcMenu: !!sibs }, who, c, {
+  crumbGo: (i) => { if (go[i]) go[i](); }, bcTargets: Object.keys(go).filter((k) => go[k]).join(','), bcSibs: (sibs || []).join('|'), bcOpen: !!(sibs && this.state.sib),
+  bcMenuSet: (o) => this.setState({ sib: o, menu: false, apps: false, adding: false, switcher: false }), bcPick: pick || (() => {}) });
 const home = () => this.go('home'); const apps = () => this.go('apps');
+const names = (ps) => ps.reduce((r, x) => r.concat(x.groups ? x.groups.reduce((g, y) => g.concat(y.subs), []) : [x]), []).map((x) => x.n);
 if (view === 'page' && opened) { const a = A[opened.app]; const isMon = opened.app === 'monitoring';
+  const pg = a.pages.find((x) => x.n === opened.page); const subs = opened.sub && pg ? names(pg.subs || pg.groups || []) : null;
   return t(isMon ? mon : { bcApp: a.name, bcIcon: 'letter', bcAc: a.ac, bcBg: a.bg }, { bc1: opened.page, bc2: opened.sub || '' },
-    { 0: isMon ? home : null, 1: opened.sub ? () => this.openPage(opened.app, opened.page) : null }); }
-if (view === 'dashboard') return t(mon, { bc1: 'Dashboards', bc2: 'Platform', bc3: 'Kubernetes / Compute Resources / Cluster', bcMenu: true }, { 0: home });
+    { 0: isMon ? home : () => this.openPage(opened.app, a.pages[0].n), 1: opened.sub ? () => this.openPage(opened.app, opened.page) : null },
+    subs || a.pages.map((x) => x.n), (n) => (subs ? this.openPage(opened.app, opened.page, n) : this.openPage(opened.app, n))); }
+if (view === 'dashboard') return t(mon, { bc1: 'Dashboards', bc2: 'Platform', bc3: 'Kubernetes / Compute Resources / Cluster' }, { 0: home, 1: () => this.openPage('monitoring', 'Dashboards') });
 if (view === 'bookmarks') return t(mon, { bc1: 'Bookmarks' }, { 0: home });
 if (view === 'apps') return t(adm, { bc1: 'Plugins and data', bc2: 'Apps' }, {});
 if (view === 'manage' || view === 'lifecycle') { const n = A[viewApp] ? A[viewApp].name : '';
   return t(adm, { bc1: 'Plugins and data', bc2: 'Apps', bc3: n, bc4: view === 'lifecycle' ? (lcMode === 'setup' ? 'Setup' : 'Review') : '' },
     { 2: apps, 3: view === 'lifecycle' ? () => this.go('manage', viewApp) : null }); }
-return t(mon, { bc1: 'Home', bcMenu: true }, {});
+return t(mon, { bc1: 'Home' }, {}, ['Home'].concat(A.monitoring.pages.map((x) => x.n)), (n) => this.openPage('monitoring', n));
 }
 renderVals() {
 const A = this.liveApps(this.state.live); const { viewer, menu, apps, opened, app, loading, bm, hidden, adding, fresh, view, viewApp, lcMode, switcher } = this.state; const cur = A[app]; const bc = this.crumbs(A);
@@ -425,7 +434,7 @@ dockBms.forEach((b) => { if (DK.indexOf(b.icon) < 0) b.icon = 'list'; });
 const crumb = opened ? { a: A[opened.app].name, p: opened.page, s: opened.sub || '' } : { a: '', p: '', s: '' };
 const keyOf = (e) => (e && e.key) || '';
 return { ...bc,
-app, bm, hidden, loading, viewer, toggleHidden: (k) => this.toggleHidden(k), appsOpen: apps, menuOpen: menu,
+app, bm, hidden, loading, viewer, toggleHidden: (k) => this.toggleHidden(k), appOff: this.state.appOff, toggleAppOff: (k) => this.toggleAppOff(k), appsOpen: apps, menuOpen: menu,
 dockApp: { id: app, name: cur.name, icon: cur.icon, ac: cur.ac, bg: cur.bg }, dockBms, dockOverlay: menu ? 'menu' : adding ? 'bookmark' : switcher ? 'apps' : 'none',
 pickApp: (id) => this.pickApp(id), toggleBm: (k) => this.toggleBm(k), toggleAdd: () => this.toggleAdd(),
 openPage: (a, p, s) => this.openPage(a, p, s), closeMenu: () => this.closeMenu(), toggleApps: () => this.toggleApps(),

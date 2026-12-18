@@ -22,7 +22,7 @@ m3=d3.index('<main class="mn"'); e3=d3.index('>',m3)+1; dash=d3[e3:d3.index('</m
 assert dash.count('<section')>=2,'S03 dashboard sample'
 VIEWS=(hole('vDash','false')+dash+'</sc-if>'
        +hole('vApps','false')+mount('CmpAppsView','live="{{ live }}" on-manage="{{ manage }}" on-step="{{ step }}"',1100)+'</sc-if>'
-       +hole('vManage','false')+mount('CmpAppManage','live="{{ live }}" app="{{ viewApp }}" bm="{{ bm }}" on-toggle="{{ toggleBm }}"',1000)+'</sc-if>'
+       +hole('vManage','false')+mount('CmpAppManage','live="{{ live }}" app="{{ viewApp }}" bm="{{ bm }}" on-toggle="{{ toggleBm }}" off="{{ appOff }}" on-show="{{ toggleAppOff }}"',1000)+'</sc-if>'
        +hole('vLife','false')+mount('CmpLifecycle','mode="{{ lcMode }}" on-enable="{{ enableApp }}"',1600)+'</sc-if>'
        +hole('vBm','false')+mount('CmpDockPages','bm="{{ bm }}" hidden="{{ hidden }}" on-toggle="{{ toggleBm }}" on-toggle-dock="{{ toggleHidden }}"',560)+'</sc-if>')
 k=s.index('</main>'); s=s[:k]+VIEWS+s[k:]
@@ -35,6 +35,9 @@ one('<div class="dkh"><dc-import name="CmpDock"','<div class="s23dk"><dc-import 
 # an app enabled in the lifecycle view shows in the menu and the dock (DES-145)
 one('<dc-import name="CmpMenuSheet"','<dc-import name="CmpMenuSheet" live="{{ live }}"')
 one('<dc-import name="CmpDock"','<dc-import name="CmpDock" live="{{ live }}"')
+# C17's switches take the app out of the menu's Apps list and the dock app selector (BUG-144)
+one('on-pick-app="{{ pickApp }}" on-toggle="{{ toggleBm }}"','on-pick-app="{{ pickApp }}" app-off="{{ appOff }}" on-toggle="{{ toggleBm }}"')
+one('on-apps-page="{{ appsPage }}" on-pick-app="{{ pickApp }}" on-navigate','app-off="{{ appOff }}" on-apps-page="{{ appsPage }}" on-pick-app="{{ pickApp }}" on-navigate')
 one('<dc-import name="CmpTopBar" hint-size="1412px,64px">','<dc-import name="CmpTopBar" on-home="{{ goHome }}" hint-size="1412px,64px">')
 # 3. Title, stylesheet (S22's, plus the rules of the screens whose views it shows: S03, S11, S12, S15, S16, S18, S21), logic
 s=re.sub(r'<title>[^<]*</title>','<title>Prototype</title>',s,count=1)

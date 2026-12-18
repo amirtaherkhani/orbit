@@ -396,18 +396,18 @@ focusEl(id, alt) {
 if (typeof document === 'undefined') return;
 setTimeout(() => { const el = document.getElementById(id) || (alt && document.getElementById(alt)); if (el) el.focus(); }, 0);
 }
-openMenu() { this.setState({ menu: true, apps: false, adding: false, switcher: false }); this.focusEl('ms-t0', 'ms-rsw'); }
+openMenu() { this.setState({ menu: true, apps: false, adding: false, switcher: false, sib: false }); this.focusEl('ms-t0', 'ms-rsw'); }
 closeMenu() { this.setState({ menu: false, apps: false }); this.focusEl('s22-menu'); }
-openPage(app, page, sub) { this.setState({ menu: false, apps: false, switcher: false, opened: { app, page, sub }, view: 'page' }); this.focusEl('s22-menu'); }
-toggleApps() { const { menu, apps } = this.state; this.setState({ menu: true, apps: menu ? !apps : true, adding: false }); }
+openPage(app, page, sub) { this.setState({ menu: false, apps: false, switcher: false, sib: false, opened: { app, page, sub }, view: 'page' }); this.focusEl('s22-menu'); }
+toggleApps() { const { menu, apps } = this.state; this.setState({ menu: true, apps: menu ? !apps : true, adding: false, sib: false }); }
 // "Show in the dock" (S11): a hidden bookmark stays in Bookmarks and the menu, not in the dock
 toggleHidden(k) { this.setState({ hidden: Object.assign({}, this.state.hidden, { [k]: !this.state.hidden[k] }) }); }
-toggleAdd() { this.setState({ adding: !this.state.adding, menu: false, apps: false, switcher: false }); }
+toggleAdd() { this.setState({ adding: !this.state.adding, menu: false, apps: false, switcher: false, sib: false }); }
 // the dock's app button opens C05 AppSwitcher (S06), whose Apps row opens the Apps page
-toggleSwitcher() { this.setState({ switcher: !this.state.switcher, menu: false, apps: false, adding: false }); }
+toggleSwitcher() { this.setState({ switcher: !this.state.switcher, menu: false, apps: false, adding: false, sib: false }); }
 // one view at a time; opening a view closes every overlay. A lifecycle view opens on the step the app's status needs.
 go(view, id) { const A = this.apps(); const st = id && A[id] && A[id].lc ? A[id].lc.st : '';
-this.setState({ view, viewApp: id || this.state.viewApp, lcMode: st === 'setupwip' || st === 'setup' ? 'setup' : 'review', menu: false, apps: false, adding: false, switcher: false, opened: null }); }
+this.setState({ view, viewApp: id || this.state.viewApp, lcMode: st === 'setupwip' || st === 'setup' ? 'setup' : 'review', menu: false, apps: false, adding: false, switcher: false, sib: false, opened: null }); }
 // a bookmark just added lands in the dock with a short animation (S20)
 toggleBm(k) { const on = !this.state.bm[k]; this.setState({ bm: Object.assign({}, this.state.bm, { [k]: on }), fresh: on ? k : null });
 clearTimeout(this.freshTimer); if (on) this.freshTimer = setTimeout(() => this.setState({ fresh: null }), 1300); }

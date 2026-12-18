@@ -41,7 +41,7 @@ return icon({ id: 'ms-t' + i, label, desc, vars, canBk: true, cls: i === focus ?
 bk: on, notBk: !on, bkCls: on ? 'mzbk on' : 'mzbk', bkPressed: on ? 'true' : 'false', bkLabel: (on ? 'Remove ' : 'Add ') + label + (on ? ' from bookmarks' : ' to bookmarks'),
 focus: () => { if (focus !== i) this.setState({ focus: i }); }, open: () => open(label), toggleBk: () => flip(k) }, ic); });
 const piFlags = {}; if (pg) ICONS.forEach((k) => { piFlags['pi_' + k] = pg.ic === k; });
-const appList = Object.keys(A).filter((id) => A[id].inSelector !== false).map((id) => withIcon({ name: A[id].name, sub: A[id].sub, initial: A[id].name[0], isNew: !!A[id].isNew, isSel: id === app,
+const appList = Object.keys(A).filter((id) => A[id].inSelector !== false && !(p.appOff || {})['menu/' + id]).map((id) => withIcon({ name: A[id].name, sub: A[id].sub, initial: A[id].name[0], isNew: !!A[id].isNew, isSel: id === app,
 cls: id === app ? 'mzo cur' : 'mzo', vars: '--bg:' + A[id].bg + ';--ac:' + A[id].ac, tileStyle: 'background:' + A[id].bg + ';color:' + A[id].ac, ckStyle: 'color:' + A[id].ac, pick: () => pickApp(id) }, A[id]));
 const ft = subs[focus];
 const hasPages = cur.pages.length > 0;

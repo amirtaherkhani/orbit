@@ -54,6 +54,10 @@ v = new Sheet({ page: 'Drilldown' }).renderVals(); assert.ok(v.tiles.length === 
 assert.ok(new Sheet({ appsOpen: true }).renderVals().open, 'a static screen can open the app list');
 
 // N10: an app with no pages yet says so; a viewer (mock role) gets no Continue setup and no Administration
+// BUG-144: C17's menu switch takes the app out of the menu's Apps list, and back
+{ const q = page(); const names = () => new Sheet({ appsOpen: true, appOff: q.v().appOff }).renderVals().apps.map((x) => x.name);
+  assert.ok(names().includes('Management')); q.v().toggleAppOff('menu/management'); assert.ok(!names().includes('Management'));
+  q.v().toggleAppOff('menu/management'); assert.ok(names().includes('Management')); }
 v = new Sheet({ app: 'energy' }).renderVals(); assert.ok(v.empty && !v.hasPages && v.canSetup && v.noIcon, 'Energy: no pages yet, letter tile');
 v = new Sheet({ app: 'energy', viewer: true }).renderVals(); assert.ok(v.cantSetup && !v.canSetup, 'Viewer: no Continue setup');
 v = new Sheet({ viewer: true }).renderVals(); assert.ok(!v.pages.some((x) => x.label === 'Administration'), 'Viewer: Administration is hidden');
@@ -116,7 +120,9 @@ assert.deepEqual([v.p0.who, v.p1.subs, v.p2.subs, v.p2.check], ['Viewer', 4, 'No
 assert.deepEqual([v.nPages, v.nWarn, v.hdTab, v.hdSub], [3, 1, '1', 'acme-management-app · v0.1.0 ·']);  // C23 PageHeader draws the tabs
 { const m2 = new MV({}); m2.renderVals().hdGo(5); const h = m2.renderVals(); assert.ok(h.hdTab === '5' && h.show_check && !h.show_overview, 'a C23 tab opens its panel'); }
 t = page(); const mw = new MV({ bm: t.v().bm, onToggle: t.v().toggleBm }); mw.renderVals().p2.toggle(); assert.ok(t.c.state.bm['management/3D view'], 'S15 writes the shared bookmarks');
-v = new CL({}).renderVals(); assert.deepEqual(v.sums.map((x) => x.text), ['4 passed', '1 warning', '0 failed']); assert.ok(v.summary && v.rows[4].hasFix && v.rows[4].cls === 'ck warn' && v.lastRun === 'Last run today 09:14' && v.runIcon);
+v = new CL({}).renderVals(); assert.deepEqual(v.sums.map((x) => x.text), ['4 passed', '1 warning', '0 failed']); assert.ok(v.summary && !v.rows[4].hasFix && v.rows[4].fixText && v.rows[4].cls === 'ck warn' && v.lastRun === 'Last run today 09:14' && v.runIcon);
+// BUG-144: a fix is a button only where the host can open it
+{ let got = ''; const w = new CL({ fixes: 'Show', onFix: (x) => { got = x; } }).renderVals().rows[4]; assert.ok(w.hasFix && !w.fixText); w.doFix(); assert.equal(got, 'Show'); }
 v = new CL({ checks: [{ st: 'fail', t: 'x', d: 'y' }] }).renderVals(); assert.ok(!v.summary && v.rows[0].icls === 'ci fail' && !v.rows[0].hasSrc);
 v = new VI({}).renderVals(); assert.ok(v.hasUpd && v.upd === '0.1.1' && v.prev === '0.0.9 → 0.1.0' && v.needs === '>=13.0.0 <14');
 // C20 AppLifecycleView in three modes; their check lists through C18 (S18 shows only the states that occur, with not-run rows)
