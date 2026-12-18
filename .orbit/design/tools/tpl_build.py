@@ -77,7 +77,7 @@ body=('<div style="grid-column:span 12;display:flex;flex-direction:column;gap:16
  '<div class="rg pgph" style="min-height:300px"><span class="pgl">Info panel · zone 6, no state actions</span><div class="pgph-t">About</div><div class="pgph-s" style="margin:6px 0 14px">Details, version, notes, who can act</div>'
  '<div class="rg" style="padding:12px;display:flex;flex-direction:column;gap:8px"><span class="pgl">Links</span><span class="pgph-btn sm" style="justify-content:center">Documentation</span><span class="pgph-btn sm" style="justify-content:center">Repository</span></div></div>'
  '</div>'
- '<div class="rg cu" style="height:80px;margin-top:auto;border-style:dotted"><span class="pgl">Dock clearance · about 80px (proposal)</span></div></div>')
+ '<div class="rg cu" style="height:80px;margin-top:auto;border-style:dotted"><span class="pgl">Bottom space for the dock · owned by the shell, about 75px plus a small gap</span></div></div>')
 s=s[:i]+body+s[j:]
 s=re.sub(r'<title>[^<]*</title>','<title>P07 · Page template: Detail with info panel</title>',s,count=1)
 s=s.replace('aria-current="page" aria-haspopup="menu" aria-expanded="false">Page title','aria-current="page" aria-haspopup="menu" aria-expanded="false">Object name',1)

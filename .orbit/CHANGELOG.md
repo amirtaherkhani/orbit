@@ -31,6 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - Design canvas: board S22 Menu flow (Home, Menu, Apps, Page with a state switcher), a flow link on S04, S06, S08, S11 and S20, and its row in R03; for review before any product code.
 - Design canvas: shared component boards C01–C20 mounted by every screen, board S23 · Prototype (the shell loads every view in place), and six canvas pages; for review before any product code.
 - Project files: architecture docs, design boards and builders, architecture map, guard scripts, agent rules and skills, CI workflows.
+- Design canvas: the decided frame on R01, R06 and P01 (top bar 64px, breadcrumb row 48px, places for the stock top-bar parts, bottom space for the dock owned by the shell) and the collapsed breadcrumb on C22 and R11 (OD5, OD6, OD7, OD36).
 
 ### Changed
 - Design canvas: the Orbit logo in the top bar (C02) opens Home, as Grafana's `HomeLogo` does; in the S23 Prototype it works from every view and closes any open menu or panel (DES-131).

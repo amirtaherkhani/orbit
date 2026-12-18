@@ -178,7 +178,7 @@
     "DockBookmarkAdd"
    ],
    "open": [
-    "Height: top bar 63 + breadcrumb 36 differs from Grafana’s 40 or 48 header; anything that measures the header must be checked (R06)",
+    "The screens still draw the breadcrumb row 36 high and without the new slots; the decided frame is on R06 (top bar 64, breadcrumb row 48, bottom space for the dock owned by the shell)",
     "Board format: a component cannot wrap content, so screens mount only the banner and get the frame rules from tools/lc_frame.py; in code AppShell renders both"
    ],
    "board": "CmpAppShell.dc.html"
@@ -225,7 +225,7 @@
     "UserMenu"
    ],
    "open": [
-    "Help, page actions, extensions, invite, sign in and assistant have no place yet (OD5, R06)"
+    "The icon group before Add (Help, Assistant, extensions, Invite user, feature control) is decided on R06 and not drawn on this board yet"
    ],
    "board": "CmpTopBar.dc.html"
   },
@@ -303,7 +303,7 @@
     "Crumb (36 high, chevron shape, a button or a link)",
     "Current crumb (light fill, aria-current=\"page\")",
     "Caret button on the current crumb (sibling menu)",
-    "Collapsed levels \"...\" (not on the board yet)"
+    "Collapsed levels \"...\": one button and a menu of the hidden levels; in code a small component of its own that plugs into AppBreadcrumb"
    ],
    "props": [
     "crumbs: { text, href }[] from buildBreadcrumbs (the board takes c1–c4 and links l1–l4)",
@@ -312,21 +312,24 @@
     "onNavigate(level): a crumb was chosen",
     "A crumb with no page is plain text, not a button (board: targets lists the levels that have a page)",
     "onMenu(open): the caret asks to open or close the sibling menu; the page owns it, one overlay at a time",
-    "onPick(text): a sibling page was chosen"
+    "onPick(text): a sibling page was chosen",
+        "narrow: fold the middle levels into \"...\"; moreOpen and onMore(open): its menu, owned by the page, one overlay at a time"
    ],
    "states": [
     "Core page",
     "Deep dashboard path",
     "App page",
     "App sub page",
-    "Collapsed",
+    "Wide: every level stays, long names shrink with an ellipsis and a tooltip",
+        "Narrow: the middle levels fold into \"...\"; the app chip and the current page stay",
+        "Hidden levels menu open",
     "Sibling menu open"
    ],
    "events": [
     "Crumb → navigates",
     "Caret → opens the sibling menu",
     "Sibling item → closes the menu and opens that page",
-    "'...' → shows the hidden levels",
+    "'...' → opens the menu of hidden levels; a level opens its page",
     "Crumbs are links in tab order",
     "Enter or Space on the caret or '...' opens its menu",
     "Esc closes it, and focus goes back to the caret"
@@ -338,7 +341,7 @@
     "OverlaySurface"
    ],
    "open": [
-    "Collapse threshold and which levels stay (R11, decision needed)"
+    "Breakpoint for narrow screens; proposed: below Grafana's md (769px)"
    ],
    "board": "CmpBreadcrumb.dc.html"
   },

@@ -23,6 +23,7 @@ The weekly `orbit-upstream-watch` workflow opens one `UPD` issue for each Grafan
 - Fix a Grafana change in `public/app/orbit/upstream/`, never in the code that calls it.
 - A new part in Grafana's frame (top bar, side panel, page area) needs a decision: keep, replace or leave out. If it needs a place on screen, the owner decides on the canvas first.
 - A Grafana feature flag that becomes on by default counts as a new part.
+- Check that the breadcrumb trail still arrives in the same shape (`buildBreadcrumbs`, the `Breadcrumb` type, `pageNav`): Orbit's `AppBreadcrumb` only draws it.
 - `AppShell` draws the same page anchors as Grafana's frame (`main-view`, `floating-boundary`, `pageContent`).
 
 ## Backend
