@@ -178,6 +178,85 @@
           "expect": "start"
         }
       ]
+    },
+    {
+      "name": "Manage: the menu switch flips off and on (BUG-144)",
+      "do": [
+        "AppMonitoring",
+        "AppsAll apps: set up and manage",
+        {
+          "css": "a[href=\"AppManage.dc.html\"]"
+        },
+        {
+          "css": "button[role=\"switch\"][aria-label$=\"in the menu\"][aria-checked=\"true\"]"
+        },
+        {
+          "css": "button[role=\"switch\"][aria-label$=\"in the menu\"][aria-checked=\"false\"]"
+        },
+        {
+          "css": "button[role=\"switch\"][aria-label$=\"in the menu\"][aria-checked=\"true\"]"
+        }
+      ]
+    },
+    {
+      "name": "Manage: the dock switch hides the app in the dock app selector (BUG-144)",
+      "do": [
+        "AppMonitoring",
+        "AppsAll apps: set up and manage",
+        {
+          "css": "a[href=\"AppManage.dc.html\"]"
+        },
+        {
+          "css": "button[role=\"switch\"][aria-label$=\"in the dock app selector\"][aria-checked=\"true\"]"
+        },
+        "AppMonitoring",
+        {
+          "css": "[role=\"menuitem\"][style*=\"none\"]"
+        }
+      ]
+    },
+    {
+      "name": "Manage: Run checks, Check page and Test connections show a running state (BUG-144)",
+      "do": [
+        "AppMonitoring",
+        "AppsAll apps: set up and manage",
+        {
+          "css": "a[href=\"AppManage.dc.html\"]"
+        },
+        "Run checks",
+        {
+          "css": "button[aria-busy=\"true\"]"
+        },
+        "Pages3",
+        "Check page",
+        {
+          "css": "button[aria-busy=\"true\"]"
+        },
+        "Data sources2",
+        "Test connections",
+        {
+          "css": "button[aria-busy=\"true\"]"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Manage: a fix with a target opens the Pages tab (BUG-144)",
+      "do": [
+        "AppMonitoring",
+        "AppsAll apps: set up and manage",
+        {
+          "css": "a[href=\"AppManage.dc.html\"]"
+        },
+        "Health1",
+        "Show",
+        "Check page"
+      ]
     }
   ]
 }
