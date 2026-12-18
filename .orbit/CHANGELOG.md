@@ -6,7 +6,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ## [Unreleased]
 
 ### Added
-- Design canvas: the decided frame on R01, R06 and P01 (top bar 64px, breadcrumb row 48px, places for the stock top-bar parts, bottom space for the dock owned by the shell) and the collapsed breadcrumb on C22 and R11 (OD5, OD6, OD7, OD36).
 - Design canvas: the "New" badge is C15 StatusChip `kind="new"` on every board; the six boards that drew their own badge (C05, C06, C10, C11, R09, R10) now mount it (DES-19).
 - Board click test `.orbit/design/tools/canvas_test/run.mjs` (Node, jsdom): `sweep` reports which controls on a board work, which do nothing and any runtime errors; `flow` runs named click paths and fails when one breaks, starting with the Prototype's logo-returns-Home paths. The Design runtime stays out of the repository (local cache), so there is no CI job (OPS-134).
 - `orbit-artifacts-sync` skill: every sync or publish compares the live claude.ai version with `artifacts.json`, and every new live version, a rename included, is recorded in the same pull request (AI-137).
@@ -31,6 +30,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - Design canvas: board S22 Menu flow (Home, Menu, Apps, Page with a state switcher), a flow link on S04, S06, S08, S11 and S20, and its row in R03; for review before any product code.
 - Design canvas: shared component boards C01–C20 mounted by every screen, board S23 · Prototype (the shell loads every view in place), and six canvas pages; for review before any product code.
 - Project files: architecture docs, design boards and builders, architecture map, guard scripts, agent rules and skills, CI workflows.
+- Design canvas: the decided frame on R01, R06 and P01 (top bar 64px, breadcrumb row 48px, places for the stock top-bar parts, bottom space for the dock owned by the shell) and the collapsed breadcrumb on C22 and R11 (OD5, OD6, OD7, OD36).
 
 ### Changed
 - Design canvas: the Orbit logo in the top bar (C02) opens Home, as Grafana's `HomeLogo` does; in the S23 Prototype it works from every view and closes any open menu or panel (DES-131).
