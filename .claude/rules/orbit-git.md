@@ -13,7 +13,7 @@ For every agent and tool that works on this repository: Claude Code, Claude Duet
 
 - **On GitHub, never touch them.** Grafana's branches in `grafana/grafana`, and the 1,100+ copies in `amirtaherkhani/orbit`, stay as they are. Never delete, rename or change one, and never offer a list or command to delete them. "Remove old branches" from the owner means `orbit-*` or local branches; ask before anything wider.
 - **On a computer, never fetch them.** A clone gets only `main` and `orbit*` from `origin`, and no branches from `upstream`. Never widen this.
-- **Do not fetch as a routine.** Fetch only when the owner asks for it, or when a task the owner approved needs it, and then only the branch it needs: `git fetch origin orbit` to start a work branch. Fetch all of `main` and `orbit*` (`git fetch origin`) only when the owner asks. To look at something on GitHub, read it with `gh` or `git ls-remote`, which store nothing.
+- **Do not fetch as a routine.** Fetch only when the owner asks for it, when a task the owner approved needs it, or after a merge (below), and then only the branch it needs: `git fetch origin orbit` to start a work branch. Fetch all of `main` and `orbit*` (`git fetch origin`) only when the owner asks. To look at something on GitHub, read it with `gh` or `git ls-remote`, which store nothing.
 - Worktree branches are local, so fetching neither brings nor removes them. They get their `orbit-` name before the first push (Branches, below), and then `orbit*` covers them.
 - Grafana updates need only the release tag, and `orbit-upstream-watch` reads Grafana's tags on GitHub, so neither depends on these settings.
 - The settings live in `.git/config`, which Git does not share: worktrees of a clone have them, a new clone does not. Check with `git config --get-all remote.origin.fetch`. If it prints `+refs/heads/*:…`, tell the owner and, after their yes, run:
@@ -41,7 +41,7 @@ git for-each-ref --format='%(refname)' refs/remotes/origin | grep -vE '^refs/rem
 
 - Work branch name: `orbit-<type>/<issue>-<topic>`, for example `orbit-ci/91-govulncheck`. Always a real GitHub issue number — find it or file one (`.claude/rules/orbit-tasks.md`) before creating the branch; there is no "without an issue" form. A `UPD` update branch names its `UPD` issue too: `orbit-update/<issue>-<tag>`, for example `orbit-update/111-v13.4.1`. Types: `feat`, `fix`, `seam`, `design`, `docs`, `update`, `release`, `ci`, `tooling`. Topic in lowercase with hyphens.
 - Why the prefix (OPS-105): the repository holds Grafana's 1,100+ branches, many with the same `fix/`, `docs/`, `feat/` starts, and Claude's default names (`worktree-<name>`, `claude/<name>`) are used by Grafana engineers too. `orbit/` can't be the prefix, because Git can't hold the branch `orbit` and branches under `orbit/` at once. List Orbit's branches with `git branch -r --list 'origin/orbit-*'`. Claude desktop's Branch prefix setting is global for every project, so it stays as it is.
-- Start every task from the newest `origin/orbit`, never from a local copy: `git fetch origin orbit && git switch -c orbit-feat/<issue>-<topic> origin/orbit`. The session start hook already fast-forwards the owner's main checkout when it is clean and on `orbit`.
+- Start every task from the newest `origin/orbit`, never from a local copy: `git fetch origin orbit && git switch -c orbit-feat/<issue>-<topic> origin/orbit`.
 - Never commit on `main`, `orbit`, `hotfix/*` or a detached HEAD.
 - The guard blocks a commit or push on a branch without the `orbit-` prefix and prints the rename command; the `guards` check in CI fails a pull request whose head branch lacks it (`hotfix/*`, `dependabot/*` and `renovate/*` heads pass).
 
@@ -52,6 +52,15 @@ git for-each-ref --format='%(refname)' refs/remotes/origin | grep -vE '^refs/rem
 - Work in a worktree ends like any other: commit on the work branch, run the checks, push it, open a pull request into `orbit`. The owner merges on GitHub.
 - Never merge a work branch into `orbit` locally, and never suggest the desktop app's merge or "apply" button: a local merge leaves the local `orbit` different from GitHub, and the ruleset refuses to push it.
 - Finished worktrees are removed with `node .orbit/scripts/clean-worktrees.mjs`: it lists only clean worktrees whose exact commit was merged in a pull request on GitHub; `--apply` removes them and is the owner's decision. Never remove a worktree with uncommitted or unpushed work.
+
+## After a merge (owner, 2026-12-19, OPS-160)
+
+After a merge, the main checkout and the worktree in use are brought up to date, so nobody works with old rules or code.
+
+- **At session start** `session-start.mjs` asks GitHub for the newest commit of `orbit`, which stores nothing. Only if it moved does it fetch `orbit`. Then it fast-forwards the main checkout and the session's worktree, each only when it is clean and has no commits of its own.
+- **During a session**, as soon as you learn that a pull request was merged: if the main checkout is clean and still on the merged branch, run `git switch orbit` there first. Then run `node .orbit/scripts/session-start.mjs` and read changed rules again.
+- **A branch with its own commits** is never changed by the script. Pull request open or not made yet: commit, then `git merge origin/orbit`, before the next change. Pull request merged: start a new branch from `origin/orbit`.
+- Other worktrees are left alone, since another session may be working in them. Each is updated when its own session starts.
 
 ## Commits
 
