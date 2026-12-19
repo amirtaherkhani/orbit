@@ -4,7 +4,7 @@ This folder holds everything of Orbit that is not product code: docs, design sou
 
 Read first: `.claude/rules/orbit-structure.md` and `.claude/rules/orbit-git.md`. Start a new session with `docs/HANDOFF.md`. Open tasks are GitHub Issues (`.claude/rules/orbit-tasks.md`).
 
-Grafana's branches: never delete or change them on GitHub, not even the copies in our fork, and never fetch them to a computer; a clone fetches only `main` and `orbit*` (`.claude/rules/orbit-git.md`, Remotes).
+Grafana's branches: never delete or change them on GitHub, not even the copies in our fork, and never fetch them to a computer; a clone fetches only `main` and `orbit*`, and only when the owner asks or an approved task needs it (`.claude/rules/orbit-git.md`, Remotes).
 
 | Path | What | How it changes |
 | --- | --- | --- |
