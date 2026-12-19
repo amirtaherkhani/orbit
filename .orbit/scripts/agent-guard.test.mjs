@@ -22,11 +22,26 @@ g('commit', '-q', '-m', 'init');
 const wt = join(repo, '.claude', 'worktrees', 'w1');
 g('worktree', 'add', '-q', '--detach', wt);
 
+// A stand-in for gh: the branch name decides which pull requests GitHub reports. Other branches have none.
+const bin = realpathSync(mkdtempSync(join(tmpdir(), 'orbit-guard-bin-')));
+writeFileSync(join(bin, 'gh'), `#!/bin/sh
+open='{"number":8,"state":"open","merged_at":null}'
+merged='{"number":7,"state":"closed","merged_at":"2026-12-18T18:03:35Z"}'
+case "$2" in
+  *pr-open*) echo "[$open]" ;;
+  *pr-merged*) echo "[$merged]" ;;
+  *pr-closed*) echo '[{"number":6,"state":"closed","merged_at":null}]' ;;
+  *pr-reopened*) echo "[$open,$merged]" ;;
+  *pr-unreadable*) exit 1 ;;
+  *) echo '[]' ;;
+esac
+`, { mode: 0o755 });
+
 function run(tool, input, branch) {
   if (branch) {
     g('switch', '-q', '-C', branch);
   }
-  const r = spawnSync('node', [guard], { input: JSON.stringify({ tool_name: tool, tool_input: input, cwd: repo }), env: { ...process.env, CLAUDE_PROJECT_DIR: repo }, encoding: 'utf8' });
+  const r = spawnSync('node', [guard], { input: JSON.stringify({ tool_name: tool, tool_input: input, cwd: repo }), env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, CLAUDE_PROJECT_DIR: repo }, encoding: 'utf8' });
   return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecision : 'allow';
 }
 const cases = [
@@ -42,6 +57,13 @@ const cases = [
   ['deny', 'Bash', { command: 'git push' }, 'orbit'],
   ['allow', 'Bash', { command: 'git push -u origin orbit-feat/x' }, 'orbit-feat/x'],
   ['allow', 'Bash', { command: 'git push' }, 'orbit-design/menu-flow'],
+  // AI-156: no push once the branch's pull request is merged or closed.
+  ['allow', 'Bash', { command: 'git push origin orbit-feat/1-pr-open' }, 'orbit-feat/x'],
+  ['deny', 'Bash', { command: 'git push origin orbit-feat/1-pr-merged' }, 'orbit-feat/x'],
+  ['deny', 'Bash', { command: 'git push' }, 'orbit-feat/1-pr-merged'],
+  ['deny', 'Bash', { command: 'git push -u origin HEAD' }, 'orbit-feat/1-pr-closed'],
+  ['allow', 'Bash', { command: 'git push' }, 'orbit-feat/1-pr-reopened'],
+  ['ask', 'Bash', { command: 'git push' }, 'orbit-feat/1-pr-unreadable'],
   // OPS-105: work branches carry the orbit- prefix; commits and pushes on other branches are blocked with a rename hint.
   ['deny', 'Bash', { command: 'git push origin claude/some-session' }, 'orbit-feat/x'],
   ['deny', 'Bash', { command: 'git push -u origin feat/x' }, 'feat/x'],

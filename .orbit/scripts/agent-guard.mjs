@@ -3,6 +3,7 @@
 // deny  = the tool call is blocked and the reason is shown to the agent.
 // ask   = the owner must approve the call in the permission prompt.
 // Rules: .claude/rules/orbit-git.md and orbit-code.md. Tests: node .orbit/scripts/agent-guard.test.mjs
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { relative, isAbsolute, resolve, dirname, join } from 'node:path';
 import { existsSync } from 'node:fs';
@@ -79,6 +80,17 @@ if (/clean-worktrees\.mjs\b[^;&|]*--apply/.test(ti.command || '')) {
 const cmd = String(ti.command || '');
 const branch = git(['rev-parse', '--abbrev-ref', 'HEAD'], cwd) || '';
 const onProtected = PROTECTED_BRANCH.test(branch) || branch === 'HEAD';
+
+// Every pull request of a branch, newest first; null when GitHub cannot be read. REST, because cloud sessions get no GraphQL.
+function pullRequests(head, at) {
+  try {
+    const path = `repos/amirtaherkhani/orbit/pulls?state=all&head=amirtaherkhani:${encodeURIComponent(head)}`;
+    const res = execFileSync('gh', ['api', path], { cwd: at, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 15000 });
+    return JSON.parse(res).map((x) => ({ number: x.number, state: x.state, merged: Boolean(x.merged_at) }));
+  } catch {
+    return null;
+  }
+}
 
 // Split into simple commands; good enough for the patterns that matter here.
 const parts = cmd.split(/\n|&&|\|\||;|\|/).map((s) => s.trim()).filter(Boolean);
@@ -193,6 +205,17 @@ for (const raw of parts) {
     }
     if (targets.some((t) => t.startsWith('refs/tags/'))) {
       ask(`push of ${targets.join(', ')}: not a release tag or work branch, so the owner decides.`);
+    }
+    // AI-156: GitHub deletes a branch when its pull request is merged, so a later push creates it again and misses the merge.
+    for (const t of targets) {
+      const prs = pullRequests(t, dir);
+      if (prs === null) {
+        ask(`cannot read the pull requests of ${t} on GitHub, so it may already be merged. Check it before pushing.`);
+      }
+      if (prs.length && !prs.some((x) => x.state === 'open')) {
+        const last = prs[0];
+        deny(`#${last.number}, the pull request of ${t}, is already ${last.merged ? 'merged' : 'closed'}. A push would create the branch again and miss the merge. Start a new branch from origin/orbit, bring the missing commits over with git cherry-pick, and tell the owner.`);
+      }
     }
   }
   if (sub === 'commit') {

@@ -48,6 +48,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - `clean-worktrees.mjs` lists worktrees whose exact commit was merged on GitHub and removes them with `--apply` (the guard asks); session start points to it when a worktree's branch is gone.
 - The guard follows `cd` and `pushd` inside a shell command, so a write such as `cd .orbit/design && … > project/x` is judged from `.orbit/design`.
 - Work branches are pushed and their pull requests into `orbit` opened without asking, once every check passes; PR titles are checked by the guard. Tags, releases, settings and merges still need the owner.
+- The agent guard blocks a push to a branch whose pull requests are all merged or closed, and asks the owner when it cannot read them on GitHub; a design pull request leaves draft only after its approval is recorded (AI-156).
 
 ### Fixed
 - Design canvas, Prototype: every breadcrumb level opens its page or is plain text, and the caret on the current crumb opens C22's sibling pages menu (one overlay at a time, Esc closes it); C22 takes `targets`, `siblings`, `open`, `onMenu` and `onPick` (BUG-143).
