@@ -7,6 +7,28 @@ These rules are enforced. `.orbit/scripts/agent-guard.mjs` runs before every she
 - `origin` is `amirtaherkhani/orbit`. `upstream` is `grafana/grafana`: fetch only, never push.
 - Fetch Grafana tags one at a time: `git fetch upstream tag v13.3.2 --no-tags`.
 
+### Grafana's branches (owner, 2026-12-19, AI-158)
+
+For every agent and tool that works on this repository: Claude Code, Claude Duet, cloud sessions and any other.
+
+- **On GitHub, never touch them.** Grafana's branches in `grafana/grafana`, and the 1,100+ copies in `amirtaherkhani/orbit`, stay as they are. Never delete, rename or change one, and never offer a list or command to delete them. "Remove old branches" from the owner means `orbit-*` or local branches; ask before anything wider.
+- **On a computer, never fetch them.** A clone gets only `main` and `orbit*` from `origin`, and no branches from `upstream`. Never widen this.
+- Worktree branches are local, so fetching neither brings nor removes them. They get their `orbit-` name before the first push (Branches, below), and then `orbit*` covers them.
+- Grafana updates need only the release tag, and `orbit-upstream-watch` reads Grafana's tags on GitHub, so neither depends on these settings.
+- The settings live in `.git/config`, which Git does not share: worktrees of a clone have them, a new clone does not. Check with `git config --get-all remote.origin.fetch`. If it prints `+refs/heads/*:…`, tell the owner and, after their yes, run:
+
+```bash
+git config fetch.prune true
+git config --replace-all remote.origin.fetch '+refs/heads/main:refs/remotes/origin/main'
+git config --add remote.origin.fetch '+refs/heads/orbit*:refs/remotes/origin/orbit*'
+git config --unset-all remote.upstream.fetch
+# Remove the references already fetched. Local only: GitHub, local branches and tags stay.
+git for-each-ref --format='delete %(refname)' refs/remotes/upstream | git update-ref --stdin
+git for-each-ref --format='%(refname)' refs/remotes/origin | grep -vE '^refs/remotes/origin/(HEAD|main|orbit.*)$' | sed 's/^/delete /' | git update-ref --stdin
+```
+
+- When the owner makes a `hotfix/*` branch, add it too: `git config --add remote.origin.fetch '+refs/heads/hotfix/*:refs/remotes/origin/hotfix/*'`.
+
 ## Branches
 
 | Branch | What it is | Who changes it |
