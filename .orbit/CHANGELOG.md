@@ -37,6 +37,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - Design canvas: the Orbit logo in the top bar (C02) opens Home, as Grafana's `HomeLogo` does; in the S23 Prototype it works from every view and closes any open menu or panel (DES-131).
 - The claude.ai artifacts are named "Orbit UI Design" (design canvas) and "Orbit Architecture Map", in the `Orbit` folder on claude.ai; the repo uses the new names.
 - Work branches are named `orbit-<type>/<issue>-<topic>` (for example `orbit-ci/91-govulncheck`), so they stand apart from Grafana's branches; the agent guard blocks commits and pushes on other branch names with a rename hint, and CI fails a pull request from one. Grafana updates use `orbit-update/<tag>`.
+- A clone fetches only `main` and `orbit*`; Grafana's branches stay on GitHub and are never changed there. The rule and the commands for a new clone are in `orbit-git.md` (AI-158).
 - Design canvas: the C21 frame has a dark blue banner and a blurred glass container, and the C02 TopBar icon, search and add button use the same glass; for review before any product code.
 - Grafana base is v13.4.0 (was v13.3.1); frontend commands use pnpm instead of yarn.
 - Design tools run through `.orbit/design/tools/py`, which finds the right Python without activating an environment and stops early when `playwright` or `Pillow` is missing.
