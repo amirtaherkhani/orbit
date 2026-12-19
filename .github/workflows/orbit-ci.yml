@@ -48,6 +48,8 @@ jobs:
         run: node .orbit/scripts/check-boundaries.mjs
       - name: Agent guard tests
         run: node .orbit/scripts/agent-guard.test.mjs
+      - name: Session start test
+        run: node .orbit/scripts/session-start.test.mjs
       - name: Artifact sync test
         run: node .orbit/scripts/artifacts.test.mjs
       - name: Grafana contract test

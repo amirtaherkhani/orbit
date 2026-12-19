@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Claude Code SessionStart hook: prints where the session stands, so the agent starts from the right branch.
+// Also run by hand right after a merge (orbit-git.md, After a merge). Tests: node .orbit/scripts/session-start.test.mjs
 // Output goes into the agent's context. Keep it short.
 import { execFileSync } from 'node:child_process';
 import { git, repoRoot, loadSeams, unpublishedArtifacts, PROTECTED_BRANCH, WORK_BRANCH, workBranchFor } from './lib.mjs';
 
-// main: the owner's checkout (CLAUDE_PROJECT_DIR). root: where this session works, the main checkout or a worktree.
-const main = process.env.CLAUDE_PROJECT_DIR || repoRoot(process.cwd());
-const root = repoRoot(process.cwd()) || main;
-const notes = syncMain();
+// main: the owner's checkout, always the first worktree Git lists. root: where this session works, the main checkout or a worktree.
+const root = repoRoot(process.cwd()) || process.env.CLAUDE_PROJECT_DIR;
+const main = (git(['worktree', 'list', '--porcelain'], root) || '').match(/^worktree (.+)$/m)?.[1] || root;
+const notes = [...fetchIfMoved(), ...[...new Set([main, root])].flatMap(update)];
 const branch = git(['rev-parse', '--abbrev-ref', 'HEAD'], root) || '?';
 const seams = loadSeams(root);
 const dirty = (git(['status', '--porcelain'], root) || '').split('\n').filter(Boolean).length;
@@ -44,32 +45,48 @@ if (gone.length) {
 }
 process.stdout.write(lines.join('\n') + '\n');
 
-// Bring the owner's main checkout up to date with origin/orbit, so the guard, rules and skills of the next session are current.
-// Only a fast-forward of a clean checkout that is on orbit: never a merge, never touching local work.
-function syncMain() {
+// Fetch orbit only when it moved on GitHub, which means a merge. ls-remote stores nothing (owner: no routine fetches, OPS-160).
+function fetchIfMoved() {
+  const run = (...args) => execFileSync('git', args, { cwd: main, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20000 });
   try {
-    execFileSync('git', ['fetch', '--quiet', 'origin', 'orbit'], { cwd: main, stdio: 'ignore', timeout: 20000 });
+    const newest = run('ls-remote', 'origin', 'refs/heads/orbit').split(/\s/)[0];
+    if (newest && newest !== git(['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/orbit'], main)) {
+      run('fetch', '--quiet', '--no-tags', 'origin', 'orbit');
+    }
+    return [];
   } catch {
-    return ['! Could not fetch origin/orbit (offline?). Start work branches from origin/orbit after a git fetch.'];
+    return ['! Could not read orbit on GitHub (offline?), so the rules and code here may be old. Run git fetch origin orbit before starting a work branch.'];
   }
-  const head = git(['rev-parse', 'HEAD'], main);
-  const remote = git(['rev-parse', 'origin/orbit'], main);
-  if (!head || !remote || head === remote) {
+}
+
+// Bring one checkout up to date with origin/orbit, so its code, guard, rules and skills are current after a merge.
+// Only a fast-forward of a clean checkout without commits of its own: never a merge, never touching local work.
+function update(dir) {
+  const name = dir === main ? 'The main checkout' : 'This worktree';
+  const on = git(['rev-parse', '--abbrev-ref', 'HEAD'], dir);
+  const isAncestor = (a, b) => git(['merge-base', '--is-ancestor', a, b], dir) !== null;
+  if (!git(['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/orbit'], dir)) {
     return [];
   }
-  const onOrbit = git(['rev-parse', '--abbrev-ref', 'HEAD'], main) === 'orbit';
-  const clean = (git(['status', '--porcelain', '--untracked-files=no'], main) || '') === '';
-  const behind = git(['merge-base', '--is-ancestor', head, remote], main) !== null;
-  if (onOrbit && clean && behind) {
-    try {
-      execFileSync('git', ['merge', '--ff-only', '--quiet', 'origin/orbit'], { cwd: main, stdio: 'ignore', timeout: 20000 });
-      return [`Main checkout moved forward to origin/orbit (${remote.slice(0, 7)}). Rule and guard changes in it apply from the next session.`];
-    } catch {
-      return ['! Main checkout could not fast-forward to origin/orbit. Tell the owner.'];
-    }
-  }
-  if (onOrbit && !behind) {
+  if (on === 'orbit' && !isAncestor('HEAD', 'origin/orbit')) {
     return ['! Local orbit has commits that are not on GitHub (a local merge?). Tell the owner; the fix, after saving any work: git switch orbit && git reset --hard origin/orbit.'];
   }
-  return ['Main checkout is not on a clean orbit, so it was not updated. Start work branches from origin/orbit.'];
+  if (isAncestor('origin/orbit', 'HEAD')) {
+    return [];
+  }
+  if (on !== 'orbit' && (on === 'HEAD' || PROTECTED_BRANCH.test(on))) {
+    return [`${name} is on ${on === 'HEAD' ? 'a detached HEAD' : on}, so it was not updated to the newest orbit.`];
+  }
+  if (!isAncestor('HEAD', 'origin/orbit')) {
+    return [`! ${name} is on ${on}, which has its own commits and lacks ${git(['rev-list', '--count', 'HEAD..origin/orbit'], dir)} from orbit. If its pull request is open or not made yet: git merge origin/orbit before the next change. If it is merged: start a new branch from origin/orbit.`];
+  }
+  if (git(['status', '--porcelain', '--untracked-files=no'], dir)) {
+    return [`! ${name} has uncommitted changes, so it was not updated to the newest orbit. Commit them, then run: git merge origin/orbit.`];
+  }
+  try {
+    execFileSync('git', ['merge', '--ff-only', '--quiet', 'origin/orbit'], { cwd: dir, stdio: 'ignore', timeout: 60000 });
+    return [`${name} (${on}) moved forward to the newest orbit (${git(['rev-parse', '--short', 'HEAD'], dir)}). Read the rules again if they changed.`];
+  } catch {
+    return [`! ${name} could not move forward to the newest orbit. Tell the owner.`];
+  }
 }

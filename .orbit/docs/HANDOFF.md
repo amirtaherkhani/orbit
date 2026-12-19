@@ -36,7 +36,7 @@ Open decisions with the version that needs them: ARCHITECTURE.md section 20 (OD4
 - Never expose secrets. Never claim work that was not done.
 - Buttons follow Grafana's own layout (zones in 10.11). Icons: Unicons plus Tabler (10.12). Components from `@grafana/ui`, checked against the Grafana UI Storybook.
 - Git: commit on work branches; when all checks pass, push and open the PR without asking; never merge, except the narrow OPS/DOC and DES auto-merge exception (`.claude/rules/orbit-git.md`).
-- Owner, desktop app: a worktree session ends with a pull request; never press the app's merge or "apply" button. If it was pressed: `git switch orbit && git reset --hard origin/orbit` in the main checkout. After a merge on GitHub nothing is needed locally: the next session fast-forwards the main checkout. Finished worktrees: `node .orbit/scripts/clean-worktrees.mjs`, then `--apply`.
+- Owner, desktop app: a worktree session ends with a pull request; never press the app's merge or "apply" button. If it was pressed: `git switch orbit && git reset --hard origin/orbit` in the main checkout. After a merge on GitHub nothing is needed locally: the next session brings the main checkout and its own worktree up to date (`orbit-git.md`, After a merge). Finished worktrees: `node .orbit/scripts/clean-worktrees.mjs`, then `--apply`.
 
 ## Artifacts on claude.ai
 
