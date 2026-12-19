@@ -11,7 +11,7 @@ Rules: `.claude/rules/orbit-git.md`. The guard hook enforces them; this is the p
 
 ```bash
 git status --short                      # must be clean; if not, ask the owner what to do with the changes
-git fetch origin
+git fetch origin orbit                  # only this branch, only when starting an approved task
 ```
 
 Find or file the issue this branch belongs to first (`.claude/rules/orbit-tasks.md`) — a work branch always names a real issue number, never just a topic.
