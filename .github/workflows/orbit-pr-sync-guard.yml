@@ -1,0 +1,69 @@
+# Fails a pull request into orbit whose branch lacks the latest orbit commit, because its checks ran against old code
+# (OPS-164). A push to orbit starts no run on open pull requests, so `refresh` reruns their green checks.
+name: orbit-pr-sync-guard
+
+on:
+  pull_request:
+    branches: ['orbit']
+  push:
+    branches: ['orbit']
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  up-to-date:
+    name: up-to-date
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare the branch with orbit
+        env:
+          # The branch itself: the default merge commit always contains orbit.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          behind=$(gh api "repos/${GITHUB_REPOSITORY}/compare/orbit...${HEAD_SHA}" --jq .behind_by)
+          if [ "$behind" != 0 ]; then
+            echo "::error::Branch is behind orbit, update it (missing commits: ${behind})"
+            exit 1
+          fi
+          echo "✔ The branch has the latest orbit commit"
+
+  refresh:
+    name: refresh open pull requests
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # A newer push covers everything an older one still had to do.
+    concurrency:
+      group: orbit-pr-sync-guard-refresh
+      cancel-in-progress: true
+    permissions:
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Rerun the check on every open pull request into orbit
+        run: |
+          runs="repos/${GITHUB_REPOSITORY}/actions"
+          prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --base orbit --state open --limit 500 --json number,headRefOid --jq '.[] | "\(.number) \(.headRefOid)"')
+          failed=0
+          while read -r pr sha; do
+            [ -n "$pr" ] || continue
+            id=$(gh api "${runs}/workflows/orbit-pr-sync-guard.yml/runs?event=pull_request&head_sha=${sha}" --jq '.workflow_runs[0].id // empty')
+            [ -n "$id" ] || { echo "○ #${pr}: no check yet"; continue; }
+            # A run in progress may have compared before this push, and GitHub can't rerun it until it ends.
+            until [ "$(gh api "${runs}/runs/${id}" --jq .status)" = completed ]; do sleep 5; done
+            [ "$(gh api "${runs}/runs/${id}" --jq .conclusion)" = success ] || { echo "○ #${pr}: not green, nothing to rerun"; continue; }
+            if gh api -X POST "${runs}/runs/${id}/rerun" --silent; then
+              echo "✔ #${pr}: rerun started"
+            else
+              # GitHub refuses to rerun a run older than 30 days.
+              echo "::error::#${pr}: rerun failed, so its green check is out of date"
+              failed=1
+            fi
+          done <<<"$prs"
+          exit "$failed"
