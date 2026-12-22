@@ -7,8 +7,8 @@
    "kind": "design canvas",
    "slug": "f1d7d2fc-9095-468d-afaa-961ec6b8a2fd",
    "url": "https://claude.ai/artifact/Ws6sBN15bhF8SpMd1nbUEY",
-   "version": "1797616441-2722",
-   "published": "2026-12-18",
+   "version": "1797964079-4df9",
+   "published": "2026-12-22",
    "source": ".orbit/design/project/",
    "copy": ".orbit/published/design/project/",
    "files": {
@@ -27,7 +27,7 @@
     "project/CmpAppSwitcher.dc.html": "42150b8c130025f2524c870979014056a419d250f4b1084f9a5d2b2d85602752",
     "project/CmpAppsView.dc.html": "e7f5edfa429a7596e33bf8781e7696fa17e16c0567a996120cd52801eaf23386",
     "project/CmpBookmarkAdd.dc.html": "7fcd0bf96630491b928f9eeed3ab1a4a3f5ec4b15411cc387123d6bd2896640b",
-    "project/CmpBreadcrumb.dc.html": "35c976bab5040c575e8072f2526aaecb9b76db220111bc549ff1087a7d497656",
+    "project/CmpBreadcrumb.dc.html": "c5cb9f87fe30be3c8521926d1e7279eb15ae01b77c36360e19506c0bbc38a1f3",
     "project/CmpChecksList.dc.html": "2fcbde8775e11c2fddadfa60e2ff3c104429fb10d17633e4167a4a3e72d31986",
     "project/CmpDock.dc.html": "b04a0bb9ad5f7f20efe6c5074b23f7fe6dc0c81f12b03b36175d661a3ff20fdc",
     "project/CmpDockPages.dc.html": "def208bdde421e93326066591173dd9cff9121451d7fe8e52dfa1c4ae2cd3fdd",
@@ -64,9 +64,9 @@
     "project/PageStates.dc.html": "fd92f3b5f45a53cc570d8ca6b3d93b2f59fabe52cdfbd1a640bcff483e509e7e",
     "project/Prototype.dc.html": "ea1e8ef3089c119073a70c6d09030d72dade6c1188aaa7d730667617f9e9518b",
     "project/RefApps.dc.html": "b247e46269af248e17bf546d835d9841a157b64a7ae2d40d291bf1579d314d5e",
-    "project/RefBreadcrumb.dc.html": "a53467905dbd7fb2458585dbc88fe1484716f8c200987a7a4208d8fbce537610",
+    "project/RefBreadcrumb.dc.html": "b31a0288e63490b0ddfed9c1a41739758455cebc04d1a01a7f714dfea7496d5c",
     "project/RefChanges.dc.html": "7a39dbc7d76b6e7fdfc6dec829c5bf99dfd483e2dd14f3371fe49e7aa51ae581",
-    "project/RefComponents.dc.html": "93d1dcc3a2714e881c222c229c67aaceb736a10f6daaa22edb951eb421ed3233",
+    "project/RefComponents.dc.html": "af531dedd5fdb913b8d80da9b4f1e5aac93825fcf9b3a75020caccc8e9603977",
     "project/RefDock.dc.html": "ab5d2a2c969b934b26dfc7a7d330a92a8bdc5962e1f16f4b2fb942abf6937bed",
     "project/RefFoundations.dc.html": "998a5269168346e5bd437f84cfa7f8046b88e2558388460ebd5c53005fb026e9",
     "project/RefFrame.dc.html": "2cb5946a4a2162ae2a4c94f2f2fc4880effbc28e3a50030915069d4fdd148050",
@@ -75,7 +75,7 @@
     "project/RefScope.dc.html": "2c16e38e27368d0acaabb65c3442307765c908674161e341445d4443610b0023",
     "project/RefSheet.dc.html": "b869766a6efd71725c63dd599e4257bc2be284ed114e159e1a284391bf2e1075",
     "project/RefTokens.dc.html": "da6e8eb0673e84f9b7ca44458640e129f5478b146221c9725f08907af6cf01b2",
-    "project/canvas.json": "5c85d11f87ab8cead20caab34457f8a33d8bf38265cc51808e2302b6ac979c95"
+    "project/canvas.json": "3240927107392871a39949db9b533d9c354a6efdbb2d02beaf0f173c0c5c89b6"
    }
   },
   {
