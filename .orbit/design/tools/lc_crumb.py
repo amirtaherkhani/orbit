@@ -27,6 +27,10 @@ CHIP = (f'<sc-if value="{{{{ isMon }}}}" hint-placeholder-val="{{{{ true }}}}">{
         '<sc-if value="{{ isLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ tileStyle }}">{{ letter }}</span></sc-if>'
         '{{ appLabel }}')
 # A crumb or chip with no target is plain text, as Grafana draws a crumb with no page (BUG-143)
+# the shared OverlaySurface glass (R09, R12), as in the add-bookmark popover
+GLASS = ('border-radius:10px;background:rgba(30,33,39,.62);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);'
+         'border:1px solid rgba(204,204,220,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px #000c')
+
 BODY = (
     '<nav aria-label="Breadcrumb" style="position:relative;display:inline-flex;align-items:stretch;vertical-align:top;max-width:100%">'
     f'<sc-if value="{{{{ chipBtn }}}}" hint-placeholder-val="{{{{ true }}}}"><button type="button" onClick="{{{{ goApp }}}}" style="{{{{ chipStyle }}}}">{CHIP}</button></sc-if>'
@@ -35,8 +39,8 @@ BODY = (
     # is a small component of its own that plugs into AppBreadcrumb.
     '<sc-if value="{{ folded }}" hint-placeholder-val="{{ false }}"><span style="position:relative;display:inline-flex;flex:none">'
     '<button type="button" class="c22-more" aria-label="Show hidden levels" aria-haspopup="menu" aria-expanded="{{ moreExp }}" onClick="{{ moreToggle }}" style="{{ moreStyle }}">…</button>'
-    '<sc-if value="{{ moreOpen }}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Hidden levels" onKeyDown="{{ moreKey }}" '
-    'style="position:absolute;left:0;top:calc(100% + 8px);width:230px;padding:8px;border-radius:10px;background:#1b1f27;border:1px solid rgba(204,204,220,.12);box-shadow:0 24px 60px #000c;z-index:20;color:#eceef1">'
+    '<sc-if value="{{ moreOpen }}" hint-placeholder-val="{{ false }}"><div role="menu" class="c22-menu" aria-label="Hidden levels" onKeyDown="{{ moreKey }}" '
+    f'style="position:absolute;left:0;top:calc(100% + 8px);width:230px;padding:8px;{GLASS};z-index:20;color:#eceef1">'
     '<sc-for list="{{ hidden }}" as="h" hint-placeholder-count="2"><button type="button" role="menuitem" class="c22-hid" aria-disabled="{{ h.off }}" onClick="{{ h.pick }}" style="{{ h.style }}">{{ h.label }}</button></sc-for>'
     '</div></sc-if></span></sc-if>'
     '<sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="2">'
@@ -48,8 +52,8 @@ BODY = (
     f'style="display:grid;place-items:center;width:20px;height:20px;margin-right:-6px;border:0;padding:0;flex:none;background:none;color:#666;cursor:pointer">{CARET}</button></sc-if>'
     '</span></sc-if></sc-for>'
     # R11 "Sibling pages menu": 230 wide, padding 8, radius 10; the current item has a check
-    '<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Pages next to this one" onKeyDown="{{ menuKey }}" '
-    'style="position:absolute;right:0;top:calc(100% + 8px);width:230px;padding:8px;border-radius:10px;background:#1b1f27;border:1px solid rgba(204,204,220,.12);box-shadow:0 24px 60px #000c;z-index:20;color:#eceef1">'
+    '<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><div role="menu" class="c22-menu" aria-label="Pages next to this one" onKeyDown="{{ menuKey }}" '
+    f'style="position:absolute;right:0;top:calc(100% + 8px);width:230px;padding:8px;{GLASS};z-index:20;color:#eceef1">'
     '<sc-for list="{{ sibItems }}" as="s" hint-placeholder-count="3"><button type="button" role="menuitem" class="c22-item" onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}'
     f'<sc-if value="{{{{ s.on }}}}" hint-placeholder-val="{{{{ false }}}}"><span style="margin-left:auto;display:inline-flex">{CHECK}</span></sc-if></button></sc-for>'
     '</div></sc-if></nav>')
@@ -118,7 +122,9 @@ PROPS = {
     '$preview': {'width': 900, 'height': 36},
 }
 HELMET = ('<helmet>\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
-          '<style>body{margin:0}html,body{background:#050609}*{box-sizing:border-box}</style>\n</helmet>')
+          '<style>body{margin:0}html,body{background:#050609}*{box-sizing:border-box}'
+          '.c22-item:hover,.c22-item:focus-visible,.c22-hid:not([aria-disabled="true"]):hover,.c22-hid:not([aria-disabled="true"]):focus-visible{background:rgba(204,204,220,.08)!important;outline:0}'
+          '@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.c22-menu{background:#1e2127!important}}</style>\n</helmet>')
 board = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>AppBreadcrumb</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n'
          f'{HELMET}\n{BODY}\n</x-dc>\n'
          f"<script type=\"text/x-dc\" data-dc-script data-props='{json.dumps(PROPS, separators=(',', ':'))}'>\n{JS}\n</script>\n</body>\n</html>\n")

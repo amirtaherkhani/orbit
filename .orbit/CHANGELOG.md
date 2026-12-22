@@ -34,6 +34,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - Design canvas: the decided frame on R01, R06 and P01 (top bar 64px, breadcrumb row 48px, places for the stock top-bar parts, bottom space for the dock owned by the shell) and the collapsed breadcrumb on C22 and R11 (OD5, OD6, OD7, OD36).
 
 ### Changed
+- Design canvas: the breadcrumb turns narrow below 769px (OD36), and its two menus use the shared glass surface (DES-126).
 - Design canvas: the Orbit logo in the top bar (C02) opens Home, as Grafana's `HomeLogo` does; in the S23 Prototype it works from every view and closes any open menu or panel (DES-131).
 - The claude.ai artifacts are named "Orbit UI Design" (design canvas) and "Orbit Architecture Map", in the `Orbit` folder on claude.ai; the repo uses the new names.
 - Work branches are named `orbit-<type>/<issue>-<topic>` (for example `orbit-ci/91-govulncheck`), so they stand apart from Grafana's branches; the agent guard blocks commits and pushes on other branch names with a rename hint, and CI fails a pull request from one. Grafana updates use `orbit-update/<tag>`.

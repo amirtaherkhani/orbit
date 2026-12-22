@@ -303,7 +303,8 @@
     "Crumb (36 high, chevron shape, a button or a link)",
     "Current crumb (light fill, aria-current=\"page\")",
     "Caret button on the current crumb (sibling menu)",
-    "Collapsed levels \"...\": one button and a menu of the hidden levels; in code a small component of its own that plugs into AppBreadcrumb"
+    "Collapsed levels \"...\": one button and a menu of the hidden levels; in code a small component of its own that plugs into AppBreadcrumb",
+    "Both menus sit on the shared glass (OverlaySurface): blur 20, solid fill without backdrop-filter"
    ],
    "props": [
     "crumbs: { text, href }[] from buildBreadcrumbs (the board takes c1–c4 and links l1–l4)",
@@ -339,9 +340,6 @@
    ],
    "uses": [
     "OverlaySurface"
-   ],
-   "open": [
-    "Breakpoint for narrow screens; proposed: below Grafana's md (769px)"
    ],
    "board": "CmpBreadcrumb.dc.html"
   },

@@ -113,11 +113,14 @@ if '<b>Long path, collapsed</b>' in d.s:
     d.s = (d.s[:a] + example('Wide screen, long path', 'Every level stays; long names shrink, the tooltip has the full name')
            + example('Narrow screen', 'Middle levels fold into “…”', 'narrow="true" ')
            + example('Narrow screen, menu open', 'The hidden levels; each one opens its page', 'narrow="true" more-open="true" ', 148) + d.s[b:])
+d.rep('.am{background:#1b1f27}.bst{', '.am{background:rgba(30,33,39,.62);border-color:rgba(204,204,220,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px #000c}'
+      '@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.am{background:#1e2127}}.bst{')
+d.rep('Fill #1b1f27, border weak, shadow 0 24 60;', 'Shared glass (OverlaySurface, R09): <code>rgba(30,33,39,.62)</code>, blur 20, saturate 140%, solid #1e2127 without blur support;')
 d.rep('sits on the 36px breadcrumb row of the inner panel (R06)', 'centred in the 48px breadcrumb row of the inner panel (R06)')
-d.row('Collapsed levels', {1: '“…” button, 36 high; menu like the sibling menu', 2: '<code>aria-label="Show hidden levels"</code>, <code>aria-haspopup="menu"</code>. A small component of its own that plugs into AppBreadcrumb'})
+d.row('Collapsed levels', {1: '“…” button, 36 high; menu on the same glass as the sibling menu', 2: '<code>aria-label="Show hidden levels"</code>, <code>aria-haspopup="menu"</code>. A small component of its own that plugs into AppBreadcrumb'})
 d.row('Collapse', {1: 'Wide: every level stays, long names shrink with an ellipsis and a tooltip. Narrow: the middle levels fold into “…”; the app chip and the current page always stay', 2: DEC,
                    3: 'Wide is Grafana’s rule; the “…” menu is Orbit’s own. Grafana’s breadcrumb code is never changed'})
-d.after('Collapse', '<tr><td>Breakpoint</td><td>Proposed: narrow below Grafana’s <code>md</code> (769px)</td><td><span class="rtg td">Decision needed</span></td><td>From Grafana’s theme breakpoints: sm 544, md 769, lg 992, xl 1200</td></tr>')
+d.row('Breakpoint', {1: 'Narrow below 769px, wide from 769px up', 2: DEC, 3: 'Grafana’s own <code>md</code>. Its theme breakpoints: sm 544, md 769, lg 992, xl 1200. Decided 2026-12-22'})
 d.save()
 
 # ---- P01 Page contract (tpl_build redraws it from its base on every build) ----------------

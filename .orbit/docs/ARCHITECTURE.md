@@ -1440,6 +1440,7 @@ Revision 4 (2026-11-04):
 117. 2026-12-18: four decisions by the owner: OD5 (places for the stock top-bar parts), OD6 (header 64 + 48 = 112px), OD7 (the shell reserves the dock clearance), OD36 (breadcrumb collapse). Changed: sections 9.2, 9.2.1, RK18, RK21 and 20. Every entry of section 20 now has one layout (owner's rule, also in `orbit-tasks.md`); no decision or value changed. After each Grafana update the breadcrumb trail's shape is checked (`orbit-update.md`, `contracts.json`). Boards: R01, R06, R11, R12, P01, P03, C22. Approved by the owner after a review on the live canvas (version 1797616441-2722).
 118. 2026-12-18: an app from setup to Enabled (DES-145, #145). In the S23 Prototype the Energy app goes from "Continue setup" to Enabled: the setup controls, "Save and validate" and "Enable and migrate" work, and the enabled app shows on Apps, in the menu and in the dock app selector. C17's switches and "Open" work for it too. Approved by the owner after a review on the live canvas (version 1797616441-2722).
 119. 2026-12-22: app sub pages do show on Grafana's own Bookmarks page (DES-27, #48). Checked in Grafana v13.4.0; the answer and its limits are in section 10.10. OD22 stays open.
+120. 2026-12-22: OD36 is fully settled (DES-126, #126). The breadcrumb is narrow below 769px, Grafana's own `md` breakpoint, and wide from 769px up; no open point is left. The "..." menu and the sibling pages menu of C22 AppBreadcrumb now use the shared glass of OverlaySurface (R09) instead of a solid fill, with its solid fallback and a light row hover. Boards: R11, R12, C22. Approved by the owner after a review on the live canvas (version 1797964079-4df9).
 
 ## 18. Security and performance
 
@@ -1807,12 +1808,12 @@ When a decision is settled, record it clearly. No filler: extra text makes agent
 
 ### OD36 · App breadcrumb collapse (C22 `AppBreadcrumb`, R11; #126) · needed by v0.2
 
-- **Decision:** **Decided 2026-12-18 (owner)**: option C, Grafana's rule on wide screens and a "..." menu on narrow screens.
-- **Reason:** Wide screens keep Grafana's behaviour. Narrow screens keep the app chip and the current page visible.
-- **Values and rules:** Wide: every level stays; long names shrink with an ellipsis and show the full name in a tooltip. Narrow: the middle levels fold into one "..." button that opens a menu of the hidden levels. The app chip and the current page always stay visible.
+- **Decision:** **Decided 2026-12-18, breakpoint 2026-12-22 (owner)**: option C, Grafana's rule on wide screens and a "..." menu on narrow screens. Narrow starts below 769px.
+- **Reason:** Wide screens keep Grafana's behaviour. Narrow screens keep the app chip and the current page visible. 769px is Grafana's own `md` breakpoint.
+- **Values and rules:** Wide, 769px and up: every level stays; long names shrink with an ellipsis and show the full name in a tooltip. Narrow, below 769px: the middle levels fold into one "..." button that opens a menu of the hidden levels. The app chip and the current page always stay visible.
 - **Modularity notes:** Orbit never changes Grafana's breadcrumb code. The change lives only in Orbit's `AppBreadcrumb`. Pages keep sending their trail the Grafana way (`buildBreadcrumbs`, `pageNav`); `AppBreadcrumb` only draws it. The "..." menu is its own small component that plugs into `AppBreadcrumb`: it can be tested alone and removed without touching the rest.
 - **Implementation and tests:** Grafana has no such behaviour, so it needs its own tests: wide and narrow, the menu opens, keyboard and screen-reader use, hidden levels navigate. After each Grafana update, check that the trail still arrives in the same shape (`.claude/rules/orbit-update.md`, `contracts.json`).
-- **Open points:** The breakpoint. Proposed: narrow below Grafana's `md` (769px).
+- **Open points:** None.
 
 ### OD37 · Dock and app switcher limits (R07, R10; #127) · needed by v0.3
 
