@@ -841,6 +841,11 @@ Rollback of the package and of the database is not designed yet.
 
 **Example (Maintenance).** `plugin.json` declares `/a/acme-maintenance-app/orders` (Work orders, `defaultNav`), `/orders/open`, `/orders/planned`, `/orders/closed`, `/downtime`, `/downtime/by-cause`, `/downtime/by-machine`. With nesting on, Work orders and Downtime are pages; Open, Planned, Closed, By cause and By machine are sub pages. Each of the seven URLs can be in `navbar.bookmarkUrls`.
 
+**Do app sub pages show on Grafana's own Bookmarks page? Yes** (DES-27, **Verified** by reading v13.4.0, not run in a browser). `BookmarksPage` looks up each saved URL with `findNavByUrl`, which searches every level of the nav tree (`BookmarksPage.tsx:17-23`, `navtree/utils.ts:89-100`). A sub page is an `includes[]` page with `addToNav`, so it is in that tree with `grafana.pluginPathNesting` on (under its page) or off (directly under the app); `ui.json` plays no part. Limits:
+- A page without `addToNav`, or one the user may not open, is not in the tree and is left out without a message (`applinks.go:197-200,254`). The saved URL must equal the nav item's URL exactly.
+- The `defaultNav` page is folded into the app's own item (`applinks.go:289-296`), so its bookmark shows the app's name. It is also never a nesting parent (`applinks.go:256-261`): with Grafana's rule, Open, Planned and Closed in the example above sit under the app, not under Work orders. OD22 has to account for this.
+- The stock menu draws three levels (`MegaMenuItem.tsx:68,114`). With nesting on, a sub page of an app inside a section such as Apps is on the fourth, so the stock menu has no bookmark control for it; a bookmark made elsewhere still shows on the page.
+
 **Where each part shows it (design).**
 
 | Place | Page | Sub page |
@@ -1434,6 +1439,7 @@ Revision 4 (2026-11-04):
 116. 2026-12-18: search and Open on Apps and Bookmarks (BUG-146, #146). "Search apps" (C12, S12) and "Search pages" (C08, S11) are real search fields: they filter by name as you type, together with the segments, and a text with no match shows a message; Bookmarks also finds sub pages. "Open" on C13 AppCard and "Open (app)" on Bookmarks report the app through `onOpen`; the S23 Prototype makes it the current app and opens its home page. "Read the manifest draft" links to S13. Approved by the owner after a review on the live canvas (version 1797605128-655e).
 117. 2026-12-18: four decisions by the owner: OD5 (places for the stock top-bar parts), OD6 (header 64 + 48 = 112px), OD7 (the shell reserves the dock clearance), OD36 (breadcrumb collapse). Changed: sections 9.2, 9.2.1, RK18, RK21 and 20. Every entry of section 20 now has one layout (owner's rule, also in `orbit-tasks.md`); no decision or value changed. After each Grafana update the breadcrumb trail's shape is checked (`orbit-update.md`, `contracts.json`). Boards: R01, R06, R11, R12, P01, P03, C22. Approved by the owner after a review on the live canvas (version 1797616441-2722).
 118. 2026-12-18: an app from setup to Enabled (DES-145, #145). In the S23 Prototype the Energy app goes from "Continue setup" to Enabled: the setup controls, "Save and validate" and "Enable and migrate" work, and the enabled app shows on Apps, in the menu and in the dock app selector. C17's switches and "Open" work for it too. Approved by the owner after a review on the live canvas (version 1797616441-2722).
+119. 2026-12-22: app sub pages do show on Grafana's own Bookmarks page (DES-27, #48). Checked in Grafana v13.4.0; the answer and its limits are in section 10.10. OD22 stays open.
 
 ## 18. Security and performance
 
