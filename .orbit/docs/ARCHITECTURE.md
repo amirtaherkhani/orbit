@@ -1441,7 +1441,7 @@ Revision 4 (2026-11-04):
 118. 2026-12-18: an app from setup to Enabled (DES-145, #145). In the S23 Prototype the Energy app goes from "Continue setup" to Enabled: the setup controls, "Save and validate" and "Enable and migrate" work, and the enabled app shows on Apps, in the menu and in the dock app selector. C17's switches and "Open" work for it too. Approved by the owner after a review on the live canvas (version 1797616441-2722).
 119. 2026-12-22: app sub pages do show on Grafana's own Bookmarks page (DES-27, #48). Checked in Grafana v13.4.0; the answer and its limits are in section 10.10. OD22 stays open.
 120. 2026-12-22: OD36 is fully settled (DES-126, #126). The breadcrumb is narrow below 769px, Grafana's own `md` breakpoint, and wide from 769px up; no open point is left. The "..." menu and the sibling pages menu of C22 AppBreadcrumb now use the shared glass of OverlaySurface (R09) instead of a solid fill, with its solid fallback and a light row hover. Boards: R11, R12, C22. Approved by the owner after a review on the live canvas (version 1797964079-4df9).
-121. 2026-12-22: new open decision OD39, Administration navigation and layout (#168). It takes over the place of the section side panel from OD5 (#63), which keeps the two Assistant points. Changed: the ID table, sections 9.1, 9.2.1 and 20.
+121. 2026-12-22: new open decision OD39, Administration navigation and layout (#168). It takes over the place of the section side panel from OD5 (#63), which keeps the two Assistant points. Changed: the ID table, sections 9.1, 9.2 and 20.
 
 ## 18. Security and performance
 
