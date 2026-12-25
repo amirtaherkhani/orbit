@@ -68,7 +68,7 @@ Data comes first: a migration must never lose or break data in production or sta
 
 ## IDs used in docs, boards and commits
 
-Each ID is unique. Boards: `R01`-`R12` reference, `C01`-`C23` components, `S01`-`S23` screens, `P01`-`P07` page templates. Seams `SM01`-`SM15` (`SM14` withdrawn), risks `RK01`-`RK24`, decisions `OD1`-`OD38`, triggers `T1`-`T6`, layers `L1`-`L7`. Tasks: `BUG-09`, `DES-15` and so on (`.claude/rules/orbit-tasks.md`). `S11` is always a board, `SM11` always a seam. Board R03 explains every ID and tag.
+Each ID is unique. Boards: `R01`-`R12` reference, `C01`-`C23` components, `S01`-`S23` screens, `P01`-`P07` page templates. Seams `SM01`-`SM15` (`SM14` withdrawn), risks `RK01`-`RK24`, decisions `OD1`-`OD39`, triggers `T1`-`T6`, layers `L1`-`L7`. Tasks: `BUG-09`, `DES-15` and so on (`.claude/rules/orbit-tasks.md`). `S11` is always a board, `SM11` always a seam. Board R03 explains every ID and tag.
 
 ## Layers (frontend)
 
