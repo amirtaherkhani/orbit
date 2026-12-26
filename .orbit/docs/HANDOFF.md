@@ -24,7 +24,7 @@ A fork of Grafana OSS (`github.com/amirtaherkhani/orbit`, public) for a producti
 2. v0.4 spike: `pkg/orbit` wiring (SM13, SM14) and `orbit_app_lifecycle`; prove RK24 on SQLite, MySQL and PostgreSQL.
 3. Write the deletable check script and the contract-test folder (`public/app/orbit/__tests__/contract`), both described in 13.3 but not written.
 
-Open decisions with the version that needs them: ARCHITECTURE.md section 20 (OD4, OD8, OD9, OD13, OD16, OD19, OD22, OD25, OD26, OD30, OD37, OD38, OD39). Unverified items: section 15 (RK01-RK24).
+Open decisions with the version that needs them: ARCHITECTURE.md section 20 (OD4, OD8, OD9, OD13, OD16, OD19, OD22, OD25, OD26, OD30, OD37, OD38, OD39, OD40). Unverified items: section 15 (RK01-RK24).
 
 ## How the owner works (keep doing this)
 
