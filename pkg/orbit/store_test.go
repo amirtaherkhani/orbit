@@ -43,7 +43,7 @@ func TestIntegrationMigrations(t *testing.T) {
 	sqlStore, cfg := newOrbitStore(t)
 	engine := sqlStore.GetEngine()
 
-	for _, table := range []string{"orbit_migration_log", migrations.AppLifecycleTable.Name} {
+	for _, table := range []string{"orbit_migration_log", migrations.AppLifecycleTable.Name, migrations.SchemaCompatTable.Name} {
 		exists, err := engine.IsTableExist(table)
 		require.NoError(t, err)
 		require.True(t, exists, "%s was not created", table)
@@ -52,7 +52,7 @@ func TestIntegrationMigrations(t *testing.T) {
 	t.Run("each migration is logged in orbit_migration_log, not in Grafana's migration_log", func(t *testing.T) {
 		n, err := engine.Table("orbit_migration_log").Where("success = ?", true).Count()
 		require.NoError(t, err)
-		assert.EqualValues(t, 3, n, "log table, orbit_app_lifecycle, its index")
+		assert.EqualValues(t, 5, n, "log table, orbit_app_lifecycle, its index, orbit_schema_compat, its first record")
 
 		n, err = engine.Table("migration_log").Where("migration_id LIKE ?", "%orbit%").Count()
 		require.NoError(t, err)
@@ -60,10 +60,10 @@ func TestIntegrationMigrations(t *testing.T) {
 	})
 
 	t.Run("running them again on a migrated database changes nothing", func(t *testing.T) {
-		require.NoError(t, migrations.Migrate(t.Context(), engine, cfg, grafanaMigrations()))
+		require.NoError(t, migrations.Migrate(t.Context(), engine, cfg, grafanaMigrations(), APIVersion))
 		n, err := engine.Table("orbit_migration_log").Count()
 		require.NoError(t, err)
-		assert.EqualValues(t, 3, n)
+		assert.EqualValues(t, 5, n)
 	})
 
 	t.Run("one row per organisation and app", func(t *testing.T) {

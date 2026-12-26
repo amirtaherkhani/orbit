@@ -1,6 +1,7 @@
 package migrations
 
 import (
+	"context"
 	"slices"
 	"testing"
 	"time"
@@ -28,7 +29,12 @@ func TestMain(m *testing.M) {
 var released = []string{
 	"create orbit_app_lifecycle table",
 	"add unique index orbit_app_lifecycle.org_id_plugin_id",
+	"create orbit_schema_compat table",
+	"set oldest orbit version to 0.1.0",
 }
+
+// testVersion is the Orbit version the tests below run as.
+const testVersion = "0.1.0"
 
 // grafanaMigrations is the migration list the test store ran, the same one
 // Grafana passes to Orbit at start-up.
@@ -66,7 +72,7 @@ func TestIntegrationEngineContract(t *testing.T) {
 
 	cfg := setting.NewCfg()
 	engine := db.NewTestStore(t, db.WithCfg(cfg)).GetEngine()
-	require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations))
+	require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations, testVersion))
 
 	type logRow struct {
 		MigrationID string `xorm:"migration_id"`
@@ -95,8 +101,8 @@ func TestIntegrationEngineContract(t *testing.T) {
 		require.NoError(t, err)
 		before := readLog(t)
 
-		require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations))
-		require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations))
+		require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations, testVersion))
+		require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations, testVersion))
 
 		assert.Equal(t, before, readLog(t))
 		var rows []lifecycleRow
@@ -127,7 +133,7 @@ func TestIntegrationSafetyChecks(t *testing.T) {
 	cfg := setting.NewCfg()
 	engine := db.NewTestStore(t, db.WithCfg(cfg)).GetEngine()
 	dialect := migrator.NewDialect(engine.DriverName())
-	orbitTables := []string{AppLifecycleTable.Name, LogTable}
+	orbitTables := []string{AppLifecycleTable.Name, SchemaCompatTable.Name, LogTable}
 
 	// Each case starts without Orbit's tables, so any Orbit write would show.
 	dropOrbitTables := func(t *testing.T) {
@@ -145,11 +151,14 @@ func TestIntegrationSafetyChecks(t *testing.T) {
 			require.False(t, exists, "%s was written although the check failed", table)
 		}
 	}
-	t.Cleanup(func() { require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations)) })
+	// t.Context() is already cancelled when Cleanup runs.
+	t.Cleanup(func() {
+		require.NoError(t, Migrate(context.WithoutCancel(t.Context()), engine, cfg, grafanaMigrations, testVersion))
+	})
 
 	t.Run("stops when a Grafana migration has not run", func(t *testing.T) {
 		dropOrbitTables(t)
-		err := Migrate(t.Context(), engine, cfg, withNeverRan{grafanaMigrations})
+		err := Migrate(t.Context(), engine, cfg, withNeverRan{grafanaMigrations}, testVersion)
 		require.ErrorContains(t, err, neverRan)
 		requireNoOrbitTables(t)
 	})
@@ -163,7 +172,7 @@ func TestIntegrationSafetyChecks(t *testing.T) {
 			require.NoError(t, err)
 		})
 
-		err = Migrate(t.Context(), engine, cfg, withNeverRan{grafanaMigrations})
+		err = Migrate(t.Context(), engine, cfg, withNeverRan{grafanaMigrations}, testVersion)
 		require.ErrorContains(t, err, neverRan)
 		requireNoOrbitTables(t)
 	})
@@ -174,22 +183,22 @@ func TestIntegrationSafetyChecks(t *testing.T) {
 		GrafanaColumns = append(slices.Clone(saved), GrafanaColumn{Table: "org", Column: "orbit_no_such_column"})
 		t.Cleanup(func() { GrafanaColumns = saved })
 
-		err := Migrate(t.Context(), engine, cfg, grafanaMigrations)
+		err := Migrate(t.Context(), engine, cfg, grafanaMigrations, testVersion)
 		require.ErrorContains(t, err, "org.orbit_no_such_column")
 		requireNoOrbitTables(t)
 	})
 
-	t.Run("stops when a newer Orbit used the database", func(t *testing.T) {
+	t.Run("stops when a newer Orbit used the database and left no oldest version", func(t *testing.T) {
 		dropOrbitTables(t)
-		require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations))
+		require.NoError(t, Migrate(t.Context(), engine, cfg, grafanaMigrations, testVersion))
 		const newer = "orbit test: migration from a newer orbit"
 		_, err := engine.Table(LogTable).Insert(&migrator.MigrationLog{MigrationID: newer, Success: true, Timestamp: time.Now()})
 		require.NoError(t, err)
-
-		err = Migrate(t.Context(), engine, cfg, grafanaMigrations)
-		require.ErrorContains(t, err, newer)
-
-		_, err = engine.Exec("DELETE FROM "+dialect.Quote(LogTable)+" WHERE migration_id = ?", newer)
+		_, err = engine.Exec("DELETE FROM " + dialect.Quote(SchemaCompatTable.Name))
 		require.NoError(t, err)
+
+		err = Migrate(t.Context(), engine, cfg, grafanaMigrations, testVersion)
+		require.ErrorContains(t, err, newer)
+		dropOrbitTables(t)
 	})
 }
