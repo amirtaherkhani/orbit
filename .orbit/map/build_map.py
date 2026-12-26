@@ -537,6 +537,10 @@ GUARDS = [
 
 # ------------------------------------------------------------------ status
 DECIDED = [
+ ("OD1", "Kill switch: a build-time default plus a local override"),
+ ("OD5", "Top bar: app-wide tools before Add, page tools in the breadcrumb row. Grafana's assistant: page tabs stay off, because they are experimental in Grafana, with their place kept below the breadcrumb row; the chat opens on the right only; the dock stays centred in the page area beside it; the Assistant is a main section of the dock and its menu, like Alerting, with or without sub pages"),
+ ("OD6", "Header: top bar 64px plus breadcrumb row 48px, 112px in total"),
+ ("OD7", "The shell reserves the room for the dock once; pages keep Grafana's own padding"),
  ("OD23", "Lifecycle state in our own table, <code>orbit_app_lifecycle</code>, in the isolated module <code>pkg/orbit</code>"),
  ("OD24", "App self-tests: checks without the app backend before Enable, backend self-tests after"),
  ("OD27", "No user audit in v1: Grafana OSS has no audit log"),
@@ -547,26 +551,22 @@ DECIDED = [
  ("OD33", "One namespace, <code>orbit</code>"),
  ("OD34", "Grafana's version stays upstream; fork releases <code>+orbit.&lt;n&gt;</code>; Orbit API in SemVer"),
  ("OD35", "Grafana's AI files are never edited; ours are directory-scoped"),
+ ("OD39", "Grafana's new admin side panel stays off: it is experimental and not part of the current version"),
 ]
 OPEN = [
- ("OD1", "Kill switch: build-time default plus local override (A), or a legacy flag (B)", "v0.1"),
  ("OD4", "Version slicing (section 16)", "now"),
- ("OD5", "Places for the top-bar parts that have none (Help, page actions, scopes selector, extension items)", "v0.2"),
- ("OD6", "Header geometry: 63px top bar plus 36px breadcrumb row, or the 40/48px row", "v0.2"),
- ("OD7", "Who reserves room for the dock and which element scrolls", "v0.2"),
+ ("OD5, open points", "Five differences between the assistant boards and Grafana: the Workspace button beside Chat, investigations (Cloud only), the mode selector, the home and Settings pages, and the state Assistant not configured", "v0.2"),
  ("OD8", "Per-bookmark details: userstorage (proposal accepted in review) or Preferences", "v0.3"),
  ("OD9, OD13", "App rules from board S13 (icon, accent contrast) and which Grafana sections form which built-in app", "v0.4"),
  ("OD16", "Which roles may take which lifecycle action", "v0.4"),
  ("OD19, OD22", "Unsigned apps; sub pages of app plugins", "v0.4"),
  ("OD25, OD26", "Contract for app migrations; which transitional states get their own card status", "v0.4"),
  ("OD30", "One global audit log, to files or Loki, after v1", "later"),
+ ("OD40", "Orbit's own assistant service, with its own backend and AI, in place of Grafana's", "not set"),
 ]
 UNVERIFIED = [
- "Nothing has been built, type-checked, linted or tested (RK01).",
  "The SM01 swap and import-time route registration (RK02).",
- "The pkg/orbit wiring: SM13, the regenerated wire_gen.go, and SM14 on SQLite, MySQL and PostgreSQL (RK24).",
  "Whether the server evaluates a kill-switch key that is not in the registry (RK03).",
- "Whether Jest, tsconfig and rspack pick up public/app/orbit (RK13).",
  "Org-level write of the bookmarks, resetting a user's value, and whether a normal user sees the namespace item (RK04, RK05, RK17).",
  "Whether a signed plugin accepts an extra ui.json file (RK06).",
  "Rollback of an app package and of its database is not designed yet.",
@@ -668,9 +668,10 @@ BODY = f"""
 </section>
 
 <section id="status"><h2>Where things stand</h2>
-<p>The design canvas has 62 boards. The architecture is read against Grafana v13.4.0, but nothing has been built yet. Ten decisions were settled on 2026-11-17; the rest wait for the version that needs them.</p>
+<p>The design canvas has 62 boards. The architecture is read against Grafana v13.4.0, but no design board is built in the app yet: the running app shows an empty Orbit frame, so UI choices are judged on the canvas. Open decisions wait for the version that needs them.</p>
+<p>Orbit has its own look, but keeps Grafana's UX, base behaviour and components, and Grafana's backend and API standards. The boards for Grafana's assistant (S24, S25, S26, C28) are in review, PR #177. They follow Grafana's Assistant in the message box, the chat header, the conversation list, the canvas and the Chat icon.</p>
 <div class="two">
- <div><h3>Decided, 2026-11-17</h3>
+ <div><h3>Decided</h3>
   <table class="tbl dec"><thead><tr><th>ID</th><th>Decision</th></tr></thead><tbody>
   {''.join(f"<tr><td><code>{i}</code></td><td>{d}</td></tr>" for i, d in DECIDED)}</tbody></table></div>
  <div><h3>Open, by the version that needs them</h3>
@@ -680,7 +681,7 @@ BODY = f"""
 </div>
 <div class="sub2"><h3>Still unverified</h3><ul class="plain">{''.join(f"<li>{esc(u)}</li>" for u in UNVERIFIED)}</ul></div>
 </section>
-<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. Grafana v13.4.0; file and line references point at that tag. Nothing here has been built or run.</p>
+<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. The section "Where things stand" is up to revision note 124 (2026-12-26). Grafana v13.4.0; file and line references point at that tag.</p>
 </div>
 """
 
