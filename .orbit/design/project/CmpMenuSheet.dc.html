@@ -203,7 +203,7 @@ lc: { v: '0.4.0', st: 'notinit', step: 1, n: 3, note: 'discovered 09:05', d: 'In
 liveApps(on) {
 const A = this.apps(); const as = ['plain', 'full'].indexOf(this.props.assistant) >= 0 ? this.props.assistant : ''; if (as) { const M = A.monitoring; const S = (n, ic, d, route) => ({ id: n, n, ic, bi: 'list', dk: 'list', d, route, iconName: n });
 const sec = Object.assign(S('Assistant', 'as', 'Ask about your dashboards, alerts and data', '/a/grafana-assistant-app'), { subs: as === 'full' ? [
-S('Workspace', 'as', 'Conversations, chat and canvas on one page', '/a/grafana-assistant-app/workspace'), S('Settings', 'r5', 'Settings of the assistant', '/a/grafana-assistant-app/settings')] : [] });
+S('Workspace', 'as', 'Conversations, chat and canvas on one page', '/a/grafana-assistant-app/workspace'), S('Settings', 'r5', 'Rules, quickstart prompts, skills and MCP servers of Assistant', '/a/grafana-assistant-app/settings')] : [] });
 M.pages.splice(M.pages.findIndex((x) => x.n === 'Alerting'), 0, sec); M.sub = 'Grafana · ' + M.pages.length + ' pages'; }
 if (!on || !on.energy) return A;
 const e = A.energy; Object.assign(e, e.live, on.energy); e.lc = Object.assign({}, e.lc, e.liveLc);

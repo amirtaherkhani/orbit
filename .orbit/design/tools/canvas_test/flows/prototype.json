@@ -413,7 +413,7 @@
       ]
     },
     {
-      "name": "Assistant page from the dock, Exit Workspace, off (DES-63)",
+      "name": "Dock opens the Assistant home page, its Workspace button the workspace, Exit Workspace goes back (DES-63)",
       "do": [
         {
           "css": "[role=\"switch\"].asw"
@@ -424,9 +424,16 @@
         {
           "expect": "changed"
         },
+        {
+          "css": ".ga-hm .ga-qk"
+        },
         "Exit Workspace",
         {
-          "css": "nav.dk button[aria-label=\"Assistant\"]"
+          "css": ".ga-pg button"
+        },
+        "Exit Workspace",
+        {
+          "css": ".ga-hm"
         },
         {
           "css": "[role=\"switch\"].asw"
@@ -437,14 +444,14 @@
       ]
     },
     {
-      "name": "Exit Workspace returns to the page before it (DES-63)",
+      "name": "Workspace from the top bar returns to the page before it (DES-63)",
       "do": [
         {
           "css": "[role=\"switch\"].asw"
         },
         "Dashboards",
         {
-          "css": "nav.dk button[aria-label=\"Assistant\"]"
+          "css": "button[title=\"Open Assistant Workspace\"]"
         },
         "Exit Workspace",
         {
@@ -462,10 +469,13 @@
       ]
     },
     {
-      "name": "Chat opens the report in a tab; close every tab, reopen them, close the canvas and the chat (DES-63)",
+      "name": "Page tabs on: chat opens the report in a tab; close every tab, reopen them, close the canvas and the chat (DES-63)",
       "do": [
         {
           "css": "[role=\"switch\"].asw"
+        },
+        {
+          "css": ".atab"
         },
         {
           "css": "button[aria-pressed]"
@@ -501,7 +511,78 @@
       ]
     },
     {
-      "name": "Dock menu: the Assistant with sub pages; Workspace opens the assistant page (DES-63)",
+      "name": "Page tabs off: the report opens in the workspace (DES-63)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "css": "button[aria-pressed]"
+        },
+        {
+          "css": ".acw .ga-acd"
+        },
+        {
+          "css": ".ga-apg [aria-label=\"Memory report\"]"
+        },
+        "Exit Workspace",
+        {
+          "css": "button[aria-pressed]"
+        },
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Mode Dashboarding moves the conversation from the workspace to the chat panel, Learn stays (DES-63)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "css": "button[title=\"Open Assistant Workspace\"]"
+        },
+        {
+          "css": ".ga-apg [aria-label^=\"Mode\"]"
+        },
+        {
+          "css": ".ga-apg .ga-mi:nth-of-type(3)"
+        },
+        {
+          "css": ".ga-apg [aria-label=\"Mode: Learn\"]"
+        },
+        {
+          "css": ".ga-apg .ga-mi:nth-of-type(2)"
+        },
+        {
+          "css": ".acw [aria-label=\"Mode: Dashboarding\"]"
+        },
+        {
+          "css": ".acw .ga-mi"
+        },
+        {
+          "css": ".acw [aria-label=\"Mode: Assistant\"]"
+        },
+        {
+          "css": ".acw .ga-mi"
+        },
+        {
+          "css": ".acw [aria-label=\"Close chat\"]"
+        },
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Dock menu: the Assistant with sub pages; Workspace opens the workspace, Open Assistant the home page (DES-63)",
       "do": [
         {
           "css": "[role=\"switch\"].asw"
@@ -514,6 +595,66 @@
           "css": "#ms-t0"
         },
         "Exit Workspace",
+        "Menu",
+        {
+          "css": ".sh3 .rl .rn:nth-of-type(5)"
+        },
+        "Open Assistant",
+        {
+          "css": ".ga-hm"
+        },
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Settings from the dock menu: every tab, a new rule, delete, then the home page from the breadcrumb (DES-63)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        "Menu",
+        {
+          "css": ".sh3 .rl .rn:nth-of-type(5)"
+        },
+        {
+          "css": "#ms-t1"
+        },
+        "Create rule",
+        {
+          "css": "#ga-set-name",
+          "type": "Units"
+        },
+        {
+          "css": ".ga-fm .ga-fd:nth-of-type(2) input",
+          "type": "Name the unit"
+        },
+        "Save",
+        {
+          "css": ".ga-sr:nth-of-type(4) .ga-sw"
+        },
+        {
+          "css": "[aria-label=\"Delete Units\"]"
+        },
+        "Delete rule",
+        "Quickstart prompts",
+        {
+          "css": ".ga-sw"
+        },
+        "Skills",
+        "Integrations",
+        {
+          "css": "[aria-label=\"Add Linear\"]"
+        },
+        "Custom rules",
+        "Assistant",
+        {
+          "css": ".ga-hm"
+        },
         {
           "css": "[role=\"switch\"].asw"
         },
@@ -535,7 +676,49 @@
         {
           "css": ".sh3 .rl .rn:nth-of-type(5)"
         },
+        {
+          "css": ".ga-hm"
+        },
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Assistant not configured: Go to plugin settings, connect, and back in the workspace (DES-63)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "css": ".acon"
+        },
+        {
+          "css": "button[title=\"Open Assistant Workspace\"]"
+        },
+        "Go to plugin settings",
+        "Manual configuration",
+        "Connect to Grafana Cloud",
+        {
+          "css": "button[title=\"Open Assistant Workspace\"]"
+        },
+        {
+          "css": ".ga-apg"
+        },
         "Exit Workspace",
+        "Reset configuration",
+        {
+          "css": "button[aria-pressed]"
+        },
+        {
+          "css": ".acw .ga-w"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
         {
           "css": "[role=\"switch\"].asw"
         },
@@ -554,7 +737,7 @@
           "css": "button[aria-pressed]"
         },
         {
-          "css": ".acw .ga-ti"
+          "css": ".acw [aria-label^=\"Model size\"]"
         },
         {
           "css": ".acw .ga-mi:nth-of-type(4)"

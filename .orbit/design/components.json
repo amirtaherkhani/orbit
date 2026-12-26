@@ -200,14 +200,14 @@
     "Logo 44x44",
     "Clock",
     "Search trigger 230x36 with the key hint",
-    "Assistant button before Add, only while the assistant is on: Chat, or Exit Workspace on the assistant page",
+    "Assistant buttons before Add, only while the assistant is on: Chat and Workspace, only Chat while page tabs are on, only Exit Workspace in the workspace",
     "Add button 60x36 with caret",
     "UserAvatar"
    ],
    "props": [
     "user: { name, login, avatarUrl }",
     "openOverlay: OverlayId | null",
-    "assistant: 'off' | 'chat' | 'exit' (default off)",
+    "assistant: 'off' | 'chat' | 'both' | 'exit' (default off); 'both' is the normal state, 'chat' is for page tabs",
     "chatOpen: boolean"
    ],
    "states": [
@@ -219,7 +219,7 @@
     "Search → opens Grafana's command palette",
     "Add → toggles AddMenu",
     "Avatar → toggles UserMenu",
-    "Chat → opens or closes the chat panel; Exit Workspace → back to the page before the assistant",
+    "Chat → opens or closes the chat panel; Workspace → opens the workspace; Exit Workspace → back to the page before the assistant",
     "Logo → opens Home, as Grafana's HomeLogo (homeNav.url); in S23 from every view, closing every overlay",
     "Ctrl or Cmd + K opens search, as in Grafana"
    ],
@@ -355,30 +355,37 @@
    "name": "Assistant",
    "group": "Shell",
    "status": "Specified",
-   "summary": "Grafana's assistant in Orbit's frame (C28): the assistant page, the page tabs above a page, and the chat panel beside it. Off by default.",
+   "summary": "Grafana's Assistant in Orbit's frame (C28): its home page, workspace, settings and connection page, the page tabs above a page, and the chat panel beside it. Off by default. Only what self-managed Grafana has.",
    "code": "<code>upstream/</code>, wrapping Grafana's <code>PageCanvasFrame</code>",
    "spec": "R06, C28",
-   "screens": "S23 (switch), S24, S25, S26",
+   "screens": "S23 (switch), S24, S25, S26, S27, S28, S29",
    "replaces": "Nothing (Grafana's assistant plugin and PageCanvasFrame, restyled)",
    "parts": [
-    "Assistant page: conversations 272px, chat, canvas 460px",
-    "Conversations: search, filter (all, conversations, investigations, teams, archived), New; rows with a state icon, an unread dot, Done and a menu (pin, done, rename, archive)",
+    "Home page: title with Workspace, message box, quickstart prompts",
+    "Settings: Custom rules, Quickstart prompts, Skills, Integrations (MCP servers); Plugin settings opens the connection page",
+    "Connection page of the plugin: Quick connect, Manual configuration, Reset configuration",
+    "Workspace: conversations 272px, chat, canvas 460px",
+    "Conversations: search, filter (all, archived), New; rows with a state icon, an unread dot, Done and a menu (pin, done, rename, archive)",
     "Chat header: Share, Download conversation (JSON), Conversation menu; in the panel also New, Close and Open in Workspace",
-    "Message box: context tags, text, plus menu, @ context, attachments, context window use, model size (Auto, Small, Medium, Large), Send",
+    "Message box: context tags, text, plus menu, @ context, attachments, mode (Assistant, Dashboarding, Learn), context window use, model size (Auto, Small, Medium, Large; optional, Grafana shows it only on some stacks), Send",
     "Canvas: summary button before the tabs (open and recently closed tabs), Download (Markdown, PDF, CSV)",
-    "Chat icon: ai-sparkle with Grafana's orange to purple gradient",
+    "Chat icon ai-sparkle and Workspace icon message-sparkles, with Grafana's orange to purple gradient",
     "Page tabs: 40px strip, icon, label, count, close; actions Open as a Grafana page and Close canvas",
     "Pane under the tabs: the plugin's content, or the live Grafana page",
     "Chat panel 400px, on the right only (OD5; Grafana allows 360px to two thirds of the window)"
    ],
    "props": [
-    "part: 'page' | 'canvas' | 'chat'",
+    "part: 'page' (workspace) | 'canvas' | 'chat' | 'home' | 'settings' | 'connect'",
     "pageName: string, the live page's tab",
     "canvas: { open, active } | null",
-    "talk: the open conversation, shared by the page and the panel"
+    "talk: the open conversation, shared by the page and the panel",
+    "linked: boolean (default true), false shows Assistant not configured",
+    "modelSize: boolean (default true), false hides the optional size picker"
    ],
    "states": [
     "Off (default): no dock item, no top bar button, no tabs, no panel",
+    "Assistant not configured: Go to plugin settings (S29)",
+    "Page tabs are off in the current Grafana version; S25 shows them",
     "Pane tab active: it covers the page, which stays mounted",
     "Page tab active: the live page",
     "All tabs are closed: Reopen all tabs",
@@ -392,7 +399,7 @@
    ],
    "open": [
     "Not verified: the inside of the conversations, chat and canvas belongs to Grafana's plugin and is drawn from Grafana's public docs",
-    "Not verified: the breadcrumb of the assistant page",
+    "Not verified: the layout of the home page and the settings (they follow Orbit's page templates), the breadcrumb, and Assistant not configured outside the workspace",
     "Proposed: the dock centres on the page beside the open chat; the icon is plain orange instead of the gradient"
    ],
    "board": "CmpAssistant.dc.html"

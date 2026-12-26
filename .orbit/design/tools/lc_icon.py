@@ -15,10 +15,10 @@ G = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'public', 'img', '
 ICONS = sorted(set('''adjust-circle ai-sparkle archive at angle-double-left angle-double-right angle-down angle-right apps arrow-circle-up arrow-to-right
 arrow-up bars bell bolt bookmark building camera chart-line check check-circle circle clock-nine cloud-upload code-branch cog
 comment-alt compass compress-alt cube database download-alt drilldown ellipsis-v exchange-alt exclamation exclamation-triangle external-link-alt eye file-alt filter graph-bar
-heart-rate home-alt import layer-group library-panel link list-ui-alt list-ul lock message monitor palette paperclip pause-circle pen plus power
+heart-rate home-alt import layer-group library-panel link list-ui-alt list-ul lock message message-sparkles monitor palette paperclip pause-circle pen plug plus power
 presentation-play question-circle rss search search-minus share-alt shield signout sliders-v-alt spinner star sync times trash-alt web-section web-section-alt window wrench'''.split()))
 SOLID = ['bookmark', 'star']  # also drawn filled: bookmark on, starred
-GRADIENT = ['ai-sparkle']  # the assistant's chat icon, orange to purple (AssistantToolbarButtons.tsx, AssistantIconGradientDefs)
+GRADIENT = ['ai-sparkle', 'message-sparkles']  # the assistant's Chat and Workspace icons, orange to purple (AssistantToolbarButtons.tsx, AssistantIconGradientDefs)
 MONO = ['library-panel']  # Grafana's alwaysMonoIcons (packages/grafana-ui/src/components/Icon/utils.ts)
 SIZES = {'xs': 12, 'sm': 14, 'md': 16, 'lg': 18, 'xl': 24, 'xxl': 36, 'xxxl': 48}  # getSvgSize, same file
 
@@ -31,8 +31,9 @@ def svg(name, typ):
     vb = (re.search(r'viewBox="([^"]+)"', t) or [None, '0 0 16 16' if typ == 'mono' else '0 0 24 24'])[1]
     inner = re.sub(r'\s+', ' ', re.search(r'<svg[^>]*>(.*)</svg>', t, re.S).group(1)).strip()
     if typ == 'gradient':
-        inner = ('<defs><linearGradient id="orbit-spark" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="32" y2="32"><stop offset="0%" stop-color="#FF9830"></stop>'
-                 '<stop offset="80%" stop-color="#8F3BB8"></stop></linearGradient></defs>' + inner.replace('currentColor', 'url(#orbit-spark)'))
+        n = vb.split()[2]; gid = f'orbit-spark-{n}'  # the gradient spans the icon's own box, 32 or 24
+        inner = (f'<defs><linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{n}" y2="{n}"><stop offset="0%" stop-color="#FF9830"></stop>'
+                 '<stop offset="80%" stop-color="#8F3BB8"></stop></linearGradient></defs>' + inner.replace('currentColor', f'url(#{gid})'))
     return f'<svg viewBox="{vb}" fill="currentColor" stroke="none" aria-hidden="true" style="{{{{ it.px }}}}">{inner}</svg>'
 
 
@@ -58,7 +59,7 @@ if (p.icon) {
   return { wrap: 'display:inline-flex;line-height:0', items: [Object.assign(flags(k), { px: 'width:' + px + 'px;height:' + px + 'px;flex:none;display:block',
     cell: 'display:inline-flex', title: 'grafana:' + p.icon, cap: false, capStyle: '' })] };
 }
-const cell = 'display:flex;flex-direction:column;align-items:center;gap:8px;width:132px;height:84px;padding:14px 4px 0;border-radius:6px;background:#181b1f;color:#c9cdd3';
+const cell = 'display:flex;flex-direction:column;align-items:center;gap:8px;width:118px;height:84px;padding:14px 4px 0;border-radius:6px;background:#181b1f;color:#c9cdd3';
 const capStyle = 'font:400 11px/16px ' + F + ';color:#8d939c;text-align:center;word-break:break-all';
 const items = ALL.map((a) => Object.assign(flags(kOf(a[0], a[1])), { px: 'width:24px;height:24px', cell, cap: true, capStyle,
   title: 'grafana:' + a[0] + (a[1] === 'default' ? '' : ' · ' + a[1]) }));

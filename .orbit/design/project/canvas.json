@@ -580,7 +580,7 @@
       "h": 900,
       "is_interactive": true,
       "page": "screens",
-      "title": "S24 · Assistant page in the frame (off by default)",
+      "title": "S24 · Assistant workspace in the frame (off by default)",
       "w": 1440,
       "x": 1520,
       "y": 7400
@@ -601,6 +601,33 @@
       "title": "S25 · Page tabs below the breadcrumb, chat beside the page (off by default)",
       "w": 1440,
       "x": 3040,
+      "y": 7400
+    },
+    "AssistantHome.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S27 · Assistant home page (off by default)",
+      "w": 1440,
+      "x": 6080,
+      "y": 7400
+    },
+    "AssistantSettings.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S28 · Assistant settings: what self-managed Grafana has (off by default)",
+      "w": 1440,
+      "x": 7600,
+      "y": 7400
+    },
+    "AssistantSetup.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S29 · Assistant not configured (off by default)",
+      "w": 1440,
+      "x": 9120,
       "y": 7400
     }
   },
@@ -781,7 +808,10 @@
     "CmpAssistant.dc.html",
     "AssistantPage.dc.html",
     "AssistantMenu.dc.html",
-    "AssistantTabs.dc.html"
+    "AssistantTabs.dc.html",
+    "AssistantHome.dc.html",
+    "AssistantSettings.dc.html",
+    "AssistantSetup.dc.html"
   ],
   "pages": [
     {
