@@ -2,18 +2,27 @@
 
 These are repository settings, so only the owner changes them. Agents may print these steps but never run the write commands (the guard asks first).
 
-## 1. Base branch
+## 1. Remotes and branches of a clone
 
-The product branch is `orbit` (revision 85). It started as `orbit/13.3.1` from Grafana's tag `v13.3.1` and was renamed:
+The product branch is `orbit`, the default branch. Never push to Grafana:
 
 ```bash
 git remote set-url --push upstream DISABLE
-git fetch upstream tag v13.3.1 --no-tags
 ```
 
-- Already done: `orbit/13.3.1` was created from `v13.3.1`, and pull requests #1 and #2 brought in `.orbit/`, `.claude/` and `.github/workflows/orbit-*`.
-- Rename it once: Settings → Branches (or the Branches page, ⋯ next to the branch) → **Rename branch** → `orbit`. GitHub moves open pull requests and redirects the old name. Git cannot hold `orbit` and `orbit/13.3.1` at the same time, so this is a rename, not a new branch.
-- On each Mac clone afterwards: `git fetch --prune origin && git branch -m orbit/13.3.1 orbit && git branch -u origin/orbit orbit && git remote set-head origin -a` (`--prune` first removes the old `origin/orbit/13.3.1`, which would block `origin/orbit`).
+**Which branches a clone fetches** (once per clone; the rule is in `.claude/rules/orbit-git.md`, Remotes). Only `main` and `orbit*` from `origin`, and no branches from `upstream`. An agent runs this only after the owner's yes:
+
+```bash
+git config fetch.prune true
+git config --replace-all remote.origin.fetch '+refs/heads/main:refs/remotes/origin/main'
+git config --add remote.origin.fetch '+refs/heads/orbit*:refs/remotes/origin/orbit*'
+git config --unset-all remote.upstream.fetch
+# Remove the references already fetched. Local only: GitHub, local branches and tags stay.
+git for-each-ref --format='delete %(refname)' refs/remotes/upstream | git update-ref --stdin
+git for-each-ref --format='%(refname)' refs/remotes/origin | grep -vE '^refs/remotes/origin/(HEAD|main|orbit.*)$' | sed 's/^/delete /' | git update-ref --stdin
+```
+
+- When the owner makes a `hotfix/*` branch, add it too: `git config --add remote.origin.fetch '+refs/heads/hotfix/*:refs/remotes/origin/hotfix/*'`.
 
 ## 2. Turn off Grafana's workflows (keep ours)
 
@@ -46,7 +55,7 @@ Settings → General → Pull Requests: allow **Squash merging** and **Merge com
 
 | Ruleset | Target | Rules |
 | --- | --- | --- |
-| `orbit-product` | branches `orbit` and `hotfix/**` | Restrict deletions · Block force pushes · Require a pull request (0 approvals; merge methods squash and merge) · Require status checks: `guards` · Bypass: repository admin, for pull requests only |
+| `orbit-product` | branches `orbit` and `hotfix/**` | Restrict deletions · Block force pushes · Require a pull request (0 approvals; merge methods squash and merge) · Require status checks: `guards`, and branches up to date before merging · Bypass: repository admin, for pull requests only |
 | `main-mirror` | branch `main` | Restrict deletions · Block force pushes. No pull request rule, so "Sync fork" keeps working |
 | `release-tags` | tags `v*+orbit*` | Restrict deletions · Restrict updates (a release tag is never moved) |
 
@@ -75,5 +84,5 @@ Do not turn on "Require linear history": `orbit-update/*` pull requests need a m
 
 ## 6. Check
 
-- Open a test pull request from `orbit-docs/test-ci` into `orbit`: `orbit-ci / guards` must run; no Grafana workflow may run.
+- Open a test pull request from `orbit-docs/<issue>-test-ci` into `orbit`: `orbit-ci / guards` must run; no Grafana workflow may run.
 - Ask Claude Code to `git push --force` a test branch: the guard must refuse it.
