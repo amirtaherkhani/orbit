@@ -5,10 +5,10 @@ import json,os,shutil,subprocess,sys,tempfile
 F='FitTest.dc.html'
 def run(content):
     with tempfile.TemporaryDirectory() as d:
-        shutil.copytree(ROOT+'tools',d+'/tools'); os.mkdir(d+'/project')
+        os.symlink(ROOT+'../../public',d+'/public'); d+='/.orbit/design'; shutil.copytree(ROOT+'tools',d+'/tools'); os.mkdir(d+'/project')  # lc_fit reads Grafana's fonts
         s=open(ROOT+'project/RefComponents2.dc.html').read()
         a=s.index('<div class="pg"'); b=s.index('</div>\n</x-dc>')
-        open(d+'/project/'+F,'w').write(s[:a]+f'<div class="pg" style="min-height:9000px"><div style="height:{content}px"></div>'+s[b:])
+        open(d+'/project/'+F,'w').write(s[:a]+f'<div class="pg" style="min-height:9000px"><div style="height:{content}px">Test</div>'+s[b:])
         json.dump({'boards':{F:{'title':'R99 · Test','w':1440,'h':900,'x':0,'y':0}}},open(d+'/project/canvas.json','w'))
         r=subprocess.run([sys.executable,d+'/tools/lc_fit.py'],capture_output=True,text=True)
         return r,json.load(open(d+'/project/canvas.json'))['boards'][F]['h']

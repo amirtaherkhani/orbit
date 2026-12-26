@@ -2,25 +2,40 @@ import os as _os; ROOT=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file
 import sys
 # Last build step: make every board's canvas height fit its rendered content (scrollHeight at the canvas height),
 # then move later canvas rows down so rows keep an 80px gap. Screen boards that show a scrolling page are listed in SCROLLING.
-import asyncio,json,os,re,subprocess
+import asyncio,base64,json,os,re,subprocess
 from playwright.async_api import async_playwright
 G=ROOT+''; P=G+'project/'
 MAX=8000   # the live canvas holds a board to this height and hides the rest
 SCROLLING={'DockDashboard.dc.html'}   # a 1440x900 screen; the dashboard scrolls under the dock by design
+# the live canvas shows the boards in Inter; Grafana's own copy of it keeps the measure right and offline
+FONTS=G+'../../public/fonts/'
+FACES=[('Inter',400,'inter/Inter-Regular'),('Inter',500,'inter/Inter-Medium'),('Inter',600,'inter/Inter-SemiBold'),('Roboto Mono',400,'roboto/L0xTDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_3vrtSM1J-gEPT5Ese6hmHSh0mQ')]
+def font_css():
+    return ''.join(f"@font-face{{font-family:'{n}';font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(open(FONTS+f+'.woff2','rb').read()).decode()})}}" for n,w,f in FACES)
 async def measure(names,c):
-    out={}
+    css=font_css()
+    async def route(q):
+        u=q.request.url
+        if u.startswith('https://fonts.googleapis.com/'): await q.fulfill(content_type='text/css',body=css)
+        elif u.startswith(('file:','data:')): await q.continue_()
+        else: await q.abort()
+    out={}; six=asyncio.Semaphore(6)
     async with async_playwright() as p:
         b=await p.chromium.launch()
-        for f in names:
-            r='/tmp/fit_'+f; subprocess.run([sys.executable,G+'tools/dcrender.py',P+f,r,'{}'],check=True,capture_output=True)
-            pg=await b.new_page(viewport={"width":1440,"height":c[f]['h']})
-            await pg.route("**/*", lambda q: q.abort() if not q.request.url.startswith("file:") else q.continue_())
-            await pg.goto("file://"+r); await pg.wait_for_timeout(250)
-            # a builder's own default height is not content
-            await pg.evaluate("document.querySelectorAll('.pg').forEach(e=>e.style.minHeight='0')")
-            out[f]=await pg.evaluate("document.documentElement.scrollHeight"); await pg.close()
+        async def one(f):
+            async with six:
+                r='/tmp/fit_'+f; q=await asyncio.create_subprocess_exec(sys.executable,G+'tools/dcrender.py',P+f,r,'{}',stdout=subprocess.DEVNULL)
+                if await q.wait(): sys.exit(f'lc_fit: {f} did not render')
+                pg=await b.new_page(viewport={"width":c[f]['w'],"height":c[f]['h']})
+                await pg.route("**/*", route)
+                await pg.goto("file://"+r); await pg.wait_for_timeout(250)
+                if not await pg.evaluate("document.fonts.ready.then(()=>[...document.fonts].some(x=>x.family.includes('Inter')&&x.status==='loaded'))"): sys.exit(f'lc_fit: Inter did not load in {f}')
+                # a builder's own default height is not content
+                await pg.evaluate("document.querySelectorAll('.pg').forEach(e=>e.style.minHeight='0')")
+                out[f]=await pg.evaluate("document.documentElement.scrollHeight"); await pg.close()
+        await asyncio.gather(*map(one,names))
         await b.close()
-    return out
+    return {f:out[f] for f in names}
 cj=json.load(open(P+'canvas.json')); c=cj['boards']
 sh=asyncio.run(measure([f for f in c if f not in SCROLLING],c))
 tall=[f'{c[f]["title"]} ({f}) is {h}px' for f,h in sh.items() if h>MAX]

@@ -42,7 +42,7 @@ d = Board('RefChanges')
 d.rep('search trigger, add, user menu. 63px', 'search trigger, app-wide tools, add, user menu. 64px')
 d.row('Header border and 40/48px height', {2: '64px top bar + 48px breadcrumb row, 112px in total. Orbit reports this height to Grafana', 3: DEC})
 d.rep('By the rule they are not removed; each needs a place in the custom chrome.',
-      'By the rule they are not removed. Their places were decided on 2026-12-18; the section side panel still needs one.')
+      'By the rule they are not removed. Their places were decided on 2026-12-18. The section side panel is drawn on S30 to S32 and waits for approval.')
 d.row('Help', {2: f'{DEC} {TOPBAR}'})
 d.row('Page actions', {2: f'{DEC} Breadcrumb row, right'})
 d.row('Scopes selector', {2: f'{DEC} Breadcrumb row, left, before the breadcrumb'})
