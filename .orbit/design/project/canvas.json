@@ -181,7 +181,7 @@
       "y": 14084
     },
     "CmpIcon.dc.html": {
-      "h": 900,
+      "h": 920,
       "page": "components",
       "title": "C26 · Icon: component",
       "w": 1440,
@@ -585,6 +585,15 @@
       "x": 1520,
       "y": 7400
     },
+    "AssistantMenu.dc.html": {
+      "h": 1340,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S26 · Assistant in the dock and its menu: without and with sub pages (off by default)",
+      "w": 1440,
+      "x": 4560,
+      "y": 7400
+    },
     "AssistantTabs.dc.html": {
       "h": 900,
       "is_interactive": true,
@@ -771,6 +780,7 @@
     "Prototype.dc.html",
     "CmpAssistant.dc.html",
     "AssistantPage.dc.html",
+    "AssistantMenu.dc.html",
     "AssistantTabs.dc.html"
   ],
   "pages": [

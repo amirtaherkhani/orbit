@@ -499,6 +499,92 @@
           "expect": "start"
         }
       ]
+    },
+    {
+      "name": "Dock menu: the Assistant with sub pages; Workspace opens the assistant page (DES-63)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        "Menu",
+        {
+          "css": ".sh3 .rl .rn:nth-of-type(5)"
+        },
+        {
+          "css": "#ms-t0"
+        },
+        "Exit Workspace",
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Dock menu: the Assistant without sub pages opens at once (DES-63)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "css": ".asub"
+        },
+        "Menu",
+        {
+          "css": ".sh3 .rl .rn:nth-of-type(5)"
+        },
+        "Exit Workspace",
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Chat panel: model size, context, share, then Open in Workspace (DES-63)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "css": "button[aria-pressed]"
+        },
+        {
+          "css": ".acw .ga-ti"
+        },
+        {
+          "css": ".acw .ga-mi:nth-of-type(4)"
+        },
+        {
+          "css": ".acw [aria-label=\"Add context\"]"
+        },
+        {
+          "css": ".acw .ga-mi"
+        },
+        {
+          "css": ".acw [aria-label=\"Share\"]"
+        },
+        {
+          "css": ".acw .ga-pr"
+        },
+        {
+          "css": ".acw [aria-label=\"Conversation menu\"]"
+        },
+        {
+          "css": ".acw .ga-mi"
+        },
+        "Exit Workspace",
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "expect": "start"
+        }
+      ]
     }
   ]
 }

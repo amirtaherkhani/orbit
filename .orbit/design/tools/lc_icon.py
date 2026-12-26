@@ -12,12 +12,13 @@ P = os.path.join(os.path.dirname(__file__), '..', 'project') + '/'
 G = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'public', 'img', 'icons') + '/'
 
 # every icon the design uses, by Grafana name
-ICONS = sorted(set('''adjust-circle ai-sparkle angle-double-left angle-double-right angle-down angle-right apps arrow-circle-up arrow-to-right
+ICONS = sorted(set('''adjust-circle ai-sparkle archive at angle-double-left angle-double-right angle-down angle-right apps arrow-circle-up arrow-to-right
 arrow-up bars bell bolt bookmark building camera chart-line check check-circle circle clock-nine cloud-upload code-branch cog
-compass cube database drilldown exchange-alt exclamation exclamation-triangle external-link-alt eye file-alt graph-bar
-heart-rate home-alt import layer-group library-panel list-ui-alt list-ul lock monitor palette pause-circle pen plus power
-presentation-play rss search search-minus share-alt signout sliders-v-alt spinner star sync times trash-alt window wrench'''.split()))
+comment-alt compass compress-alt cube database download-alt drilldown ellipsis-v exchange-alt exclamation exclamation-triangle external-link-alt eye file-alt filter graph-bar
+heart-rate home-alt import layer-group library-panel link list-ui-alt list-ul lock message monitor palette paperclip pause-circle pen plus power
+presentation-play question-circle rss search search-minus share-alt shield signout sliders-v-alt spinner star sync times trash-alt web-section web-section-alt window wrench'''.split()))
 SOLID = ['bookmark', 'star']  # also drawn filled: bookmark on, starred
+GRADIENT = ['ai-sparkle']  # the assistant's chat icon, orange to purple (AssistantToolbarButtons.tsx, AssistantIconGradientDefs)
 MONO = ['library-panel']  # Grafana's alwaysMonoIcons (packages/grafana-ui/src/components/Icon/utils.ts)
 SIZES = {'xs': 12, 'sm': 14, 'md': 16, 'lg': 18, 'xl': 24, 'xxl': 36, 'xxxl': 48}  # getSvgSize, same file
 
@@ -29,10 +30,13 @@ def svg(name, typ):
     t = open(G + ('mono' if typ == 'mono' else typ if typ == 'solid' else 'unicons') + f'/{name}.svg').read()
     vb = (re.search(r'viewBox="([^"]+)"', t) or [None, '0 0 16 16' if typ == 'mono' else '0 0 24 24'])[1]
     inner = re.sub(r'\s+', ' ', re.search(r'<svg[^>]*>(.*)</svg>', t, re.S).group(1)).strip()
+    if typ == 'gradient':
+        inner = ('<defs><linearGradient id="orbit-spark" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="32" y2="32"><stop offset="0%" stop-color="#FF9830"></stop>'
+                 '<stop offset="80%" stop-color="#8F3BB8"></stop></linearGradient></defs>' + inner.replace('currentColor', 'url(#orbit-spark)'))
     return f'<svg viewBox="{vb}" fill="currentColor" stroke="none" aria-hidden="true" style="{{{{ it.px }}}}">{inner}</svg>'
 
 
-ALL = [(n, 'default') for n in ICONS if n not in MONO] + [(n, 'solid') for n in SOLID] + [(n, 'mono') for n in MONO]
+ALL = [(n, 'default') for n in ICONS if n not in MONO] + [(n, 'solid') for n in SOLID] + [(n, 'gradient') for n in GRADIENT] + [(n, 'mono') for n in MONO]
 KEYS = [key(n, t) for n, t in ALL]
 assert len(set(KEYS)) == len(KEYS)
 F = "'Inter','Helvetica','Arial',sans-serif"
@@ -42,7 +46,7 @@ BODY = (
     + '<sc-if value="{{ it.cap }}" hint-placeholder-val="{{ false }}"><span style="{{ it.capStyle }}">{{ it.title }}</span></sc-if></span></sc-for></div>')
 
 JS = r"""class Component extends DCLogic {
-// Icon (C26), as Grafana's <Icon>: icon = Grafana IconName, size = IconSize, type = default | solid | mono.
+// Icon (C26), as Grafana's <Icon>: icon = Grafana IconName, size = IconSize, type = default | solid | gradient | mono.
 // Without an icon the board shows the catalog: every icon at 24px, then one icon at every size.
 renderVals() {
 const p = this.props; const F = "FONT"; const ALL = ALL_JSON; const KEYS = KEYS_JSON; const SIZES = SIZES_JSON;
@@ -70,8 +74,8 @@ JS = (JS.replace('FONT', F).replace('ALL_JSON', json.dumps(ALL)).replace('KEYS_J
 PROPS = {
     'icon': {'editor': 'enum', 'options': [''] + ICONS, 'default': ''},
     'size': {'editor': 'enum', 'options': list(SIZES), 'default': 'md'},
-    'type': {'editor': 'enum', 'options': ['default', 'solid', 'mono'], 'default': 'default'},
-    '$preview': {'width': 1440, 'height': 900},
+    'type': {'editor': 'enum', 'options': ['default', 'solid', 'gradient', 'mono'], 'default': 'default'},
+    '$preview': {'width': 1440, 'height': 920},
 }
 HELMET = ('<helmet>\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">'
           '<style>body{margin:0}html,body{background:#050609}*{box-sizing:border-box}</style>\n</helmet>')
@@ -104,7 +108,7 @@ ICON = re.compile(r'<svg\b[^>]*viewBox="(?:0 0 16 16|0 0 48 49|-?[\d.]+ -?[\d.]+
 norm = lambda d: re.sub(r'\s+', ' ', d.strip())
 PATHS = {}
 for n, t in ALL:
-    for d in re.findall(r'\sd="([^"]+)"', open(G + ('unicons' if t == 'default' else t) + f'/{n}.svg').read()):
+    for d in re.findall(r'\sd="([^"]+)"', open(G + ('unicons' if t in ('default', 'gradient') else t) + f'/{n}.svg').read()):
         PATHS.setdefault(norm(d), (n, t))
 
 
