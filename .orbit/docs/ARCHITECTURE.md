@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Draft for review, revision 2 (completeness audit applied, see section 17). No product code has been written. |
+| Status | Draft for review, revision 2 (completeness audit applied, see section 17). First product code: an empty shell behind a kill switch (FEA-64) and the backend module `pkg/orbit` (FEA-65). None of the design is built yet; where the work stands: `HANDOFF.md`. |
 | Base | Grafana **v13.4.0** (tag). All `file:line` references are to that tag, except in sections 7 and 17, which are dated records. A claim marked "Verified in v13.3.0" was read in that version; `node .orbit/scripts/check-grafana.mjs` checks at every update that what Orbit relies on is still there. |
 | Compared against | upstream `main` at `578a5dbc8` (2026-11-03) |
 | Owner | Amir |
@@ -30,7 +30,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 
 So `S11` is always the board DockPagesView, `SM11` is always the userstorage seam, `R10` is always the lifecycle reference board, and `RK10` is always the StrictMode risk. Until 2026-11-17 seams were `S1`-`S14` and risks `R1`-`R24` (revision note 80). Board R03 (section "IDs and tags") shows the same table on the canvas, together with the meaning of every tag chip used on the boards.
 
-Nothing has been built, type-checked, linted or tested. `node_modules` is not installed in the research tree. Every "will work" below is a claim to confirm in the v0.1 spike (section 16).
+The first shell (`public/app/orbit/`) and the backend module (`pkg/orbit/`) are built and tested in CI. Nothing else here is: every other "will work" below is a claim to confirm in the v0.1 spike (section 16).
 
 ---
 
@@ -469,14 +469,13 @@ public/app/orbit/
   pages/                    page templates P01-P07 composed over the upstream Page
   theme/                    design tokens, per-app CSS variables derived from `accent` (--hac, --hbg, --htx; bookmarks group --mac, --mbg, --mbd, --mhv)
   routes.ts                 pushes route descriptors into extraRoutes
-  __tests__/contract/       contract tests: the shapes we depend on from upstream
 .orbit/
   AGENTS.md, CLAUDE.md      agent guide for this folder (CLAUDE.md holds @AGENTS.md)
   VERSION, CHANGELOG.md, COMPAT.md   Orbit API version, release history, compatibility (13.5)
   seams.json                allow-list of edited upstream files, with maximum diff size
   scripts/                  agent-guard.mjs (Claude Code hook) and its test, session-start.mjs,
                             check-seams.mjs, check-boundaries.mjs, check-namespace.mjs, check-title.mjs
-  docs/                     ARCHITECTURE.md (this file), HANDOFF.md, INIT-PROMPT.md, GITHUB-SETUP.md
+  docs/                     ARCHITECTURE.md (this file), README.md, HANDOFF.md, MIGRATIONS.md, FEATURES.md, TASKS.md, GITHUB-SETUP.md, updates/
   design/                   project/ (72 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
   map/                      architecture map builder and page
   published/                exact copies of the live claude.ai artifacts; artifacts.json indexes them
@@ -1111,8 +1110,8 @@ These follow Grafana's behaviour, so our module can later sit next to Enterprise
 ### 13.1 Branch model (revised 2026-11-19)
 - Remote `upstream` is `grafana/grafana`: fetched, never pushed to. The fork has no Grafana tags; fetch them one at a time (`git fetch upstream tag v13.3.1 --no-tags`).
 - `main` is a mirror of Grafana's `main`, updated with GitHub's "Sync fork" and never committed to. CI can use it as an early warning for the next release.
-- **One product branch, `orbit`** (owner's decision, 2026-11-19, revision 85; replaces the per-release lines of revision 83): Grafana's release plus our commits. It started as `orbit/13.3.1` from Grafana **`v13.3.1`** (the latest release on 2026-11-19) and was renamed. It is the default branch and never changes name. The Grafana version it holds is `base` in `.orbit/seams.json`; each Grafana release, patch included, comes in through one `update/<tag>` pull request that merges the tag (13.2). Old releases are kept as tags; `hotfix/<version>` is made from a release tag only when an old release needs a fix. `orbit` and `hotfix/*` are protected and change only through pull requests the owner merges.
-- Work happens on short-lived branches `orbit-<type>/<issue>-<topic>`, or `orbit-<type>/<topic>` without an issue (`feat`, `fix`, `seam`, `design`, `docs`, `update`, `release`, `ci`, `tooling`; revision 101), one pull request each. Pull requests are squash-merged, except `orbit-update/*`, which keep a merge commit: it records that `orbit` contains Grafana's tag, so the next update merges only the newer changes.
+- **One product branch, `orbit`** (owner's decision, 2026-11-19, revision 85; replaces the per-release lines of revision 83): Grafana's release plus our commits. It started as `orbit/13.3.1` from Grafana **`v13.3.1`** (the latest release on 2026-11-19) and was renamed. It is the default branch and never changes name. The Grafana version it holds is `base` in `.orbit/seams.json`; each Grafana release, patch included, comes in through one `orbit-update/<issue>-<tag>` pull request that merges the tag (13.2). Old releases are kept as tags; `hotfix/<version>` is made from a release tag only when an old release needs a fix. `orbit` and `hotfix/*` are protected and change only through pull requests the owner merges.
+- Work happens on short-lived branches `orbit-<type>/<issue>-<topic>`, always with an issue number (types: `feat`, `fix`, `seam`, `design`, `docs`, `update`, `release`, `ci`, `tooling`; revision 101), one pull request each. Pull requests are squash-merged, except `orbit-update/*`, which keep a merge commit: it records that `orbit` contains Grafana's tag, so the next update merges only the newer changes.
 - Commits and PR titles: `orbit(<scope>): <summary>`. Seam commits name their ID: `orbit(seam): SM01 …`, one commit per seam.
 - Nothing is ever force-pushed and no pushed branch is rebased. The agent guard (`.orbit/scripts/agent-guard.mjs`) and the GitHub rulesets enforce this.
 - Fork releases: `v<grafana>+orbit.<n>`, release candidates `v<grafana>+orbit.<n>.rc.<m>`; Docker images `<grafana>-orbit.<n>` and `<grafana>-orbit.<n>-rc.<m>` on GHCR (section 13.5).
@@ -1122,14 +1121,14 @@ These follow Grafana's behaviour, so our module can later sit next to Enterprise
 ### 13.2 Upgrade runbook
 One-time setup: `upstream` remote (push URL disabled) and `git config rerere.enabled true`.
 
-**Every Grafana release** (patch 13.3.1 → 13.3.2, or minor 13.3.x → 13.4.0): one `UPD` issue, opened by the weekly `orbit-upstream-watch` workflow, then one `orbit-update/<tag>` branch from `orbit` and one pull request that closes it. Nothing is rebased and the default branch stays `orbit`. Procedure for agents: the `orbit-upstream-update` skill.
+**Every Grafana release** (patch 13.3.1 → 13.3.2, or minor 13.3.x → 13.4.0): one `UPD` issue, opened by the weekly `orbit-upstream-watch` workflow, then one `orbit-update/<issue>-<tag>` branch from `orbit` and one pull request that closes it. Nothing is rebased and the default branch stays `orbit`. Procedure for agents: the `orbit-upstream-update` skill.
 1. `git fetch upstream tag v13.3.2 --no-tags`; run `node .orbit/scripts/check-grafana.mjs --to v13.3.2` and read the release notes. Give the owner the result before merging.
-2. `git switch -c orbit-update/v13.3.2 orbit`; save the list of our files: `node .orbit/scripts/list-ours.mjs > /tmp/orbit-ours.list`.
+2. `git switch -c orbit-update/<issue>-v13.3.2 origin/orbit`; save the list of our files: `node .orbit/scripts/list-ours.mjs > /tmp/orbit-ours.list`.
 3. Merge the tag without solving conflicts: `git merge --no-ff --no-commit v13.3.2`, then `git read-tree --reset -u v13.3.2` (every file equals the tag), then restore our files (`xargs -0 git checkout HEAD -- < /tmp/orbit-ours.list`) and re-apply each seam as a patch from `<old base>..HEAD`. Set `"base": "v13.3.2"` in `.orbit/seams.json` and commit the merge. **Verified 2026-11-19** on a copy of Orbit at v13.2.6 merged with v13.3.1: a plain merge gave 245 conflicts, all in Grafana's files; with this method the result had two parents, 0 Grafana files different from the tag, our files unchanged, and `check-seams` passed. Re-applying a non-empty seam patch is Not verified yet (no seam is written).
 4. Drift guard: `node .orbit/scripts/check-seams.mjs`. It must report no modified upstream file outside `.orbit/seams.json`. A wrong `<old base>` turns a seam patch into a revert of Grafana's code; this check catches it (seen in the same test).
 5. Boundary and namespace checks: `node .orbit/scripts/check-boundaries.mjs`, `node .orbit/scripts/check-namespace.mjs`.
-6. Contract tests: run the tests under `public/app/orbit/__tests__/contract`. A failure points at one `upstream/` function; fix the adapter, not the callers.
-7. **Parity watch**: `node .orbit/scripts/check-grafana.mjs --from <old base> --plan` lists, part by part, what changed (`!`) and what is gone (`✘`). Fix every ✘, and write the plan to `.orbit/docs/updates/<tag>.md`. Rules: `.claude/rules/orbit-update.md`. Example: `.orbit/docs/updates/v13.4.0.md`.
+6. Contract tests: run the tests in `public/app/orbit/upstream/`, next to each adapter. A failure points at one `upstream/` function; fix the adapter, not the callers.
+7. **Parity watch**: `node .orbit/scripts/check-grafana.mjs --from <old base> --plan` lists, part by part, what changed (`!`) and what is gone (`✘`). Fix every ✘, and write the plan to `.orbit/docs/updates/<tag>.md`. Rules: `.claude/skills/orbit-upstream-update/RULES.md`. Example: `.orbit/docs/updates/v13.4.0.md`.
 8. `make gen-go` must leave `pkg/server/bootstrap/wire/wire_gen.go` and `pkg/server/wire_gen.go` unchanged; `go test ./pkg/orbit/...`; typecheck, lint and Jest with the package manager of the new tag (`packageManager` in `package.json`; pnpm since 13.4).
 9. Optional test build: a release candidate tag on the update branch (`v13.3.2+orbit.1.rc.1`); `orbit-release.yml` builds its image.
 10. Playwright smoke test against a built instance: sign in, home, dashboards list, open a dashboard, apps view, bookmark a page, check it shows in the dock, reload and check it persists, toggle the stock shell on and off.
@@ -1233,12 +1232,12 @@ Three version numbers, kept apart.
 
 **Rules**
 1. Never edit Grafana's AI files: the root `CLAUDE.md` and `AGENTS.md`, its skills, `AI_POLICY.md` and `.gitignore`. Each would be a merge conflict on every upgrade.
-2. Our guidance follows Grafana's own pattern, in our folders only: `public/app/orbit/AGENTS.md`, `pkg/orbit/AGENTS.md` and `.orbit/AGENTS.md`, each with a `CLAUDE.md` next to it that contains `@AGENTS.md`. Agents working in our folders get our rules; agents anywhere else get Grafana's.
+2. Our guidance follows Grafana's own pattern, in our folders only: `.orbit/AGENTS.md`, with a `CLAUDE.md` next to it that contains `@AGENTS.md`, and the rules in `.claude/rules/orbit-*.md`, which load in every session of this repository (`orbit-data.md` only for backend work).
 3. Our skills: `.claude/skills/orbit-*`, added once with `git add -f` (a tracked file is not affected by `.gitignore`, so `.gitignore` is not edited). The prefix avoids name clashes with Grafana's skills.
 4. Personal files stay local and are never committed: `CLAUDE.local.md`, `.claude/settings.local.json`.
 5. The seam check (`.orbit/scripts/check-seams.mjs`) allows these new paths and fails if any Grafana AI file changes.
 
-**Docs and design files.** Our docs live in `.orbit/docs/` (this file, `COMPAT.md`, runbooks), so they are versioned with the code. Not in Grafana's `docs/`: that is Grafana's documentation site, with its own style guide (`docs/AGENTS.md`) and build. The design canvas (the exported Claude artifact boards) lives in the separate design repository, linked from `.orbit/docs/`.
+**Docs and design files.** Our docs live in `.orbit/docs/` (this file, `COMPAT.md`, runbooks), so they are versioned with the code. Not in Grafana's `docs/`: that is Grafana's documentation site, with its own style guide (`docs/AGENTS.md`) and build. The design canvas (the exported Claude artifact boards) lives in `.orbit/design/`, with exact copies of the live version in `.orbit/published/`.
 
 ## 14. Lint, test and CI constraints on custom code
 
@@ -1268,7 +1267,7 @@ Tests:
 
 | ID | Item | Status | How to verify or mitigate | When |
 | --- | --- | --- | --- | --- |
-| RK01 | Nothing has been built, type-checked, linted or tested | Not verified | The v0.1 spike | v0.1 |
+| RK01 | Only the first shell and the backend module are built and tested; nothing of the design is | Not verified | The v0.1 spike | v0.1 |
 | RK02 | SM01 swap and import-time route registration (no import cycle through `routes.tsx`) | Inferred | Build and run with the placeholder shell | v0.1 |
 | RK03 | Kill-switch mechanism, and whether OFREP evaluates keys missing from the registry | Mechanism decided (OD1 A) and unit-tested in FEA-64; not run in a browser. The OFREP question only matters for option C, which is rejected | `GET` the OFREP evaluate endpoint for an unregistered key on a running instance | v0.1 |
 | RK04 | Org-level write of `navbar.bookmarkUrls` (patch of the `namespace` resource, or legacy `PUT /api/org/preferences`) | Not verified | Try both as org admin, read back as a normal user | v0.3 |
@@ -1447,6 +1446,7 @@ Revision 4 (2026-11-04):
 124. 2026-12-26: OD5 (#63) gets the reason for the page tabs, the Assistant's place in the dock and its menu, the dock position (owner), the name, what the assistant boards follow, and five differences from Grafana to be fixed on the boards (owner). The rule on Orbit's look and Grafana's behaviour is added (owner). The boards are in review (PR #177). The architecture map shows OD5 and OD39 as decided and OD40 as open. Changed: sections 4 and 20.
 125. 2026-12-26: the Assistant boards (DES-63, #63): S24 to S29 and C28 are new; S23, C01, C02, C06, C26, R03, R06 and R12 change. The five differences of note 124 are fixed: the Workspace button, no investigations, the mode selector, the home and Settings pages, and the state "Assistant not configured". The assistant is off by default. The owner also chose the dock position (2026-12-26 09:37 UTC): centred in the page area, beside the chat. Changed: OD5 in section 20. Approved by the owner after a review on the live canvas (version 1798300012-36d2).
 126. 2026-12-26: no board is taller than the 8000px the live canvas shows (BUG-175, #175). The component catalog is on R12 and the new R13, the second half of R10 is on the new R14, and R03 is tighter. The canvas has 72 boards. The build stops and names any board over the limit. R01, R02, R07, R08, R09 and P01 change only in their references. Approved by the owner on the live canvas: R03, R10, R12, R13 and R14 (version 1798309939-c37a, 18:48 UTC). After that approval, R12 changed in one text (version 1798311561-9078): the Assistant's dock position is "Decided", no longer "Proposed", as in OD5 (part of #63).
+127. 2026-12-26: this document brought in line with the rules cleanup (AI-182, #182). Corrected: the status and RK01 (the first shell and the backend module exist), the file tree and the place of the contract tests (sections 8 and 13.2), branch names, which always carry an issue number (13.1, 13.2), the agent files that exist (13.6), and the board count in sections 21 and 23. The rules for a Grafana update are now `RULES.md` in the `orbit-upstream-update` skill, no longer `.claude/rules/orbit-update.md`; older notes keep the old name. No decision changed.
 
 ## 18. Security and performance
 
@@ -1818,7 +1818,7 @@ When a decision is settled, record it clearly. No filler: extra text makes agent
 - **Reason:** Wide screens keep Grafana's behaviour. Narrow screens keep the app chip and the current page visible. 769px is Grafana's own `md` breakpoint.
 - **Values and rules:** Wide, 769px and up: every level stays; long names shrink with an ellipsis and show the full name in a tooltip. Narrow, below 769px: the middle levels fold into one "..." button that opens a menu of the hidden levels. The app chip and the current page always stay visible.
 - **Modularity notes:** Orbit never changes Grafana's breadcrumb code. The change lives only in Orbit's `AppBreadcrumb`. Pages keep sending their trail the Grafana way (`buildBreadcrumbs`, `pageNav`); `AppBreadcrumb` only draws it. The "..." menu is its own small component that plugs into `AppBreadcrumb`: it can be tested alone and removed without touching the rest.
-- **Implementation and tests:** Grafana has no such behaviour, so it needs its own tests: wide and narrow, the menu opens, keyboard and screen-reader use, hidden levels navigate. After each Grafana update, check that the trail still arrives in the same shape (`.claude/rules/orbit-update.md`, `contracts.json`).
+- **Implementation and tests:** Grafana has no such behaviour, so it needs its own tests: wide and narrow, the menu opens, keyboard and screen-reader use, hidden levels navigate. After each Grafana update, check that the trail still arrives in the same shape (`RULES.md` of the `orbit-upstream-update` skill, `contracts.json`).
 - **Open points:** None.
 
 ### OD37 · Dock and app switcher limits (R07, R14; #127) · needed by v0.3
@@ -1859,7 +1859,7 @@ When a decision is settled, record it clearly. No filler: extra text makes agent
 
 ## 21. Traceability: design boards to modules and versions
 
-Source: the design canvas (36 boards: R01-R11, S01-S21 without S05, S09 and S17, P01-P07). Board IDs are the canvas's own; seams use `SM` and risks `RK` (ID conventions, top of the document). The mapping is by board title and, for boards marked "read", by their content. Boards marked "title" were mapped from the title only and need a content check before their version starts.
+Source: the design canvas (its board IDs: top of the document). Board IDs are the canvas's own; seams use `SM` and risks `RK` (ID conventions, top of the document). The mapping is by board title and, for boards marked "read", by their content. Boards marked "title" were mapped from the title only and need a content check before their version starts.
 
 | Board | Title | Module | Version | Basis |
 | --- | --- | --- | --- | --- |
@@ -1936,7 +1936,7 @@ Sources:
 - Upstream `main` at `578a5dbc8` (2026-11-03), from a blobless clone limited to history since 2025-11-03, for churn and the dry run.
 - `git ls-remote` for branch and tag names (`main`, `release-13.0.x`, tags up to `v13.3.0`).
 - Grafana UI Storybook (https://developers.grafana.com/ui/latest/index.html?path=/docs/docs-overview-intro--docs), the reference for components and design language (section 4.1).
-- The design canvas (36 boards), read as reference data. Boards not marked "read" in section 21 were mapped by title.
+- The design canvas, read as reference data. Boards not marked "read" in section 21 were mapped by title.
 
 Method:
 
