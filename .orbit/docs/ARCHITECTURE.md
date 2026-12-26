@@ -24,7 +24,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 | Design boards | `R01`-`R11` reference, `S01`-`S21` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
 | Seams | `SM01`-`SM15` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
-| Open decisions | `OD1`-`OD39` (some withdrawn) | section 20 |
+| Open decisions | `OD1`-`OD40` (some withdrawn) | section 20 |
 | Escalation triggers | `T1`-`T6` | section 12 |
 | Layers | `L1`-`L7` | section 5.2 |
 
@@ -511,7 +511,7 @@ Mapping of the new UI onto that state:
 | `MenuSheet` open/closed | `megaMenuOpen` | `chrome.setMegaMenuOpen` keeps working for existing callers (Inferred) |
 | Children only, no frame | `chromeless`, `kioskMode` | same as stock |
 | Return banner | `returnToPrevious` | reuse the upstream component |
-| Section side panel | `sidePanel.full`, `sidePanel.compact` | new in v13.4.0: `SectionSidePanel` in `RoutesWrapper.tsx` fills it for Administration when `grafana.navigationAdminSubNav` is on (experimental, off). `AppShell` must draw it, or those pages lose their section menu. Where: OD39 (#168) |
+| Section side panel | `sidePanel.full`, `sidePanel.compact` | new in v13.4.0: `SectionSidePanel` in `RoutesWrapper.tsx` fills it for Administration when `grafana.navigationAdminSubNav` is on (experimental). Off and not part of the current version (OD39, #168). When it is on, `AppShell` must draw it, or those pages lose their section menu |
 | Active app (chip, accent, breadcrumb) | not a field of `AppChromeState` | `useActiveApp()` derives it from the URL (`/a/<pluginId>/...`) or from the root of `sectionNav` for built-in sections (Inferred) |
 
 The top bar has more parts than `actions` and `breadcrumbActions`; section 9.2.1 lists them.
@@ -529,11 +529,11 @@ The stock `AppChrome.tsx` does more than draw a frame. A custom shell must mirro
 | Menu opens on hover (`grafana.megaMenuPeekAndDock`, experimental, off) | `:119,352` | **Replace**: the Dock has no hover menu |
 | `SingleTopBar` with `actions`, `breadcrumbActions` | `:227` | **Replace** with `TopBar` |
 | Header height that pages read (`useChromeHeaderHeight`, one or two levels of 48px; set in `app.ts:430`) | `:235` | **Replace**: Orbit reports its real height, 112px (top bar 64, breadcrumb row 48; OD6), after `app.ts` did, or sticky bars on dashboards and alerting sit in the wrong place. Pages that scroll inside Orbit's container may need 0: check in the first build (Inferred) |
-| Section side panel (`state.sidePanel`) | `:253-263` | **Mirror**; place: OD39 (#168) |
+| Section side panel (`state.sidePanel`) | `:253-263` | **Leave out** while `grafana.navigationAdminSubNav` is off by default (OD39, #168). Read again at every update |
 | `ScopesDashboards` drawer | `:249` | **Reuse** the upstream component |
 | Menu opens by itself for scoped content (`grafana.scopesDashboardsMegaMenu`, experimental, off) | `:360` | **Leave out** with the MegaMenu |
-| `ExtensionSidebar` (right; left, bottom or floating behind flags) | `:274-347` | **Reuse** the upstream component inside the new layout |
-| `PageCanvasFrame`, page tabs of the Assistant (`grafana.assistantPageCanvas`, experimental, off) | `:264-273` | **Leave out** while the flag is off by default; read again at every update |
+| `ExtensionSidebar` (right; left, bottom or floating behind flags) | `:274-347` | **Reuse** the upstream component inside the new layout, on the right side only. Left, bottom and floating stay off (OD5) |
+| `PageCanvasFrame`, page tabs of the Assistant (`grafana.assistantPageCanvas`, experimental, off) | `:264-273` | **Leave out** while the flag is off by default. Place reserved: directly below the breadcrumb row, above the page (OD5). Read again at every update |
 | Lazy `CommandPalette` | `:353-357` | **Reuse** (lazy import through the ACL) |
 | `SplashScreenModal` behind flag `splashScreen` | `:358` | **Reuse** (the design lists it as kept unchanged, R01) |
 | `LazyFeatureControlFloating` (developer feature control) | `:359` | **Reuse** in development builds |
@@ -1442,6 +1442,8 @@ Revision 4 (2026-11-04):
 119. 2026-12-22: app sub pages do show on Grafana's own Bookmarks page (DES-27, #48). Checked in Grafana v13.4.0; the answer and its limits are in section 10.10. OD22 stays open.
 120. 2026-12-22: OD36 is fully settled (DES-126, #126). The breadcrumb is narrow below 769px, Grafana's own `md` breakpoint, and wide from 769px up; no open point is left. The "..." menu and the sibling pages menu of C22 AppBreadcrumb now use the shared glass of OverlaySurface (R09) instead of a solid fill, with its solid fallback and a light row hover. Boards: R11, R12, C22. Approved by the owner after a review on the live canvas (version 1797964079-4df9).
 121. 2026-12-22: new open decision OD39, Administration navigation and layout (#168). It takes over the place of the section side panel from OD5 (#63), which keeps the two Assistant points. Changed: the ID table, sections 9.1, 9.2 and 20.
+122. 2026-12-26: the Assistant's page tabs stay off in the current version, with their place reserved directly below the breadcrumb row (owner, OD5, #63). New open decision OD40, Orbit's own assistant service (#171). Changed: the ID table, sections 9.2 and 20.
+123. 2026-12-26: the Assistant sidebar opens on the right side only (owner, OD5, #63). Grafana's new admin side panel stays off and is not part of the current version (owner, OD39, #168). New guide `FEATURES.md`: how to switch these features on or off. Changed: sections 9.1, 9.2 and 20.
 
 ## 18. Security and performance
 
@@ -1539,12 +1541,12 @@ When a decision is settled, record it clearly. No filler: extra text makes agent
 
 ### OD5 · Places for the stock top-bar parts (section 9.2.1; #63) · needed by v0.2
 
-- **Decision:** **Decided 2026-12-18 (owner)**: option B, split by job. App-wide tools go in the top bar, page tools in the breadcrumb row.
-- **Reason:** Each part sits with the job it does.
-- **Values and rules:** Top bar, a small icon group before Add: `HelpTopBarButton`, `AssistantToolbarButtons`, `ExtensionToolbarItem`, `TopBarExtensionPoint`, `NavRightButton` (Invite user), `LazyFeatureControlButton` (development builds only). Breadcrumb row, left, before the breadcrumb: `ScopesSelector`. Breadcrumb row, right: page actions (`actions`, `breadcrumbActions` through `AppChromeUpdate`) and `SingleTopBarActions`. Signed out: `SignInLink` takes the avatar's place, as in Grafana.
-- **Modularity notes:** Every part is Grafana's own component, reused through `upstream/`.
-- **Implementation and tests:** Update the parity table (9.2.1) when the parts are built.
-- **Open points:** Not covered by this decision and still without a place (#63): the Assistant's page tabs, the Assistant sidebar docked left or at the bottom. The section side panel (Administration) moved to OD39 (#168).
+- **Decision:** **Decided 2026-12-18 (owner)**: option B, split by job. App-wide tools go in the top bar, page tools in the breadcrumb row. **Decided 2026-12-26 (owner)**, the Assistant's page tabs: option A, they stay off in the current version, with their place reserved. **Decided 2026-12-26 (owner)**, the Assistant sidebar: option A, it opens on the right side only, as in Grafana today.
+- **Reason:** Each part sits with the job it does. For the page tabs: None recorded. For the sidebar: it matches Grafana's current design with the fewest changes.
+- **Values and rules:** Top bar, a small icon group before Add: `HelpTopBarButton`, `AssistantToolbarButtons`, `ExtensionToolbarItem`, `TopBarExtensionPoint`, `NavRightButton` (Invite user), `LazyFeatureControlButton` (development builds only). Breadcrumb row, left, before the breadcrumb: `ScopesSelector`. Breadcrumb row, right: page actions (`actions`, `breadcrumbActions` through `AppChromeUpdate`) and `SingleTopBarActions`. Signed out: `SignInLink` takes the avatar's place, as in Grafana. Page tabs: the reserved place is directly below the breadcrumb row, above the page; `grafana.assistantPageCanvas` stays off. Sidebar: left, bottom and floating stay off; `grafana.extensionSidebarPlacements` and `grafana.extensionSidebarFloating` keep their default.
+- **Modularity notes:** Every part is Grafana's own component, reused through `upstream/`. Future: Orbit gets its own assistant service, with its own backend and AI, instead of Grafana's (OD40; #170 to #173). Left, bottom or floating can be looked at again in a future version.
+- **Implementation and tests:** Update the parity table (9.2.1) when the parts are built. Page tabs: design only for now, off by default.
+- **Open points:** None. The section side panel (Administration) is OD39 (#168).
 
 ### OD6 · Header geometry (#63) · needed by v0.2
 
@@ -1836,12 +1838,21 @@ When a decision is settled, record it clearly. No filler: extra text makes agent
 
 ### OD39 · Administration navigation and layout (S10, P05; #168) · needed by v0.2
 
-- **Decision:** **Open**. To decide: (1) the main way to move between Administration pages; (2) how the pages and their groups are organised, and where Orbit's app management pages go; (3) what an Administration page looks like on wide and narrow screens; (4) what people without full admin rights see. Options for (1): the MenuSheet only; Grafana's side panel only; or both. No recommendation yet: the study in #168 comes first.
+- **Decision:** **Decided 2026-12-26 (owner)**: Grafana's new admin side panel stays off by default and is not part of the current Orbit version.
+- **Reason:** It is experimental in Grafana.
+- **Values and rules:** `grafana.navigationAdminSubNav` keeps its default, off.
+- **Modularity notes:** Grafana's own component, `SectionSidePanel`.
+- **Implementation and tests:** Design only: the canvas and the Prototype show the panel inside Orbit's frame, off by default. It starts after the assistant design of #63, because both change the same canvas files. No app code.
+- **Open points:** Not covered by this decision: how the Administration pages are organised, their layout, and what people without full admin rights see.
+
+### OD40 · Orbit's own assistant service (#171) · version not set
+
+- **Decision:** **Open**. To decide: the best way to build Orbit's own assistant service, with its own backend and AI, and replace Grafana's. No options or recommendation yet: the research in #170 comes first.
 - **Reason:** None.
-- **Values and rules:** None.
+- **Values and rules:** Keep Grafana's standards.
 - **Modularity notes:** None.
 - **Implementation and tests:** None.
-- **Open points:** The owner's design decision.
+- **Open points:** The owner's decision.
 
 ## 21. Traceability: design boards to modules and versions
 
