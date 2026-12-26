@@ -12,7 +12,7 @@ P = os.path.join(os.path.dirname(__file__), '..', 'project') + '/'
 G = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'public', 'img', 'icons') + '/'
 
 # every icon the design uses, by Grafana name
-ICONS = sorted(set('''adjust-circle angle-double-left angle-double-right angle-down angle-right apps arrow-circle-up arrow-to-right
+ICONS = sorted(set('''adjust-circle ai-sparkle angle-double-left angle-double-right angle-down angle-right apps arrow-circle-up arrow-to-right
 arrow-up bars bell bolt bookmark building camera chart-line check check-circle circle clock-nine cloud-upload code-branch cog
 compass cube database drilldown exchange-alt exclamation exclamation-triangle external-link-alt eye file-alt graph-bar
 heart-rate home-alt import layer-group library-panel list-ui-alt list-ul lock monitor palette pause-circle pen plus power
