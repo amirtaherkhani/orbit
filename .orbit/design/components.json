@@ -44,6 +44,7 @@
   "Clock",
   "UserAvatar",
   "AppBreadcrumb",
+  "Assistant",
   "Dock",
   "MenuSheet",
   "AppSwitcher",
@@ -84,7 +85,8 @@
    "TopBar",
    "Clock",
    "UserAvatar",
-   "AppBreadcrumb"
+   "AppBreadcrumb",
+   "Assistant"
   ],
   "R07": [
    "Dock",
@@ -141,13 +143,14 @@
    "summary": "The frame of every screen (C21): a warm colour banner behind the TopBar and one container for the breadcrumb, the page content and the Dock, and the layer where overlays open.",
    "code": "<code>shell/AppShell.tsx</code>",
    "spec": "R06",
-   "screens": "S01–S04, S06–S08, S10–S16, S18–S23, P03–P07",
+   "screens": "S01–S04, S06–S08, S10–S16, S18–S25, P03–P07",
    "replaces": "AppChrome layout",
    "parts": [
     "Frame .a (1440x900, no padding, #0a0b0e)",
     "Banner (260px, warm orange and pink gradient, fades into the frame; shared part of C21)",
     "Shell .s (padding 12/16/16, transparent)",
     "Container .r (Grafana radius lg 10px, border rgba(204,204,220,.12), shadow; the page scrolls inside it)",
+    "Page tabs of the assistant: a reserved place directly below the breadcrumb row (Grafana's PageCanvasFrame, OD5); empty while the assistant is off",
     "App accent marker (3x36 bar beside the breadcrumb)",
     "Overlay layer"
    ],
@@ -170,6 +173,7 @@
    "uses": [
     "TopBar",
     "AppBreadcrumb",
+    "Assistant",
     "Dock",
     "MenuSheet",
     "AppSwitcher",
@@ -196,12 +200,15 @@
     "Logo 44x44",
     "Clock",
     "Search trigger 230x36 with the key hint",
+    "Assistant button before Add, only while the assistant is on: Chat, or Exit Workspace on the assistant page",
     "Add button 60x36 with caret",
     "UserAvatar"
    ],
    "props": [
     "user: { name, login, avatarUrl }",
-    "openOverlay: OverlayId | null"
+    "openOverlay: OverlayId | null",
+    "assistant: 'off' | 'chat' | 'exit' (default off)",
+    "chatOpen: boolean"
    ],
    "states": [
     "Default",
@@ -212,6 +219,7 @@
     "Search → opens Grafana's command palette",
     "Add → toggles AddMenu",
     "Avatar → toggles UserMenu",
+    "Chat → opens or closes the chat panel; Exit Workspace → back to the page before the assistant",
     "Logo → opens Home, as Grafana's HomeLogo (homeNav.url); in S23 from every view, closing every overlay",
     "Ctrl or Cmd + K opens search, as in Grafana"
    ],
@@ -344,17 +352,63 @@
    "board": "CmpBreadcrumb.dc.html"
   },
   {
+   "name": "Assistant",
+   "group": "Shell",
+   "status": "Specified",
+   "summary": "Grafana's assistant in Orbit's frame (C28): the assistant page, the page tabs above a page, and the chat panel beside it. Off by default.",
+   "code": "<code>upstream/</code>, wrapping Grafana's <code>PageCanvasFrame</code>",
+   "spec": "R06, C28",
+   "screens": "S23 (switch), S24, S25, S26",
+   "replaces": "Nothing (Grafana's assistant plugin and PageCanvasFrame, restyled)",
+   "parts": [
+    "Assistant page: conversations 272px, chat, canvas 460px",
+    "Conversations: search, filter (all, conversations, investigations, teams, archived), New; rows with a state icon, an unread dot, Done and a menu (pin, done, rename, archive)",
+    "Chat header: Share, Download conversation (JSON), Conversation menu; in the panel also New, Close and Open in Workspace",
+    "Message box: context tags, text, plus menu, @ context, attachments, context window use, model size (Auto, Small, Medium, Large), Send",
+    "Canvas: summary button before the tabs (open and recently closed tabs), Download (Markdown, PDF, CSV)",
+    "Chat icon: ai-sparkle with Grafana's orange to purple gradient",
+    "Page tabs: 40px strip, icon, label, count, close; actions Open as a Grafana page and Close canvas",
+    "Pane under the tabs: the plugin's content, or the live Grafana page",
+    "Chat panel 400px, on the right only (OD5; Grafana allows 360px to two thirds of the window)"
+   ],
+   "props": [
+    "part: 'page' | 'canvas' | 'chat'",
+    "pageName: string, the live page's tab",
+    "canvas: { open, active } | null",
+    "talk: the open conversation, shared by the page and the panel"
+   ],
+   "states": [
+    "Off (default): no dock item, no top bar button, no tabs, no panel",
+    "Pane tab active: it covers the page, which stays mounted",
+    "Page tab active: the live page",
+    "All tabs are closed: Reopen all tabs",
+    "Tab working (spinner) or updated (dot), as in Grafana; not drawn"
+   ],
+   "events": [
+    "Tab → selects it; × → closes it",
+    "Open as a Grafana page → removes the tabs and stays on the page",
+    "Close canvas, Alt+C → removes the tabs",
+    "Grafana's shortcuts: Alt+W closes a tab, Alt+Shift+T reopens the last, Alt+Shift+arrows reorder; also drag, middle click and the tab's right-click menu. Not drawn"
+   ],
+   "open": [
+    "Not verified: the inside of the conversations, chat and canvas belongs to Grafana's plugin and is drawn from Grafana's public docs",
+    "Not verified: the breadcrumb of the assistant page",
+    "Proposed: the dock centres on the page beside the open chat; the icon is plain orange instead of the gradient"
+   ],
+   "board": "CmpAssistant.dc.html"
+  },
+  {
    "name": "Dock",
    "group": "Shell",
    "status": "Specified",
    "summary": "Floating bar at the bottom: workspace button, fixed items, the active app's bookmarks, the add-bookmark slot and the Menu item.",
    "code": "<code>shell/dock/</code>",
    "spec": "R07",
-   "screens": "S01, S19, S20, S22",
+   "screens": "S01, S19, S20, S22, S26",
    "replaces": "MegaMenu (docked)",
    "parts": [
     "Workspace button (app tile, 'App', app name, caret)",
-    "Fixed items: Home, Dashboards, Bookmarks, Starred, Alerting",
+    "Fixed items: Home, Dashboards, Bookmarks, Starred, Alerting; while the assistant is on, Assistant just before Alerting",
     "Bookmarks group of the active app (accent tokens --mac --mbg --mbd --mhv)",
     "Add-bookmark slot (dashed '+')",
     "Menu item"
@@ -364,7 +418,8 @@
     "bookmarks: Bookmark[] of the active app with showInDock",
     "selected: route of the current page",
     "openOverlay: OverlayId | null",
-    "loading: boolean, while another app's pages load"
+    "loading: boolean, while another app's pages load",
+    "assistant: boolean (default false)"
    ],
    "states": [
     "Default",
@@ -408,7 +463,7 @@
    "summary": "Sheet above the dock: a rail with the active app's pages, the current page's sub pages as tiles, a header and a footer with key hints. Six screen boards each drew one state of it; this entry merges them.",
    "code": "<code>shell/menu-sheet/</code>",
    "spec": "R08, R09",
-   "screens": "S02, S07, S10, S14, S19, S22",
+   "screens": "S02, S07, S10, S14, S19, S22, S26",
    "replaces": "MegaMenu, AppChromeMenu",
    "parts": [
     "Rail with the app button (opens AppSwitcher in the sheet)",
@@ -425,11 +480,13 @@
     "page: index of the current rail row",
     "focus: index of the focused tile",
     "loading: boolean",
-    "canSetup: boolean, the user may continue the app's setup"
+    "canSetup: boolean, the user may continue the app's setup",
+    "assistant: 'off' | 'plain' | 'full' (default 'off'): no Assistant section, one without sub pages, or one with them"
    ],
    "states": [
     "Section with sub pages (S07)",
     "Section without sub pages: the page is its own tile (S02)",
+    "Assistant on (S26): its section sits just before Alerting. Without sub pages it is a plain row that opens its page; with them it lists them",
     "Group tabs (S10)",
     "App dropdown open (S14)",
     "Another app selected, loading skeleton (S19)",
