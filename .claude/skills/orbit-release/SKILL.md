@@ -10,9 +10,9 @@ Formats: `.claude/rules/orbit-git.md` (Tags and releases). Only when the owner a
 ## 1. Work out the number
 
 ```bash
-git fetch origin --tags
+git fetch origin orbit                                        # never all branches or tags (orbit-git.md, Remotes)
 node -e "console.log(JSON.parse(require('fs').readFileSync('.orbit/seams.json')).base)"   # Grafana base, e.g. v13.3.1
-git tag --list 'v13.3.1+orbit.*' --sort=-v:refname | head -5
+git ls-remote --tags --refs --sort=-v:refname origin 'v13.3.1+orbit.*' | head -5   # read on GitHub
 ```
 
 - Next release: `n` = highest released `n` for this Grafana base + 1 (1 after a Grafana update). The tag's Grafana version is always `base` in `.orbit/seams.json` of the tagged commit.
@@ -21,7 +21,7 @@ git tag --list 'v13.3.1+orbit.*' --sort=-v:refname | head -5
 
 ## 2. Release pull request (skip for a release candidate)
 
-On `orbit-release/v13.3.1-orbit.1`:
+The release has its own `OPS` issue (`orbit-task-board`, New task). On `orbit-release/<issue>-v13.3.1-orbit.1`:
 - `.orbit/CHANGELOG.md`: move `## [Unreleased]` items under `## [v13.3.1+orbit.1] - <YYYY-MM-DD>`, leave an empty Unreleased.
 - `.orbit/VERSION`: raise the Orbit API version by the rule (major, minor, patch; `0.x` until v1).
 - `.orbit/COMPAT.md`: add a row: fork release, Grafana base, Orbit API version, lowest `ui.json` `schemaVersion`.
@@ -30,7 +30,7 @@ On `orbit-release/v13.3.1-orbit.1`:
 ## 3. Tag (after the owner merged the release PR; a release candidate can also be tagged on an `orbit-update/*` branch to test a new Grafana version)
 
 ```bash
-git fetch origin
+git fetch origin orbit
 git tag -a v13.3.1+orbit.1 origin/orbit -m "Orbit v13.3.1+orbit.1 (Grafana v13.3.1, Orbit API 0.2.0)"
 git push origin v13.3.1+orbit.1          # the owner approves; this starts orbit-release.yml
 ```
@@ -45,4 +45,4 @@ The release also carries `orbit-<image tag>.spdx.json`, an SPDX SBOM of the imag
 
 ## If a release is broken
 
-Never move or delete the tag. Fix on a `fix/` branch and release `n + 1`.
+Never move or delete the tag. Fix on an `orbit-fix/<issue>-<topic>` branch and release `n + 1`.

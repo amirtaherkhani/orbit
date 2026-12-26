@@ -24,7 +24,7 @@ Tell the owner: the file, the exact lines, why 1-3 do not work, how many lines c
 The owner approves the edit to `.orbit/seams.json` (the hook asks):
 
 ```json
-{ "id": "SM15", "file": "<path>", "maxChangedLines": 2 }
+{ "id": "SM16", "file": "<path>", "maxChangedLines": 2 }
 ```
 
 Next free ID after the highest in the file. Same commit: the seam table in `.orbit/docs/ARCHITECTURE.md` section 6, with file, line, kind, and status Proposed.
@@ -32,16 +32,16 @@ Next free ID after the highest in the file. Same commit: the seam table in `.orb
 ## 4. Edit
 
 - Change only those lines, within `maxChangedLines` (added + deleted). Prefer one import or one call into `orbit/`; all logic stays in our folders.
-- One seam per commit: `orbit(seam): SM15 <what>`. Seam commits stay small so they replay cleanly on the next Grafana release.
+- One seam per commit: `orbit(seam): SM16 <what>`. Seam commits stay small so they replay cleanly on the next Grafana release.
 - Generated files (`wire_gen.go`) are never edited: run the generator.
 
 ## 5. Check
 
 ```bash
-node .orbit/scripts/check-seams.mjs     # shows SM15 <path>: n/limit lines
+node .orbit/scripts/check-seams.mjs     # shows SM16 <path>: n/limit lines
 ```
 
-Then the normal checks and PR from `orbit-git-workflow`, on an `orbit-seam/<topic>` branch.
+Then the normal checks and PR from `orbit-git-workflow`, on an `orbit-seam/<issue>-<topic>` branch.
 
 ## Changing or removing a seam
 

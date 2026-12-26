@@ -1,5 +1,5 @@
 {
-  "note": "What Orbit relies on in Grafana. Read by .orbit/scripts/check-grafana.mjs; rules in .claude/rules/orbit-update.md. needs: text that must be in Grafana's file. watch: files or folders to read again when they change. imports: files whose new or removed imports matter. flags: Grafana feature flags that change what Orbit draws.",
+  "note": "What Orbit relies on in Grafana. Read by .orbit/scripts/check-grafana.mjs; rules in .claude/skills/orbit-upstream-update/RULES.md. needs: text that must be in Grafana's file. watch: files or folders to read again when they change. imports: files whose new or removed imports matter. flags: Grafana feature flags that change what Orbit draws.",
   "docsCheckedAt": "v13.4.0",
   "contracts": [
     {

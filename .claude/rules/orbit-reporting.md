@@ -10,6 +10,8 @@ Short and clear, in simple words. Answer two questions first:
 
 If anything is ambiguous, ask the owner before starting changes.
 
+Whenever a task starts, stops or ends, say its exact state: finished, in progress, blocked (by what), waiting for the owner's answer, waiting for the merge, or failed (why). Always give a pull request as its full link.
+
 Always read Grafana's code and Orbit's latest code read-only whenever a discussion or task needs it, without asking the owner. Any change still needs the owner's yes. The owner's instruction, 2026-12-16 (AI-114).
 
 ## Design changes (the design canvas, `.orbit/design/`)
