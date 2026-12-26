@@ -21,7 +21,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 
 | Kind | IDs | Where |
 | --- | --- | --- |
-| Design boards | `R01`-`R11` reference, `S01`-`S21` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
+| Design boards | `R01`-`R12` reference, `C01`-`C28` components (`C24`, `C25`, `C27` reserved), `S01`-`S29` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
 | Seams | `SM01`-`SM15` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
 | Open decisions | `OD1`-`OD40` (some withdrawn) | section 20 |
@@ -477,7 +477,7 @@ public/app/orbit/
   scripts/                  agent-guard.mjs (Claude Code hook) and its test, session-start.mjs,
                             check-seams.mjs, check-boundaries.mjs, check-namespace.mjs, check-title.mjs
   docs/                     ARCHITECTURE.md (this file), HANDOFF.md, INIT-PROMPT.md, GITHUB-SETUP.md
-  design/                   project/ (62 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
+  design/                   project/ (70 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
   map/                      architecture map builder and page
   published/                exact copies of the live claude.ai artifacts; artifacts.json indexes them
 .claude/rules/orbit-*.md     rules every agent session loads; .claude/skills/orbit-*/ procedures; .claude/settings.json hooks
@@ -1445,6 +1445,7 @@ Revision 4 (2026-11-04):
 122. 2026-12-26: the Assistant's page tabs stay off in the current version, with their place reserved directly below the breadcrumb row (owner, OD5, #63). New open decision OD40, Orbit's own assistant service (#171). Changed: the ID table, sections 9.2 and 20.
 123. 2026-12-26: the Assistant sidebar opens on the right side only (owner, OD5, #63). Grafana's new admin side panel stays off and is not part of the current version (owner, OD39, #168). New guide `FEATURES.md`: how to switch these features on or off. Changed: sections 9.1, 9.2 and 20.
 124. 2026-12-26: OD5 (#63) gets the reason for the page tabs, the Assistant's place in the dock and its menu, the dock position (owner), the name, what the assistant boards follow, and five differences from Grafana to be fixed on the boards (owner). The rule on Orbit's look and Grafana's behaviour is added (owner). The boards are in review (PR #177). The architecture map shows OD5 and OD39 as decided and OD40 as open. Changed: sections 4 and 20.
+125. 2026-12-26: the Assistant boards (DES-63, #63): S24 to S29 and C28 are new; S23, C01, C02, C06, C26, R03, R06 and R12 change. The five differences of note 124 are fixed: the Workspace button, no investigations, the mode selector, the home and Settings pages, and the state "Assistant not configured". The assistant is off by default. The owner also chose the dock position (2026-12-26 09:37 UTC): centred in the page area, beside the chat. Changed: OD5 in section 20. Approved by the owner after a review on the live canvas (version 1798300012-36d2).
 
 ## 18. Security and performance
 
@@ -1546,13 +1547,8 @@ When a decision is settled, record it clearly. No filler: extra text makes agent
 - **Reason:** Each part sits with the job it does. For the page tabs: they are experimental and off by default in Grafana, so no work starts until Grafana turns them on. For the sidebar: it matches Grafana's current design with the fewest changes.
 - **Values and rules:** Top bar, a small icon group before Add: `HelpTopBarButton`, `AssistantToolbarButtons`, `ExtensionToolbarItem`, `TopBarExtensionPoint`, `NavRightButton` (Invite user), `LazyFeatureControlButton` (development builds only). Breadcrumb row, left, before the breadcrumb: `ScopesSelector`. Breadcrumb row, right: page actions (`actions`, `breadcrumbActions` through `AppChromeUpdate`) and `SingleTopBarActions`. Signed out: `SignInLink` takes the avatar's place, as in Grafana. Page tabs: the reserved place is directly below the breadcrumb row, above the page; `grafana.assistantPageCanvas` stays off. Sidebar: left, bottom and floating stay off; `grafana.extensionSidebarPlacements` and `grafana.extensionSidebarFloating` keep their default. Dock position (owner, 2026-12-26): centred in the page area, beside the open chat. Dock and dock menu (owner, 2026-12-26): the Assistant is a main section, like Alerting and Administration, just before Alerting (`navtreeimpl/applinks.go`, `WeightAssistant`), and only while the assistant is on. The menu handles both kinds of main section: one without sub pages is a plain button that opens its page; one with sub pages lists them (board S26). The name stays "Assistant" in Orbit, although Grafana's full app is labelled "AI". The model size picker is optional.
 - **Modularity notes:** Every part is Grafana's own component, reused through `upstream/`. Future: Orbit gets its own assistant service, with its own backend and AI, instead of Grafana's (OD40; #170 to #173). Left, bottom or floating can be looked at again in a future version.
-- **Implementation and tests:** Update the parity table (9.2.1) when the parts are built. Page tabs: design only for now, off by default. Assistant boards S24, S25, S26 and C28: in review, PR #177. They follow Grafana's Assistant in five places: message box (@ context, plus menu, attachments, model picker), chat header (Share, download, menu), conversation list (filter, status icons, unread dots, row menu), canvas (summary button, download) and the gradient of the Chat icon. No design board is built in the app yet: `AppShell` is an empty placeholder frame, so UI choices are judged on the canvas.
-- **Open points:** The section side panel (Administration) is OD39 (#168). To be fixed on the boards, PR #177 (owner, 2026-12-26): the assistant boards differ from Grafana v13.4.0 and its self-managed Assistant in five places (**Verified** in the code and in Grafana's docs):
-  - Top bar: with the page tabs off, Grafana shows Chat and Workspace (`AssistantToolbarButtons.tsx:139-161`). The boards show only Chat.
-  - Investigations are not available in self-managed Grafana ([docs](https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/get-started/self-managed/)). The boards show them in the filter, the list and the New button.
-  - Self-managed Grafana has the modes Assistant, Learn and Dashboarding (same page). The boards have no mode selector.
-  - The Assistant's home page ([docs](https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/platform/workspace/)) and Settings page (`applinks.go:26-30`) have no board.
-  - The state "Assistant not configured", with a button to the plugin settings (same docs page), has no board.
+- **Implementation and tests:** Update the parity table (9.2.1) when the parts are built. Page tabs: design only for now, off by default. Assistant boards S24 to S29 and C28: approved by the owner on 2026-12-26 (canvas version 1798300012-36d2, PR #177). They follow Grafana's Assistant in five places: message box (@ context, plus menu, attachments, model picker), chat header (Share, download, menu), conversation list (filter, status icons, unread dots, row menu), canvas (summary button, download) and the gradient of the Chat icon. They show only what self-managed Grafana has: Chat and Workspace in the top bar, no investigations, the modes Assistant, Dashboarding and Learn, the home and Settings pages, and "Assistant not configured". No design board is built in the app yet: `AppShell` is an empty placeholder frame, so UI choices are judged on the canvas.
+- **Open points:** The section side panel (Administration) is OD39 (#168).
 
 ### OD6 · Header geometry (#63) · needed by v0.2
 
