@@ -5,6 +5,7 @@ import sys
 import asyncio,json,os,re,subprocess
 from playwright.async_api import async_playwright
 G=ROOT+''; P=G+'project/'
+MAX=8000   # the live canvas holds a board to this height and hides the rest
 SCROLLING={'DockDashboard.dc.html'}   # a 1440x900 screen; the dashboard scrolls under the dock by design
 async def measure(names,c):
     out={}
@@ -15,11 +16,15 @@ async def measure(names,c):
             pg=await b.new_page(viewport={"width":1440,"height":c[f]['h']})
             await pg.route("**/*", lambda q: q.abort() if not q.request.url.startswith("file:") else q.continue_())
             await pg.goto("file://"+r); await pg.wait_for_timeout(250)
+            # a builder's own default height is not content
+            await pg.evaluate("document.querySelectorAll('.pg').forEach(e=>e.style.minHeight='0')")
             out[f]=await pg.evaluate("document.documentElement.scrollHeight"); await pg.close()
         await b.close()
     return out
 cj=json.load(open(P+'canvas.json')); c=cj['boards']
 sh=asyncio.run(measure([f for f in c if f not in SCROLLING],c))
+tall=[f'{c[f]["title"]} ({f}) is {h}px' for f,h in sh.items() if h>MAX]
+if tall: sys.exit(f'lc_fit: over the {MAX}px limit of the live canvas, split or shorten: '+'; '.join(tall))
 grow={}
 for f,h in sh.items():
     old=c[f]['h']
@@ -51,4 +56,4 @@ for pid in {pg(v) for v in c.values()}:
             print('row',pid,ny,'moved',d)
             rows=sorted({v['y'] for v in on})
         i+=1
-json.dump(cj,open(P+'canvas.json','w'),indent=1)
+open(P+'canvas.json','w').write(json.dumps(cj,indent=2,ensure_ascii=False)+'\n')  # the format claude.ai saves

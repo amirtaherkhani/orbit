@@ -56,6 +56,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 - Session start fetches `orbit` only when it moved on GitHub, then brings the main checkout and the session's worktree up to date when they are clean and have no commits of their own (OPS-160).
 
 ### Fixed
+- Design canvas: no board is taller than the 8000px the live canvas shows. The component catalog is on R12 and the new R13, the second half of R10 is on the new R14, R03 is tighter, and the build stops when a board is over the limit (BUG-175)
 - Design canvas, Prototype: every breadcrumb level opens its page or is plain text, and the caret on the current crumb opens C22's sibling pages menu (one overlay at a time, Esc closes it); C22 takes `targets`, `siblings`, `open`, `onMenu` and `onPick` (BUG-143).
 - Design canvas, app manage view (C17, S15, Prototype): the menu and dock switches flip and the menu and dock app selector follow them; Run checks, Check page and Test connections show a running state; a check's fix (C18) is a button only where it has a target. The click test also sees switches (BUG-144).
 - Design canvas, Apps and Bookmarks (C12, C13, C08, S11, S12, Prototype): both search fields filter by name, "Open" shows the home page of the app, and "Read the manifest draft" links to S13. The click test can type into search fields (BUG-146).

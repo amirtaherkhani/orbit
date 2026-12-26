@@ -1,41 +1,50 @@
 {
- "about": "Shared components of the Orbit custom UI: one contract per component (props, states, events and keys, data, what it uses). Source of R12 · Component catalog and of the \"Components on this board\" sections on R06-R11 and the naming table on R03; built by tools/lc_components.py. Code paths are under public/app/orbit/. Edit this file, then run tools/build_all.sh.",
+ "about": "Shared components of the Orbit custom UI: one contract per component (props, states, events and keys, data, what it uses). Source of R12 and R13 · Component catalog and of the \"Components on this board\" sections on R06-R11 and the naming table on R03; built by tools/lc_components.py. Code paths are under public/app/orbit/. Edit this file, then run tools/build_all.sh.",
  "statuses": {
   "Specified": "Contract written, not built yet",
   "Decided": "An owner decision fixes it",
   "Proposal": "Proposed, needs the owner"
  },
  "title": "Component catalog",
- "intro": "Every shared component of the custom UI, with its contract: props, states, events and keys, data, and what it uses. Each screen board drew its own copy of a component and its own behaviour; here they are merged into one component each, so agents can build them one by one and the prototype can put them together. Source: <code>.orbit/design/components.json</code> (the same data, for agents). Names follow R03; code paths follow ARCHITECTURE.md section 8.",
+ "intro": "Every shared component of the custom UI, with its contract: props, states, events and keys, data, and what it uses. Each screen board drew its own copy of a component and its own behaviour; here they are merged into one component each, so agents can build them one by one and the prototype can put them together. Source: <code>.orbit/design/components.json</code> (the same data, for agents). Names follow R03; code paths follow ARCHITECTURE.md section 8. This board has the full list and the contracts of the shell and the overlays; the contracts marked R13 are on R13.",
+ "title2": "Component catalog: parts, views, state, templates",
+ "intro2": "The second part of R12 · Component catalog: the contracts of the shared parts, views, shared state, data contracts and page templates. The full list, and how the components fit together, are on R12.",
  "fit": "The shell is always on screen; overlays open from it one at a time; views fill the page inside the shell. Four hooks hold the shared state, so a click in one component changes the others: <code>useActiveApp</code>, <code>useBookmarks</code>, <code>useApps</code>, <code>useOverlay</code>.",
  "groups": [
   {
    "name": "Shell",
-   "lead": "The frame around every page: top bar, breadcrumb, dock. Always on screen."
+   "lead": "The frame around every page: top bar, breadcrumb, dock. Always on screen.",
+   "board": "R12"
   },
   {
    "name": "Overlays",
-   "lead": "Opened from the shell; one at a time, on the shared glass surface."
+   "lead": "Opened from the shell; one at a time, on the shared glass surface.",
+   "board": "R12"
   },
   {
    "name": "Shared parts",
-   "lead": "Small components used by several shell parts and views."
+   "lead": "Small components used by several shell parts and views.",
+   "board": "R13"
   },
   {
    "name": "Views",
-   "lead": "Pages of the Apps Manager and the bookmarks page, built from the parts."
+   "lead": "Pages of the Apps Manager and the bookmarks page, built from the parts.",
+   "board": "R13"
   },
   {
    "name": "Shared state",
-   "lead": "Hooks that every component reads; they are what connects the components in one app."
+   "lead": "Hooks that every component reads; they are what connects the components in one app.",
+   "board": "R13"
   },
   {
    "name": "Data contracts",
-   "lead": "Data the UI reads, not UI."
+   "lead": "Data the UI reads, not UI.",
+   "board": "R13"
   },
   {
    "name": "Page templates",
-   "lead": "Layouts that put Grafana content inside the shell."
+   "lead": "Layouts that put Grafana content inside the shell.",
+   "board": "R13"
   }
  ],
  "order": [
@@ -322,7 +331,7 @@
     "A crumb with no page is plain text, not a button (board: targets lists the levels that have a page)",
     "onMenu(open): the caret asks to open or close the sibling menu; the page owns it, one overlay at a time",
     "onPick(text): a sibling page was chosen",
-        "narrow: fold the middle levels into \"...\"; moreOpen and onMore(open): its menu, owned by the page, one overlay at a time"
+    "narrow: fold the middle levels into \"...\"; moreOpen and onMore(open): its menu, owned by the page, one overlay at a time"
    ],
    "states": [
     "Core page",
@@ -330,8 +339,8 @@
     "App page",
     "App sub page",
     "Wide: every level stays, long names shrink with an ellipsis and a tooltip",
-        "Narrow: the middle levels fold into \"...\"; the app chip and the current page stay",
-        "Hidden levels menu open",
+    "Narrow: the middle levels fold into \"...\"; the app chip and the current page stay",
+    "Hidden levels menu open",
     "Sibling menu open"
    ],
    "events": [
@@ -400,7 +409,8 @@
    "open": [
     "Not verified: the inside of the conversations, chat and canvas belongs to Grafana's plugin and is drawn from Grafana's public docs",
     "Not verified: the layout of the home page and the settings (they follow Orbit's page templates), the breadcrumb, and Assistant not configured outside the workspace",
-    "Proposed: the dock centres on the page beside the open chat; the icon is plain orange instead of the gradient"
+    "Decided (owner, 2026-12-26 09:37 UTC): the dock is centred in the page area, beside the chat",
+    "Proposed: the icon is plain orange instead of the gradient"
    ],
    "board": "CmpAssistant.dc.html"
   },
@@ -537,7 +547,7 @@
    "status": "Specified",
    "summary": "List of enabled apps to choose the active app. One component in two places: above the dock workspace button and inside the MenuSheet rail.",
    "code": "<code>shell/app-switcher/</code>",
-   "spec": "R09, R10",
+   "spec": "R09, R10, R14",
    "screens": "S06, S14, S19, S22",
    "replaces": "none (new)",
    "parts": [
@@ -663,7 +673,7 @@
    "status": "Specified",
    "summary": "Popover of the dock '+' slot: the active app's pages as a tree with their sub pages and bookmark toggles, a search, and the dock capacity.",
    "code": "<code>shell/dock/BookmarkPopover.tsx</code>",
-   "spec": "R07, R10",
+   "spec": "R07, R10, R14",
    "screens": "S20, S22",
    "replaces": "none (new)",
    "parts": [
@@ -789,7 +799,7 @@
    "status": "Decided",
    "summary": "The one bookmark toggle: on tiles, page cards, sub page rows, the popover tree and, with a label, in the MenuSheet header. Acts at once.",
    "code": "<code>apps/CardToggle.tsx</code>",
-   "spec": "R08, R10",
+   "spec": "R08, R10, R14",
    "screens": "S07, S11, S19, S20, S22",
    "replaces": "none (new)",
    "parts": [
@@ -821,7 +831,7 @@
    "status": "Specified",
    "summary": "Segmented tabs with counts: All / Enabled / Needs action, All / Bookmarked / Available, and the MenuSheet group tabs.",
    "code": "<code>apps/FilterTabs.tsx</code> <span class=\"rtg ti\">Proposal</span>",
-   "spec": "R08, R10",
+   "spec": "R08, R10, R14",
    "screens": "S10, S11, S12",
    "replaces": "none (new)",
    "parts": [
@@ -848,7 +858,7 @@
    "status": "Specified",
    "summary": "The one badge box (22 high): lifecycle status chip, 'New', update chip, step pills.",
    "code": "<code>apps/lifecycle/StatusChip.tsx</code> <span class=\"rtg ti\">Proposal</span>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S12, S15, S16, S18, S21",
    "replaces": "none (new)",
    "parts": [
@@ -894,7 +904,7 @@
    "status": "Specified",
    "summary": "One app on the Apps page: identity, status icon, description, meta row, the buttons for its status.",
    "code": "<code>apps/AppCard.tsx</code> <span class=\"rtg ti\">Proposal</span>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S12",
    "replaces": "none (new)",
    "parts": [
@@ -933,7 +943,7 @@
    "status": "Decided",
    "summary": "The lifecycle status model and its icon: 13 statuses, 7 colour groups, the buttons and gates per status.",
    "code": "<code>apps/lifecycle/</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S12, S15, S16, S18",
    "replaces": "none (new)",
    "parts": [
@@ -1004,7 +1014,7 @@
    "status": "Specified",
    "summary": "Read-only panel of the selected app on the Apps page.",
    "code": "<code>apps/AppPreviewPanel.tsx</code> <span class=\"rtg ti\">Proposal</span>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S12",
    "replaces": "none (new)",
    "parts": [
@@ -1035,7 +1045,7 @@
    "status": "Specified",
    "summary": "Vertical list of the six steps: done, current, locked. Built as part of AppLifecycleView (C20): the current step’s content sits inside the list (owner, 2026-11-21).",
    "code": "<code>apps/lifecycle/</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S16, S18, S21",
    "replaces": "Wizard/Stepper.tsx pattern (provisioning)",
    "parts": [
@@ -1069,7 +1079,7 @@
    "status": "Specified",
    "summary": "Results of initialization checks, setup validation, health and page checks. R03 calls it ConfigCheck.",
    "code": "<code>apps/check/</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S15, S16, S18",
    "replaces": "none (new)",
    "parts": [
@@ -1104,7 +1114,7 @@
    "status": "Decided",
    "summary": "Version block: Installed, Latest, Needs Grafana, This Grafana, Last checked. Information only. R03 calls it AppUpdates.",
    "code": "<code>apps/updates/</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S15",
    "replaces": "none (new)",
    "parts": [
@@ -1130,7 +1140,7 @@
    "status": "Specified",
    "summary": "Compact page card on the bookmarks page with its sub page expander.",
    "code": "<code>apps/bookmarks/</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S11",
    "replaces": "none (new)",
    "parts": [
@@ -1170,7 +1180,7 @@
    "status": "Specified",
    "summary": "Details and Edit bookmark of the selected page.",
    "code": "<code>apps/bookmarks/</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S11",
    "replaces": "none (new)",
    "parts": [
@@ -1205,7 +1215,7 @@
    "status": "Specified",
    "summary": "What the dock will show, per app, from the same state as the cards.",
    "code": "<code>apps/bookmarks/</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S11",
    "replaces": "none (new)",
    "parts": [
@@ -1230,7 +1240,7 @@
    "status": "Specified",
    "summary": "The Apps page (/apps): every installed app plugin with its lifecycle status and the buttons for that status.",
    "code": "<code>apps/AppsView.tsx</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S12",
    "replaces": "none (new)",
    "parts": [
@@ -1274,7 +1284,7 @@
    "status": "Specified",
    "summary": "One page per app (/apps/&lt;id&gt;/setup) that takes it from Not initialized to Enabled in six steps; also the edit mode of setup and the view after an update.",
    "code": "<code>apps/AppLifecycleView.tsx</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S16, S18, S21",
    "replaces": "none (new)",
    "parts": [
@@ -1322,7 +1332,7 @@
    "status": "Specified",
    "summary": "Manage one enabled or disabled app (/apps/&lt;id&gt;): status and health, where it appears, pages, access, data sources, actions.",
    "code": "<code>apps/AppManageView.tsx</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S15",
    "replaces": "none (new)",
    "parts": [
@@ -1367,7 +1377,7 @@
    "status": "Specified",
    "summary": "The bookmarks page (/bookmarks): bookmark pages and sub pages of every app and decide what the dock shows.",
    "code": "<code>apps/DockPagesView.tsx</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S11",
    "replaces": "none (new)",
    "parts": [
@@ -1441,7 +1451,7 @@
    "status": "Specified",
    "summary": "One bookmark store for every app, Monitoring included (N7). Every toggle reads and writes it, so the dock, sheet, popover and bookmarks page always agree.",
    "code": "<code>apps/useBookmarks.ts</code>",
-   "spec": "R10",
+   "spec": "R10, R14",
    "screens": "S11, S19, S20, S22",
    "replaces": "usePinnedItems",
    "props": [
@@ -1464,7 +1474,7 @@
    "status": "Specified",
    "summary": "Apps with their pages, sub pages, accent and lifecycle status.",
    "code": "<code>apps/useApps.ts</code>",
-   "spec": "R10, S13",
+   "spec": "R10, R14, S13",
    "screens": "S12, S19",
    "replaces": "plugin-page nav sections",
    "props": [

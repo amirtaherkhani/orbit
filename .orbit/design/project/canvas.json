@@ -83,7 +83,7 @@
       "title": "C13 · AppCard: component",
       "w": 332,
       "x": 1520,
-      "y": 15284
+      "y": 15304
     },
     "CmpAppManage.dc.html": {
       "h": 1180,
@@ -92,7 +92,7 @@
       "title": "C17 · AppManageView: component",
       "w": 1440,
       "x": 3024,
-      "y": 15284
+      "y": 15304
     },
     "CmpAppPreview.dc.html": {
       "h": 970,
@@ -101,7 +101,7 @@
       "title": "C14 · AppPreviewPanel: component",
       "w": 392,
       "x": 1932,
-      "y": 15284
+      "y": 15304
     },
     "CmpAppShell.dc.html": {
       "h": 900,
@@ -126,7 +126,7 @@
       "title": "C12 · AppsView: component",
       "w": 1440,
       "x": 0,
-      "y": 15284
+      "y": 15304
     },
     "CmpBookmarkAdd.dc.html": {
       "h": 500,
@@ -152,7 +152,7 @@
       "title": "C18 · ChecksList: component",
       "w": 652,
       "x": 4544,
-      "y": 15284
+      "y": 15304
     },
     "CmpDock.dc.html": {
       "h": 80,
@@ -169,7 +169,7 @@
       "title": "C08 · DockPagesView: component",
       "w": 1440,
       "x": 0,
-      "y": 14084
+      "y": 14104
     },
     "CmpDockPreview.dc.html": {
       "h": 670,
@@ -178,7 +178,7 @@
       "title": "C11 · DockPreview: component",
       "w": 432,
       "x": 2584,
-      "y": 14084
+      "y": 14104
     },
     "CmpIcon.dc.html": {
       "h": 920,
@@ -195,7 +195,7 @@
       "title": "C16 · LifecycleActionButton: component",
       "w": 220,
       "x": 2724,
-      "y": 15284
+      "y": 15304
     },
     "CmpLifecycle.dc.html": {
       "h": 1900,
@@ -204,7 +204,7 @@
       "title": "C20 · AppLifecycleView: component",
       "w": 1440,
       "x": 5748,
-      "y": 15284
+      "y": 15304
     },
     "CmpMenuSheet.dc.html": {
       "h": 500,
@@ -222,7 +222,7 @@
       "title": "C09 · PageCard: component",
       "w": 472,
       "x": 1520,
-      "y": 14084
+      "y": 14104
     },
     "CmpPageHeader.dc.html": {
       "h": 130,
@@ -230,7 +230,7 @@
       "title": "C23 · PageHeader + PageTabs: component",
       "w": 1200,
       "x": 6996,
-      "y": 13220
+      "y": 13240
     },
     "CmpPagePanel.dc.html": {
       "h": 780,
@@ -239,7 +239,7 @@
       "title": "C10 · PagePanel: component",
       "w": 432,
       "x": 2072,
-      "y": 14084
+      "y": 14104
     },
     "CmpStatusChip.dc.html": {
       "h": 60,
@@ -248,7 +248,7 @@
       "title": "C15 · StatusChip and AppStatus: component",
       "w": 240,
       "x": 2404,
-      "y": 15284
+      "y": 15304
     },
     "CmpTopBar.dc.html": {
       "h": 76,
@@ -273,7 +273,7 @@
       "title": "C19 · AppVersionInfo: component",
       "w": 392,
       "x": 5276,
-      "y": 15284
+      "y": 15304
     },
     "DockAppPages.dc.html": {
       "expand": "fill",
@@ -461,7 +461,7 @@
     },
     "RefApps.dc.html": {
       "expand": "fill",
-      "h": 8000,
+      "h": 5730,
       "page": "components",
       "title": "R10 · Apps, app lifecycle and bookmarks",
       "w": 1440,
@@ -488,7 +488,7 @@
     },
     "RefComponents.dc.html": {
       "expand": "fill",
-      "h": 8000,
+      "h": 7290,
       "page": "components",
       "title": "R12 · Component catalog",
       "w": 1440,
@@ -515,7 +515,7 @@
     },
     "RefFrame.dc.html": {
       "expand": "fill",
-      "h": 4980,
+      "h": 5000,
       "page": "components",
       "title": "R06 · AppShell: frame, TopBar, AppBreadcrumb, UserAvatar",
       "w": 1440,
@@ -542,7 +542,7 @@
     },
     "RefScope.dc.html": {
       "expand": "fill",
-      "h": 8000,
+      "h": 7720,
       "page": "overview",
       "title": "R03 · Scope map and naming",
       "w": 1440,
@@ -629,6 +629,22 @@
       "w": 1440,
       "x": 9120,
       "y": 7400
+    },
+    "RefApps2.dc.html": {
+      "h": 4620,
+      "title": "R14 · Apps and bookmarks: anatomy and rules",
+      "w": 1440,
+      "x": 10640,
+      "y": 0,
+      "page": "components"
+    },
+    "RefComponents2.dc.html": {
+      "h": 6660,
+      "title": "R13 · Component catalog: parts, views, state, templates",
+      "w": 1440,
+      "x": 12160,
+      "y": 0,
+      "page": "components"
     }
   },
   "createdOnFiles": {
@@ -645,7 +661,7 @@
       "kind": "title1",
       "maxW": 8000,
       "page": "components",
-      "text": "Specs: the component catalog (R12), then the shell, breadcrumb, dock, MenuSheet, overlays and apps specs (R06–R11)",
+      "text": "Specs: the component catalog (R12, R13), then the shell, breadcrumb, dock, MenuSheet, overlays and apps specs (R06–R11, R14)",
       "w": 240,
       "x": 0,
       "y": -300
@@ -666,7 +682,7 @@
       "text": "Bookmarks components: DockPagesView and its parts (C08–C11)",
       "w": 240,
       "x": 0,
-      "y": 13784
+      "y": 13804
     },
     "components4": {
       "kind": "title1",
@@ -675,7 +691,7 @@
       "text": "Apps and lifecycle components: AppsView, AppManageView, AppLifecycleView and their parts (C12–C20)",
       "w": 240,
       "x": 0,
-      "y": 14984
+      "y": 15004
     },
     "foundations1": {
       "kind": "title1",
@@ -811,7 +827,9 @@
     "AssistantTabs.dc.html",
     "AssistantHome.dc.html",
     "AssistantSettings.dc.html",
-    "AssistantSetup.dc.html"
+    "AssistantSetup.dc.html",
+    "RefApps2.dc.html",
+    "RefComponents2.dc.html"
   ],
   "pages": [
     {
