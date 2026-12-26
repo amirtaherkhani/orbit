@@ -41,6 +41,21 @@ The session-start check compares file content only, never version numbers, and o
 
 Anything that makes a new live version records it in `artifacts.json` in the same pull request: a publish, a review publish the owner approved, a rename or a title change. Example: #123 renamed the map and updated `.orbit/published/map/index.html`, but kept the old version, so `artifacts.json` was wrong for six days until #135.
 
+## Docs check (every design change, AI-180)
+
+The owner, 2026-12-26: when anything changes in a design artifact, check the docs against it and update them if needed. This covers all three ways a change arrives: a board or map change, an automatic sync, and changes brought back from claude.ai.
+
+1. List what changed: board IDs, component names, and the old texts, sizes and behaviour.
+2. Search the docs, rules and skills for each of them, and read every hit:
+
+   ```bash
+   git grep -nE 'S08|C23|PageHeader' -- .orbit/docs .orbit/AGENTS.md '.claude/rules/orbit-*.md' '.claude/skills/orbit-*'
+   ```
+
+   If a board was added or removed, search for the board count and the ID ranges too.
+3. Correct what is no longer true, in the same pull request. Leave old revision notes as they are: they are history. If the change contradicts a recorded decision (`OD`), ask the owner; never rewrite the decision to match a board.
+4. State the result in the pull request body, also when nothing needed an update: `Docs check: updated <files>` or `Docs check: nothing to update, searched <words>`. A sync pull request may link the result in the pull request that merged the change.
+
 ## Change a board or the map (owner's decision, 2026-11-19: review on the live canvas before implementation)
 
 1. Work branch `orbit-design/<topic>`.
@@ -50,7 +65,7 @@ Anything that makes a new live version records it in `artifacts.json` in the sam
 5. Click test the changed boards first (`.orbit/docs/README.md`, Tools): `node .orbit/design/tools/canvas_test/run.mjs sweep <Board>.dc.html --dir .orbit/design/project`, and always `flow Prototype.dc.html .orbit/design/tools/canvas_test/flows/prototype.json --dir .orbit/design/project`, which must pass: a component change can break a Prototype path (OPS-147). If `~/.cache/orbit/dc-runtime.js` is missing, read `artifact-type/dc-runtime.js` from the canvas (`read_file`) and save it there, never in the repository. Put the sweep's lists in the review message.
    **Review publish**: publish only the changed files to the live artifact, from this branch. Give the owner the link and the list of changed boards, then wait. Nothing is recorded in `.orbit/published/` yet.
 6. Owner says no: fix and publish again, or put the previous files back by publishing them from `.orbit/published/`.
-7. Owner says yes: update the docs the change touches, add a revision note in `.orbit/docs/ARCHITECTURE.md`, copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), commit `orbit(design): <what>`, checks, then push and PR (automatic when the checks pass). The merge is the backup. Before this push, check that the pull request is still open; until it is pushed, tell the owner "Do not merge yet: the approval is not recorded" (`orbit-git.md`, Push and pull requests).
+7. Owner says yes: do the docs check (above), add a revision note in `.orbit/docs/ARCHITECTURE.md`, copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), commit `orbit(design): <what>`, checks, then push and PR (automatic when the checks pass). The merge is the backup. Before this push, check that the pull request is still open; until it is pushed, tell the owner "Do not merge yet: the approval is not recorded" (`orbit-git.md`, Push and pull requests).
 8. Product code for the change starts only after that merge.
 
 ## Automatic sync (owner's decision, 2026-12-10)
@@ -61,7 +76,7 @@ At session start, `session-start.mjs` compares the files merged into `orbit` wit
 2. Start `orbit-design/sync-<date>` from `origin/orbit`.
 3. Read the live files. If a file to publish differs from both `.orbit/published/` and `origin/orbit`, or any other live file differs from `.orbit/published/`, the owner changed it on claude.ai: publish nothing and ask the owner.
 4. Read the files in full, then publish the ones that differ from live, with the version just read as the base version. Files that already match need no publish.
-5. Copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), commit, run the checks, push and open the pull request as a draft. Tell the owner in one line.
+5. Copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), do the docs check (above), commit, run the checks, push and open the pull request as a draft. Tell the owner in one line.
 6. Click test it on the Mac mini, as every design pull request (below), with `--dir .orbit/published/design/project`.
 
 ## Click test on every design pull request (OPS-147)
@@ -76,7 +91,7 @@ If this session has no tool that publishes artifacts, tell the owner in one line
 
 ## Bring back changes made on claude.ai
 
-The owner may move boards or leave comments on claude.ai. When asked, or when step 4 finds a difference: read the live file list (`list_files`), compare hashes with `artifacts.json`, copy changed files into `.orbit/published/` and, for `canvas.json` positions, into `.orbit/design/project/`, then commit on `orbit-design/sync-<date>`. Comments stay on claude.ai; list open ones in the PR body. A new live version number with identical files only needs the number updated in `artifacts.json`.
+The owner may move boards or leave comments on claude.ai. When asked, or when step 4 finds a difference: read the live file list (`list_files`), compare hashes with `artifacts.json`, copy changed files into `.orbit/published/` and, for `canvas.json` positions, into `.orbit/design/project/`, do the docs check (above), then commit on `orbit-design/sync-<date>`. Comments stay on claude.ai; list open ones in the PR body. A new live version number with identical files only needs the number updated in `artifacts.json`.
 
 ## Never
 
