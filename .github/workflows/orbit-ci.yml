@@ -135,17 +135,25 @@ jobs:
       - name: wire_gen.go equals the generator output
         run: make gen-go && git diff --exit-code pkg/server/bootstrap/wire/wire_gen.go pkg/server/wire_gen.go
 
-  # RK24: every Orbit migration runs on MySQL and PostgreSQL too (the backend job covers SQLite). Same images and
+  # RK24: every Orbit migration runs on MySQL and PostgreSQL too (the backend job covers SQLite). Same
   # credentials as Grafana's devenv blocks mysql_tests and postgres_tests; Grafana's test store creates a database per test.
+  # OPS-120: "oldest" is the lowest version in Grafana's docs for this base (docs/sources/setup-grafana/installation/_index.md,
+  # Supported databases), "grafana" is what Grafana's own CI tests, "newest" is the latest release. Checked at each Grafana update.
   backend-db:
-    name: backend-db
     needs: guards
     if: needs.guards.outputs.backend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { versions: oldest, mysql: 8.0.43, postgres: 12.22-alpine3.21 }
+          - { versions: grafana, mysql: 8.0.43, postgres: 17.4-alpine3.21 }
+          - { versions: newest, mysql: 9.7.4, postgres: 19.0-alpine3.25 }
     services:
       mysql:
-        image: mysql:8.0.43
+        image: mysql:${{ matrix.mysql }}
         env:
           MYSQL_ROOT_PASSWORD: rootpass
           MYSQL_DATABASE: grafana_tests
@@ -154,7 +162,7 @@ jobs:
           --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -prootpass"
           --health-interval 5s --health-timeout 5s --health-retries 30
       postgres:
-        image: postgres:17.4-alpine3.21
+        image: postgres:${{ matrix.postgres }}
         env:
           POSTGRES_USER: grafanatest
           POSTGRES_PASSWORD: grafanatest

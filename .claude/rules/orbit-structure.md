@@ -19,7 +19,7 @@ Grafana stays as shipped. Everything we add lives in our own folders, under one 
 | Design boards (source of the claude.ai design canvas) | `.orbit/design/project/` (72 `*.dc.html` on six canvas pages + `canvas.json`), builders in `.orbit/design/tools/`, base files in `.orbit/design/pre_lifecycle/` |
 | Architecture map (source of its artifact) | `.orbit/map/` |
 | Exact copies of the live artifacts | `.orbit/published/`, indexed in `.orbit/artifacts.json` |
-| Agent files of ours | `.claude/rules/orbit-*.md`, `.claude/skills/orbit-*/`, `.claude/settings.json`, `.claude/launch.json`, and `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) inside our folders |
+| Agent files of ours | `.claude/rules/orbit-*.md`, `.claude/skills/orbit-*/`, `.claude/settings.json`, `.claude/launch.json`, `.orbit/AGENTS.md` and `.orbit/CLAUDE.md` (`@AGENTS.md`) |
 | CI of ours | `.github/workflows/orbit-*.yml` |
 
 ## Never
@@ -43,28 +43,7 @@ Each Orbit layer reaches a Grafana part through one thin boundary of its own: on
 
 ## Database migrations
 
-Data comes first: a migration must never lose or break data in production or staging. Orbit follows Grafana's migration rules plus its own:
-
-- Grafana's rules: tables, columns and indexes use Grafana's migrator types (`migrator.Table`, `Column`, `Index`) and naming (lowercase snake_case, `id` primary key, `created`/`updated`); each migration has a fixed ID and runs once.
-- Orbit's tables start with `orbit_` and come only from `pkg/orbit/migrations`, never from Grafana's migration list. Orbit runs its own migrator, with its own log table `orbit_migration_log`, which is never renamed.
-- Only `pkg/orbit/migrations/engine.go` calls Grafana's migration engine (`NewScopedMigrator`, `RunMigrations`, the `[database]` lock settings). The migration list in `migrations.go` talks only to `Steps`. If Grafana changes its engine, change `engine.go` and its `contracts.json` entry, nothing else.
-- Only add migrations, at the end, and add the new ID to `released` in `engine_test.go`. Never edit, reorder or delete one that has run.
-- Keep schema changes additive: add new tables and columns first; remove old ones only in a later release, after the data is moved and checked.
-- Every migration is tested on SQLite, MySQL and PostgreSQL in CI (`orbit-ci.yml`, jobs `backend` and `backend-db`), including a rerun that must keep existing rows.
-- Back up the database before upgrading Orbit or Grafana on production or staging.
-- Before any Orbit migration runs, `engine.go` stops start-up, writing nothing, if: a migration Grafana registers is not logged as successful in `migration_log` (a failed or unfinished Grafana run, or `[database] skip_migrations` on a database that was never migrated); a Grafana column in `GrafanaColumns` is missing; or `orbit_migration_log` holds an ID this build doesn't know (a newer Orbit used the database). Grafana leaves no lasting trace of a migration warning, so a missing successful log row is the signal. Tested by `TestIntegrationSafetyChecks`.
-- Orbit's tables store Grafana IDs (`org_id`, `user_id`) without foreign keys and never alter Grafana's tables. Each column follows Grafana's own convention for that kind of data (`orbit-data.md`). When an Orbit table starts to refer to a Grafana column, add it to `GrafanaColumns` in `migrations.go`.
-- Downgrades (the owner's decision, 2026-12-16): a version gate plus a copy of Orbit's own tables. Undo ("down") migrations are rejected: they can lose data, and Grafana has none. Keeping old and new data side by side behind a setting, as Grafana's unified storage does, is only for a future big data move.
-  - Version gate (#116): migrations stay add-only, and an old column or table is removed only one release later. A small Orbit table records the oldest Orbit version that can still run on this database. That version, and every newer one, starts normally. An older one stops before writing anything, with a clear message telling the operator to restore the backup.
-  - Copy before migrating (#117): before a new Orbit migration runs, Orbit copies only its own `orbit_` tables, never Grafana's, and a restore command puts them back.
-  - Keep only the newest copy: after 2.0 migrates fine, the 1.9 copy stays as the way back; when 2.1 migrates, it makes a new copy and deletes the 1.9 one. Keeping every copy would fill the server disk over time.
-  - Until #116 ships, an older Orbit refuses any database a newer one has migrated (`checkNoNewerOrbit`), and the way back is the backup taken before the upgrade.
-- One schema change per migration, with Grafana's migration types (they check before they create, so a rerun after a crash is safe): MySQL commits DDL at once and can't roll it back.
-- Keep `[database] migration_locking` on (the default) when several Grafana instances share a database: Orbit's migrations run under Grafana's lock. For many replicas, follow "Timing" in `orbit-data.md`; the full picture is in `.orbit/docs/MIGRATIONS.md`.
-- Migrations run during start-up: keep data steps small and quick, never a long backfill, and never put a migration behind a feature flag (Grafana's rule).
-- Start-up migrations only change the schema or small data (owner, 2026-12-16). A big data move runs as a separate Orbit job after start-up, because Kubernetes can kill a pod in the middle of a long step and MySQL keeps the half that ran. Example: copying a million rows is a job, not a migration.
-- Never edit `orbit_migration_log` or `orbit_` tables by hand, in development too: reset a broken development database instead.
-- One database per worktree or branch in development, and only merged builds on staging, or reset staging's database first (owner, 2026-12-16). A branch's migrations stay in the database, so another branch then refuses to start (`checkNoNewerOrbit`). Example: test PR #108 on staging, then deploy `orbit` again, and staging stops.
+Data comes first: a migration must never lose or break data in production or staging. Orbit's tables start with `orbit_` and come only from `pkg/orbit/migrations`, and a migration that has run is never edited, reordered or deleted. All rules, for writing, running and downgrading: `orbit-data.md`, Migrations.
 
 ## IDs used in docs, boards and commits
 
@@ -92,7 +71,7 @@ Imports point down. Only `public/app/orbit/upstream/` (L5, the anti-corruption l
 How every session names test output, so reports and comments are easy to find and compare (OPS-147).
 
 - Report file: `<yyyy-mm-dd>_<task>_<test>_<target>.md`, for example `2026-12-17_OPS-147_canvas-flow_Prototype.md`. The test name is lowercase with hyphens; the task ID and the board name are written as they are.
-- Reports stay on the Mac mini in `~/.cache/orbit/reports/`, never in the repository: it is public.
+- Reports stay on the owner's computer in `~/.cache/orbit/reports/`, never in the repository: it is public.
 - Pull request comment: the heading `Canvas click test · <mode> · <board> · <short SHA>`, then the line `Result: <n> ✔ · <n> ✘`. When and how the click test runs: the `orbit-artifacts-sync` skill.
 
 ## UI
