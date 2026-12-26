@@ -409,7 +409,8 @@
    "open": [
     "Not verified: the inside of the conversations, chat and canvas belongs to Grafana's plugin and is drawn from Grafana's public docs",
     "Not verified: the layout of the home page and the settings (they follow Orbit's page templates), the breadcrumb, and Assistant not configured outside the workspace",
-    "Proposed: the dock centres on the page beside the open chat; the icon is plain orange instead of the gradient"
+    "Decided (owner, 2026-12-26 09:37 UTC): the dock is centred in the page area, beside the chat",
+    "Proposed: the icon is plain orange instead of the gradient"
    ],
    "board": "CmpAssistant.dc.html"
   },
