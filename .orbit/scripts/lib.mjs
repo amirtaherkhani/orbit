@@ -29,16 +29,18 @@ export const GRAFANA_AI_FILES = ['CLAUDE.md', 'AGENTS.md', 'AI_POLICY.md', '.git
 // main mirrors Grafana's main; orbit is the one product branch (decided 2026-11-19, revision 85); hotfix/<version> is made by the owner
 // from an old release tag only when an old release needs a fix. orbit/<version> stays protected for the old per-release lines.
 export const PROTECTED_BRANCH = /^(main|orbit(\/.+)?|hotfix\/.+)$/;
-// Short-lived work branches, one PR each (decided 2026-11-19): orbit-<type>/<issue>-<topic>, or orbit-<type>/<topic> without an issue
-// (OPS-105). The orbit- prefix keeps them apart from Grafana's branches; orbit/ can't be used, since the branch orbit exists.
+// Short-lived work branches, one PR each (decided 2026-11-19): orbit-<type>/<issue>-<topic>, always with a GitHub issue number. The one
+// exception is orbit-design/sync-<date>, the automatic design sync, which has no task (AI-182). The orbit- prefix keeps them apart from
+// Grafana's branches (OPS-105); orbit/ can't be used, since the branch orbit exists.
 export const WORK_TYPES = ['feat', 'fix', 'seam', 'design', 'docs', 'update', 'release', 'ci', 'tooling'];
-export const WORK_BRANCH = new RegExp(`^orbit-(${WORK_TYPES.join('|')})/[a-z0-9][a-z0-9.+-]*$`);
+export const WORK_BRANCH = new RegExp(`^orbit-(?:(?:${WORK_TYPES.join('|')})/\\d+-[a-z0-9][a-z0-9.+-]*|design/sync-\\d[\\d-]*)$`);
 // Bot branches that may open pull requests into orbit without the prefix.
 export const BOT_BRANCH = /^(dependabot|renovate)\//;
-// The name a branch should get: the old <type>/<topic> keeps its type and topic, anything else gets the template.
+// The name a branch should get: <type>/<topic> keeps its type and topic, and gets <issue> where the number is missing. Anything else gets the template.
 export function workBranchFor(branch) {
   const m = new RegExp(`^(?:orbit-)?(${WORK_TYPES.join('|')})/(.+)$`).exec(branch || '');
-  return m ? `orbit-${m[1]}/${m[2].toLowerCase().replace(/[^a-z0-9.+-]+/g, '-').replace(/^[^a-z0-9]+/, '')}` : 'orbit-<type>/<issue>-<topic>';
+  const topic = m?.[2].toLowerCase().replace(/[^a-z0-9.+-]+/g, '-').replace(/^[^a-z0-9]+/, '');
+  return topic ? `orbit-${m[1]}/${/^\d+-[a-z0-9]/.test(topic) ? '' : '<issue>-'}${topic}` : 'orbit-<type>/<issue>-<topic>';
 }
 // Problem with a pull request's head branch, or null. Protected branches (hotfix/* into orbit) and bot branches pass.
 export function checkBranch(branch) {
@@ -46,7 +48,7 @@ export function checkBranch(branch) {
   if (WORK_BRANCH.test(b) || PROTECTED_BRANCH.test(b) || BOT_BRANCH.test(b)) {
     return null;
   }
-  return `branch "${b}" does not follow orbit-<type>/<issue>-<topic> or orbit-<type>/<topic> (types: ${WORK_TYPES.join(', ')}; lowercase, hyphens). Rename it: git branch -m ${workBranchFor(b)}`;
+  return `branch "${b}" does not follow orbit-<type>/<issue>-<topic>, with a GitHub issue number (types: ${WORK_TYPES.join(', ')}; lowercase, hyphens). Rename it: git branch -m ${workBranchFor(b)}`;
 }
 // Release tags (ARCHITECTURE.md 13.5): v<grafana>+orbit.<n>, release candidates v<grafana>+orbit.<n>.rc.<m>.
 export const RELEASE_TAG = /^v(\d+\.\d+\.\d+)\+orbit\.(\d+)(?:\.rc\.(\d+))?$/;

@@ -1,6 +1,6 @@
 # Orbit data and migrations
 
-How Orbit stores its own data next to Grafana's, how its database migrations run, and how an upgrade or a downgrade stays safe. Every rule here was decided by the owner on 2026-12-16 during FEA-65 (#65, PR #108), unless another date is given. The general principles behind them are in `ARCHITECTURE.md`, section 4; the agent rules are in `.claude/rules/orbit-structure.md` ("Database migrations") and `.claude/rules/orbit-data.md`.
+How Orbit stores its own data next to Grafana's, how its database migrations run, and how an upgrade or a downgrade stays safe. Every rule here was decided by the owner on 2026-12-16 during FEA-65 (#65, PR #108), unless another date is given. The general principles behind them are in `ARCHITECTURE.md`, section 4; the agent rules are in `.claude/rules/orbit-data.md`, and if the two differ, those win.
 
 Status labels: **Built** means it is in PR #108 and tested on SQLite, MySQL and PostgreSQL. **Planned** means an issue exists and nothing is built yet. **Rule** means it is a rule for future work, with nothing to build.
 
@@ -95,7 +95,7 @@ Rules for Orbit:
 
 ## 9. Grafana updates
 
-- Before merging a Grafana update, read the diff of Grafana's migrator, `pkg/services/sqlstore/migrator` (`.claude/rules/orbit-update.md`).
+- Before merging a Grafana update, read the diff of Grafana's migrator, `pkg/services/sqlstore/migrator` (`RULES.md` of the `orbit-upstream-update` skill).
 - If the engine changed, change `engine.go` and its entry in `.orbit/contracts.json`; `TestIntegrationEngineContract` must stay green on all three databases.
 
 ## 10. Built and planned at a glance
