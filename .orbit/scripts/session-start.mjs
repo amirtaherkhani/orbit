@@ -22,7 +22,7 @@ if (PROTECTED_BRANCH.test(branch) || branch === 'HEAD') {
   lines.push(`${branch} is protected: do not commit here. Start work with: git switch -c orbit-<type>/<issue>-<topic> origin/orbit (feat, fix, seam, design, docs, update, release, ci, tooling)`);
 } else if (!WORK_BRANCH.test(branch)) {
   // Desktop worktrees and claude --worktree start on their own branch names (OPS-105).
-  lines.push(`Branch ${branch} has no orbit- prefix. Rename it before the first commit: git branch -m ${workBranchFor(branch)} (for example orbit-ci/91-govulncheck; orbit-<type>/<topic> without an issue).`);
+  lines.push(`Branch ${branch} has no orbit- prefix. Rename it before the first commit: git branch -m ${workBranchFor(branch)} (for example orbit-ci/91-govulncheck; <issue> is the task's GitHub issue number).`);
 }
 if (newest && seams.base && newest !== seams.base && git(['merge-base', '--is-ancestor', newest, 'HEAD'], root) === null) {
   lines.push(`Grafana tag ${newest} is newer than the base ${seams.base} and not merged yet. Tell the owner; use the orbit-upstream-update skill only when asked.`);
@@ -34,7 +34,7 @@ lines.push(...notes);
 const unpublished = unpublishedArtifacts(main, 'origin/orbit');
 if (unpublished.length) {
   const shown = unpublished.slice(0, 8).join(', ') + (unpublished.length > 8 ? ` and ${unpublished.length - 8} more` : '');
-  lines.push(`claude.ai is behind orbit for ${unpublished.length} artifact file(s): ${shown}. Before the first task, follow "Automatic sync" in the orbit-artifacts-sync skill.`);
+  lines.push(`claude.ai is behind orbit for ${unpublished.length} artifact file(s): ${shown}. Only the Design session syncs them ("Automatic sync" in the orbit-artifacts-sync skill). In any other session, tell the owner that it is due.`);
 }
 // Worktrees whose branch is gone on GitHub (auto-deleted after a merge) may be finished. Only a hint: the script checks for real.
 const gone = (git(['worktree', 'list', '--porcelain'], main) || '').split('\n\n').slice(1)

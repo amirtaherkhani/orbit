@@ -2,11 +2,13 @@
 // Claude Code PreToolUse hook (see .claude/settings.json). Enforces the Orbit rules for git and file edits.
 // deny  = the tool call is blocked and the reason is shown to the agent.
 // ask   = the owner must approve the call in the permission prompt.
-// Rules: .claude/rules/orbit-git.md and orbit-code.md. Tests: node .orbit/scripts/agent-guard.test.mjs
+// allow = no prompt either: only an auto-merge that meets every condition.
+// Rules: .claude/rules/orbit-git.md and orbit-structure.md. Tests: node .orbit/scripts/agent-guard.test.mjs
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { relative, isAbsolute, resolve, dirname, join } from 'node:path';
 import { existsSync } from 'node:fs';
+import { mergeProblem, parseMerge, MERGE_COMMAND } from './auto-merge.mjs';
 import { git, repoRoot, loadSeams, isOurs, isGuarded, isGrafanaAiFile, checkTitle, PROTECTED_BRANCH, WORK_BRANCH, WORK_TYPES, RELEASE_TAG, dockerTag, workBranchFor } from './lib.mjs';
 
 function out(decision, reason) {
@@ -95,11 +97,43 @@ function pullRequests(head, at) {
 // Split into simple commands; good enough for the patterns that matter here.
 const parts = cmd.split(/\n|&&|\|\||;|\|/).map((s) => s.trim()).filter(Boolean);
 const words = (s) => s.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+// VAR=value, env and command in front of a command don't change what it does.
+const bare = (s) => s.replace(/^\(+\s*/, '').replace(/^(?:(?:env|command)\s+|[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|[^\s"']*)\s+)+/, '');
+// The arguments of every `gh <sub>` in the command, also after $( or behind a quoted |. Quoted text is emptied first.
+const unquoted = cmd.replace(/'[^']*'/g, "''").replace(/"[^"$`]*"/g, '""');
+const ghCalls = (sub) => [
+  ...[...unquoted.matchAll(new RegExp(`(?:^|[\\n;&|(])\\s*(?:(?:env|command)\\s+|[A-Za-z_]\\w*=\\S*\\s+)*gh\\s+${sub}(?![\\w-])([^\\n;&|)]*)`, 'g'))].map((m) => words(m[1])),
+  ...parts.map(bare).filter((p) => new RegExp(`^gh\\s+${sub}(?![\\w-])`).test(p)).map((p) => words(p).slice(sub.split(' ').length + 1)),
+];
+
+// Merging is the owner's job, except for a pull request that meets every condition of the auto-merge exception.
+if (ghCalls('pr\\s+merge').length) {
+  const merge = parts.length === 1 ? parseMerge(words(parts[0])) : null;
+  const problem = merge ? mergeProblem(merge, cwd) : `an auto-merge is one command on its own: ${MERGE_COMMAND}.`;
+  if (problem) {
+    deny(`merging a pull request is the owner's job, and the auto-merge exception does not cover this one: ${problem} Report that the PR is ready and stop.`);
+  }
+  out('allow', `Orbit rule: #${merge.number} meets every condition of the auto-merge exception.`);
+}
+
+// A write to the GitHub API: any method but GET or HEAD. Fields or a body without a method make gh send a POST.
+function writesToApi(args) {
+  const clean = args.map((a) => a.replace(/^["']|["']$/g, ''));
+  const at = clean.findIndex((a) => /^(-X|--method)/.test(a));
+  if (at >= 0) {
+    const method = clean[at].replace(/^(-X|--method)=?/, '') || clean[at + 1] || '';
+    return !/^(GET|HEAD)$/i.test(method.replace(/^["']|["']$/g, ''));
+  }
+  return clean.some((a) => /^(-[fF]|--(raw-)?field|--input)/.test(a)) && !(clean[0] === 'graphql' && !/mutation|--input|=@/.test(cmd));
+}
+if (ghCalls('api').some(writesToApi)) {
+  ask('a write call to the GitHub API needs the owner\'s approval.');
+}
 
 // Follow `cd`/`pushd` inside the command, so `cd .orbit/design && … > project/x` is judged from .orbit/design.
 let dir = cwd;
 for (const raw of parts) {
-  const p = raw.replace(/^\(+\s*/, '');
+  const p = bare(raw);
   const w = words(p);
   const cd = p.match(/^(?:cd|pushd)\s+("[^"]*"|'[^']*'|[^\s)]+)/);
   if (cd) {
@@ -126,9 +160,6 @@ for (const raw of parts) {
     ask(`"${p}" installs software or changes dependencies. The owner must approve it; for design tools, show the commands printed by "sh .orbit/design/tools/py --check" instead.`);
   }
   if (w[0] === 'gh') {
-    if (w[1] === 'pr' && w[2] === 'merge') {
-      deny('merging a pull request is the owner\'s job. Report that the PR is ready and stop.');
-    }
     if (w[1] === 'pr' && w[2] === 'create') {
       // Owner's decision (2026-11-21): a pull request into orbit or hotfix/* with a valid title opens without asking.
       const val = (names) => {
@@ -148,9 +179,6 @@ for (const raw of parts) {
     const readOnly = ['list', 'view', 'status', 'diff', 'checks'];
     if ((w[1] === 'release' || w[1] === 'repo' || ['secret', 'variable', 'ruleset', 'workflow'].includes(w[1])) && !readOnly.includes(w[2]) && w[2] !== 'clone') {
       ask('this changes repository settings, releases or CI. The owner must approve it.');
-    }
-    if (w[1] === 'api' && /-X\s*(POST|PUT|PATCH|DELETE)|--method\s+(POST|PUT|PATCH|DELETE)/i.test(p)) {
-      ask('a write call to the GitHub API needs the owner\'s approval.');
     }
     continue;
   }
@@ -201,7 +229,7 @@ for (const raw of parts) {
     // OPS-105: a branch on origin without the orbit- prefix is renamed first, so Orbit's branches stay apart from Grafana's.
     const unnamed = targets.find((t) => !t.startsWith('refs/tags/') && !WORK_BRANCH.test(t));
     if (unnamed) {
-      deny(`branch "${unnamed}" does not follow orbit-<type>/<issue>-<topic> (types: ${WORK_TYPES.join(', ')}; lowercase, hyphens). Rename it before pushing: git branch -m ${unnamed === branch ? '' : `${unnamed} `}${workBranchFor(unnamed)}`);
+      deny(`branch "${unnamed}" does not follow orbit-<type>/<issue>-<topic>, with a GitHub issue number (types: ${WORK_TYPES.join(', ')}; lowercase, hyphens). Rename it before pushing: git branch -m ${unnamed === branch ? '' : `${unnamed} `}${workBranchFor(unnamed)}`);
     }
     if (targets.some((t) => t.startsWith('refs/tags/'))) {
       ask(`push of ${targets.join(', ')}: not a release tag or work branch, so the owner decides.`);
@@ -223,7 +251,7 @@ for (const raw of parts) {
       deny(`you are on ${branch || 'a detached HEAD'}. Never commit there. Create a work branch first: git switch -c orbit-<type>/<issue>-<topic> origin/orbit (types: ${WORK_TYPES.join(', ')}).`);
     }
     if (!WORK_BRANCH.test(branch)) {
-      deny(`branch "${branch}" does not follow orbit-<type>/<issue>-<topic>, or orbit-<type>/<topic> without an issue (types: ${WORK_TYPES.join(', ')}; lowercase, hyphens). Rename it, then commit: git branch -m ${workBranchFor(branch)}`);
+      deny(`branch "${branch}" does not follow orbit-<type>/<issue>-<topic>, with a GitHub issue number (types: ${WORK_TYPES.join(', ')}; lowercase, hyphens). Rename it, then commit: git branch -m ${workBranchFor(branch)}`);
     }
     const m = p.match(/(?:-m|--message)(?:=|\s+)("([^"]*)"|'([^']*)')/);
     if (m && !rest.includes('--amend')) {
@@ -237,13 +265,16 @@ for (const raw of parts) {
     }
   }
   if (sub === 'merge' && onProtected) {
-    deny(`merging into ${branch} happens only through a pull request that the owner merges. Do the merge on a work branch such as orbit-update/v13.3.2.`);
+    deny(`merging into ${branch} happens only through a pull request that the owner merges. Do the merge on a work branch such as orbit-update/111-v13.4.1.`);
   }
   if (sub === 'rebase' || (sub === 'commit' && rest.includes('--amend'))) {
     const pushed = branch && git(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${branch}`], cwd);
     if (pushed) {
       deny(`${branch} is already pushed. Rebasing or amending it would need a force push. Add a new commit instead.`);
     }
+  }
+  if (sub === 'worktree' && rest[0] === 'remove') {
+    ask('removing a worktree is the owner\'s decision. Show what "node .orbit/scripts/clean-worktrees.mjs" lists as safe first.');
   }
   if (sub === 'tag' && rest.some((x) => x === '-d' || x === '--delete' || x === '-f')) {
     deny('deleting or moving tags is not allowed. Release tags are permanent.');
