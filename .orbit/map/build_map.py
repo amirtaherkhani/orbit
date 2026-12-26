@@ -538,7 +538,7 @@ GUARDS = [
 # ------------------------------------------------------------------ status
 DECIDED = [
  ("OD1", "Kill switch: a build-time default plus a local override"),
- ("OD5", "Top bar: app-wide tools before Add, page tools in the breadcrumb row. Grafana's assistant: page tabs stay off, because they are experimental in Grafana, with their place kept below the breadcrumb row; the chat opens on the right only; the dock stays centred in the page area beside it; the Assistant is a main section of the dock and its menu, like Alerting, with or without sub pages"),
+ ("OD5", "Top bar: app-wide tools before Add, page tools in the breadcrumb row. Grafana's assistant: page tabs stay off, because they are experimental in Grafana, with their place kept below the breadcrumb row; the chat opens on the right only; the dock stays centred in the page area beside it; the Assistant is a main section of the dock and its menu, like Alerting, with or without sub pages, and keeps the name Assistant"),
  ("OD6", "Header: top bar 64px plus breadcrumb row 48px, 112px in total"),
  ("OD7", "The shell reserves the room for the dock once; pages keep Grafana's own padding"),
  ("OD23", "Lifecycle state in our own table, <code>orbit_app_lifecycle</code>, in the isolated module <code>pkg/orbit</code>"),
@@ -555,7 +555,6 @@ DECIDED = [
 ]
 OPEN = [
  ("OD4", "Version slicing (section 16)", "now"),
- ("OD5, open points", "Five differences between the assistant boards and Grafana: the Workspace button beside Chat, investigations (Cloud only), the mode selector, the home and Settings pages, and the state Assistant not configured", "v0.2"),
  ("OD8", "Per-bookmark details: userstorage (proposal accepted in review) or Preferences", "v0.3"),
  ("OD9, OD13", "App rules from board S13 (icon, accent contrast) and which Grafana sections form which built-in app", "v0.4"),
  ("OD16", "Which roles may take which lifecycle action", "v0.4"),
@@ -669,7 +668,7 @@ BODY = f"""
 
 <section id="status"><h2>Where things stand</h2>
 <p>The design canvas has 62 boards. The architecture is read against Grafana v13.4.0, but no design board is built in the app yet: the running app shows an empty Orbit frame, so UI choices are judged on the canvas. Open decisions wait for the version that needs them.</p>
-<p>Orbit has its own look, but keeps Grafana's UX, base behaviour and components, and Grafana's backend and API standards. The boards for Grafana's assistant (S24, S25, S26, C28) are in review, PR #177. They follow Grafana's Assistant in the message box, the chat header, the conversation list, the canvas and the Chat icon.</p>
+<p>Orbit has its own look, but keeps Grafana's UX, base behaviour and components, and Grafana's backend and API standards. The boards for Grafana's assistant (S24, S25, S26, C28) are in review, PR #177. They follow Grafana's Assistant in the message box, the chat header, the conversation list, the canvas and the Chat icon. Five differences are to be fixed there: the Workspace button beside Chat, investigations (Cloud only), the mode selector, the home and Settings pages, and the state Assistant not configured.</p>
 <div class="two">
  <div><h3>Decided</h3>
   <table class="tbl dec"><thead><tr><th>ID</th><th>Decision</th></tr></thead><tbody>
