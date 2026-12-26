@@ -21,7 +21,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 
 | Kind | IDs | Where |
 | --- | --- | --- |
-| Design boards | `R01`-`R12` reference, `C01`-`C28` components (`C24`, `C25`, `C27` reserved), `S01`-`S29` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
+| Design boards | `R01`-`R14` reference, `C01`-`C28` components (`C24`, `C25`, `C27` reserved), `S01`-`S29` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
 | Seams | `SM01`-`SM15` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
 | Open decisions | `OD1`-`OD40` (some withdrawn) | section 20 |
@@ -477,7 +477,7 @@ public/app/orbit/
   scripts/                  agent-guard.mjs (Claude Code hook) and its test, session-start.mjs,
                             check-seams.mjs, check-boundaries.mjs, check-namespace.mjs, check-title.mjs
   docs/                     ARCHITECTURE.md (this file), HANDOFF.md, INIT-PROMPT.md, GITHUB-SETUP.md
-  design/                   project/ (70 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
+  design/                   project/ (72 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
   map/                      architecture map builder and page
   published/                exact copies of the live claude.ai artifacts; artifacts.json indexes them
 .claude/rules/orbit-*.md     rules every agent session loads; .claude/skills/orbit-*/ procedures; .claude/settings.json hooks
@@ -687,7 +687,7 @@ The P01-P07 templates in `orbit/pages/` are compositions over the upstream `Page
 
 ### 10.8 Apps, manage and the checks list (design revision 3; lifecycle 2026-11-16)
 
-The design added two routes and one behaviour after the first version of this document (boards S15, S16 and the R10 anatomy, read on the canvas).
+The design added two routes and one behaviour after the first version of this document (boards S15, S16 and the anatomy now on R14, read on the canvas).
 
 **Cards.** On `AppsView` and `DockPagesView` cards, one icon-only toggle at the top right replaces the status badge and the Bookmark / Remove bookmark or Add button, and acts at once (`CardToggle`, `aria-pressed`). Pages: filled bookmark = bookmarked, outline = available. App cards do not use this toggle: an app card has a lifecycle status icon at the top right, which is not a button, and the buttons for its status below the meta row (section 10.9; owner, 2026-11-15 and 2026-11-16). The meta row ("In dock", "In the menu" status icons) sits at the bottom of every card. The selected-card footer ("Selected", "Review on the right") is removed.
 
@@ -876,7 +876,7 @@ Every button sits in one of these zones. Positions follow Grafana v13.3.0; zones
 | 4. Card or step footer, left | The card or step action first, other buttons after it, status text on the right. | S12 cards, S16, S18, P07 | Design rule |
 | 5. Inline, next to a field | One secondary button for that field (Test connection, Add a team or user). | S16, P07 | Grafana forms |
 | 6. Right info panel | Information and a links box only. No state actions; those are in zone 1. | S12, S15, S16, S18, P07 | `PluginDetailsPanel.tsx` |
-| 7. Drawer or task panel | Close (×) at the top right. Footer left aligned: primary first, Cancel or Edit, then Reset or Remove after a gap. | S11, R10, P07 | `Drawer.tsx`, `SaveDashboardForm.tsx` |
+| 7. Drawer or task panel | Close (×) at the top right. Footer left aligned: primary first, Cancel or Edit, then Reset or Remove after a gap. | S11, R14, P07 | `Drawer.tsx`, `SaveDashboardForm.tsx` |
 | 8. Form end | Save row after the fields, left aligned, primary first. Not sticky. | P05 | `OrgProfile.tsx`, `SharedPreferences.tsx` |
 | 9. Table row | Icon buttons at the end of the row. | P06 | Grafana tables |
 | 10. Empty and error states | Centred, one button. | P02 | `EmptyState` |
@@ -896,7 +896,7 @@ Every button sits in one of these zones. Positions follow Grafana v13.3.0; zones
 - S15: header has Uninstall, Disable, Open setup, Plugin settings and Open app, in that order. The right panel is information only and ends with "Who can act".
 - S16 and S18: header has Uninstall and Plugin settings. Disable and Open app appear only after Enable. Step actions stay in the step cards.
 - S12: "Check for updates" is in the page header; the preview panel is information only, like every info panel; app actions are on the cards.
-- S11 and R10: drawer footers, primary first.
+- S11 and R14: drawer footers, primary first.
 - P03 shows the header order, P04 puts dashboard actions at the right end of the breadcrumb row, P05 puts the save row at the end of the form, P06 names the row actions, P07 is new.
 
 ### 10.12 Icons (decided 2026-11-17)
@@ -1872,6 +1872,7 @@ Source: the design canvas (36 boards: R01-R11, S01-S21 without S05, S09 and S17,
 | R08 | MenuSheet anatomy | `shell/menu-sheet/` | v0.3 | title |
 | R09 | Overlays: MenuSheet, AppSwitcher, UserMenu, AddMenu | `shell/menu-sheet`, `app-switcher`, `user-menu`, `add-menu` | v0.3-v0.4 | title |
 | R10 | AppsView and DockPagesView | `apps/AppsView`, `apps/DockPagesView`, `apps/CardToggle`, `apps/check/` | v0.4 | read |
+| R14 | Apps and bookmarks: anatomy, rules, bookmark details (second part of R10) | same as R10 | v0.4 | read |
 | R11 | AppBreadcrumb: component (states, anatomy, rules; replaces S09) | `shell/AppBreadcrumb.tsx` | v0.2 | read |
 | S01 | Home: AppShell + Grafana home sample | `shell/AppShell` only; the body is stock Grafana and is not built (section 9.3) | v0.2 | title |
 | S02 | MenuSheet: open, section without sub pages | `shell/menu-sheet/` | v0.3 | title |

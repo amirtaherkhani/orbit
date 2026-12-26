@@ -103,7 +103,7 @@ Z=[('1. Page header, top right','Page and object actions, right aligned, gap 8: 
  ('4. Card or step footer, left','The card or step action first, other buttons after it, status text on the right.','S12 cards, S16, S18, P07','Design rule',C_),
  ('5. Inline, next to a field','One secondary button for that field (Test connection, Add a team or user).','S16, P07','Grafana forms',G_),
  ('6. Right info panel','Information and a links box only (documentation, repository). No state actions; those are in zone 1.','S12, S15, S16, S18, P07','<code>PluginDetailsPanel.tsx</code>',G_),
- ('7. Drawer or task panel','Close (×) at the top right. Footer left aligned: primary first, Cancel or Edit, then Reset or Remove after a gap.','S11, R10, P07','<code>Drawer.tsx</code>, <code>SaveDashboardForm.tsx</code>',G_),
+ ('7. Drawer or task panel','Close (×) at the top right. Footer left aligned: primary first, Cancel or Edit, then Reset or Remove after a gap.','S11, R14, P07','<code>Drawer.tsx</code>, <code>SaveDashboardForm.tsx</code>',G_),
  ('8. Form end','Save row after the fields, left aligned, primary first. Not sticky.','P05','<code>OrgProfile.tsx</code>, <code>SharedPreferences.tsx</code>',G_),
  ('9. Table row','Icon buttons at the end of the row.','P06','Grafana tables',G_),
  ('10. Empty and error states','Centred, one button.','P02','<code>EmptyState</code>',G_),

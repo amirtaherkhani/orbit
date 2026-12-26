@@ -10,7 +10,7 @@ PAGES=[('overview','1 · Overview and docs'),('foundations','2 · Foundations'),
 ROWS={
  'overview':[('Start here: what changes, what is new, scope and naming (R01–R03; R03 explains every ID and tag)',['R01','R02','R03'])],
  'foundations':[('Tokens and foundations (R04, R05)',['R04','R05'])],
- 'components':[('Specs: the component catalog (R12), then the shell, breadcrumb, dock, MenuSheet, overlays and apps specs (R06–R11)',['R12','R06','R11','R07','R08','R09','R10']),
+ 'components':[('Specs: the component catalog (R12, R13), then the shell, breadcrumb, dock, MenuSheet, overlays and apps specs (R06–R11, R14)',['R12','R06','R11','R07','R08','R09','R10','R14','R13']),
                ('Shell components: Dock, TopBar, UserMenu, AddMenu, AppSwitcher, MenuSheet, DockBookmarkAdd, AppShell, AppBreadcrumb, PageHeader (C01–C07, C21–C23)',['C01','C02','C03','C04','C05','C06','C07','C21','C22','C23']),
                ('Bookmarks components: DockPagesView and its parts (C08–C11)',['C08','C09','C10','C11']),
                ('Apps and lifecycle components: AppsView, AppManageView, AppLifecycleView and their parts (C12–C20)',['C12','C13','C14','C15','C16','C17','C18','C19','C20'])],
