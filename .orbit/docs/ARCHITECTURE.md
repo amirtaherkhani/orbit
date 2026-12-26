@@ -1820,7 +1820,7 @@ When a decision is settled, record it clearly. No filler: extra text makes agent
 - **Implementation and tests:** Grafana has no such behaviour, so it needs its own tests: wide and narrow, the menu opens, keyboard and screen-reader use, hidden levels navigate. After each Grafana update, check that the trail still arrives in the same shape (`.claude/rules/orbit-update.md`, `contracts.json`).
 - **Open points:** None.
 
-### OD37 · Dock and app switcher limits (R07, R10; #127) · needed by v0.3
+### OD37 · Dock and app switcher limits (R07, R14; #127) · needed by v0.3
 
 - **Decision:** **Open**. To decide: bookmarks per app (6 is a proposal, section 10), apps shown in the switcher, dock overflow below desktop width. Options: fixed caps; or scrolling past a cap. Recommended: check Grafana's own navigation first.
 - **Reason:** None.
@@ -1888,7 +1888,7 @@ Source: the design canvas (36 boards: R01-R11, S01-S21 without S05, S09 and S17,
 | S14 | MenuSheet: app dropdown open | `shell/menu-sheet/`, `app-switcher/` | v0.4 | title |
 | S15 | AppManageView: manage app (status and health, pages, access, data sources, health; disable, uninstall) | `apps/AppManageView`, `apps/check/`, `apps/lifecycle/` | v0.4 | read |
 | S16 | AppLifecycleView: setup, validate, enable, migrate | `apps/AppLifecycleView`, `apps/lifecycle/`, `apps/check/` | v0.4; gates after OD23 | read |
-| S17 | Removed 2026-11-16: it showed the same app switcher as S06. The "Apps" row is drawn on S06 and specified on R09 and R10 | - | - | - |
+| S17 | Removed 2026-11-16: it showed the same app switcher as S06. The "Apps" row is drawn on S06 and specified on R09 and R14 | - | - | - |
 | S18 | AppLifecycleView: initialize and review | `apps/AppLifecycleView`, `apps/lifecycle/`, `apps/check/` | v0.4; gates after OD23 | read |
 | S21 | AppLifecycleView: after an update (needs an admin; maintenance mode) | `apps/AppLifecycleView`, `apps/lifecycle/` (version compare), `apps/check/` | v0.4; gates after OD23 | read |
 | S19 | MenuSheet: pages of the selected app (page bookmark in the header, sub page tiles) | `shell/menu-sheet/` (app rail, sub page tiles, page bookmark toggle), `shell/dock/` (app button) | v0.2 (with the sheet) | read |
