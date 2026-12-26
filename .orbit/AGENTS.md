@@ -14,7 +14,7 @@ Grafana's branches: never delete or change them on GitHub, not even the copies i
 | `map/` | Source of the architecture map | `sh design/tools/py map/build_map.py` |
 | `published/`, `artifacts.json` | Exact copies of what is live on claude.ai | Only after publishing |
 | `scripts/` | Guard hook and CI checks | Owner approves every change; run `node scripts/agent-guard.test.mjs` |
-| `contracts.json` | What Orbit relies on in Grafana, checked by `scripts/check-grafana.mjs` | Together with the code or docs that rely on it (`.claude/rules/orbit-update.md`) |
+| `contracts.json` | What Orbit relies on in Grafana, checked by `scripts/check-grafana.mjs` | Together with the code or docs that rely on it (`.claude/skills/orbit-upstream-update/RULES.md`) |
 | `seams.json` | Allowed edits to Grafana files | Owner approves (`orbit-seam-change`) |
 | `VERSION`, `CHANGELOG.md`, `COMPAT.md` | Orbit API version and release history | `orbit-release` and one changelog line per PR |
 

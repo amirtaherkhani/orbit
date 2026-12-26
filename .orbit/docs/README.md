@@ -1,19 +1,19 @@
 # Orbit: design boards and architecture
 
-Design and architecture work for a custom UI layered on **Grafana v13.3.1** (checked against v13.3.0; cited files compared with v13.3.1): a shell with a dock, apps (Monitoring, Management, Maintenance, Quality, Energy), pages, sub pages and tabs, and page bookmarks.
+Design and architecture work for a custom UI layered on **Grafana v13.4.0** (`base` in `.orbit/seams.json`): a shell with a dock, apps (Monitoring, Management, Maintenance, Quality, Energy), pages, sub pages and tabs, and page bookmarks.
 
-**Status:** design and research done for this phase; repository rules, hooks and CI in place. No product code has been written, type-checked or tested (see `ARCHITECTURE.md`, status block). Start with `HANDOFF.md`.
+**Status:** see `HANDOFF.md`, and start there.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `.orbit/design/project/` | The design canvas: `canvas.json` (board positions, row titles, order) and 36 board files (`*.dc.html`; R01-R11, S01-S21 without S05, S09 and S17, P01-P07). Same files as the live claude.ai artifact (`.orbit/published/`, `.orbit/artifacts.json`). |
+| `.orbit/design/project/` | The design canvas: `canvas.json` (board positions, row titles, order) and one `*.dc.html` file per board. The board IDs in use: `.claude/rules/orbit-structure.md`. Same files as the live claude.ai artifact (`.orbit/published/`, `.orbit/artifacts.json`). |
 | `.orbit/docs/ARCHITECTURE.md` | Overlay architecture, upstream sync, apps model, seams, risks, open decisions (OD1 onwards), revision notes, and a traceability table from boards to modules (section 21). |
 | `.orbit/docs/MIGRATIONS.md` | Orbit's data and database migrations: how they run, the rules, the migration lock with many replicas, upgrades and downgrades, built versus planned. |
 | `.orbit/docs/FEATURES.md` | How to switch Grafana's Assistant features and the new admin side panel on or off. |
 | `.orbit/docs/TASKS.md` | Task IDs, issues and statuses explained. |
-| `.orbit/design/tools/` | The build chain for the generated boards (`build_all.sh`) and its helpers; base files in `.orbit/design/pre_lifecycle/`. One-off scripts in `tools/oneoff/`: do not run. |
+| `.orbit/design/tools/` | The build chain for the generated boards (`build_all.sh`) and its helpers; base files in `.orbit/design/pre_lifecycle/`. |
 | `.orbit/map/` | The architecture map builder (`build_map.py`). |
 | `.orbit/scripts/`, `.claude/`, `.github/workflows/orbit-*` | Guards, agent rules and skills, hooks, CI. See `.claude/rules/orbit-git.md`. |
 
@@ -50,8 +50,8 @@ How to use it: `ARCHITECTURE.md`, section 4.1. Icons: section 10.12. Button posi
 
 ## Names and versions (decided 2026-11-17)
 
-- **Namespace `orbit`:** everything the fork adds uses this one name: `.orbit/`, `public/app/orbit/`, `pkg/orbit/`, branches `orbit/<grafana version>` (one per Grafana release, e.g. `orbit/13.3.1`), `grafana.ini` sections `[orbit]` and `[orbit.apps]`, tables `orbit_*`, API `/api/orbit/…`, skills `.claude/skills/orbit-*`. Checked: no Grafana path or setting uses it.
-- **Versions:** Grafana's version stays upstream (`13.3.1`). Fork releases are `v13.3.1+orbit.<n>` (git) and `13.3.1-orbit.<n>` (Docker); release candidates `v13.3.1+orbit.<n>.rc.<m>`. The Orbit API version is a separate SemVer in `.orbit/VERSION` (0.1.0 until v1).
+- **Namespace `orbit`:** everything the fork adds uses this one name: `.orbit/`, `public/app/orbit/`, `pkg/orbit/`, the branch `orbit` and work branches `orbit-<type>/<issue>-<topic>`, `grafana.ini` sections `[orbit]` and `[orbit.apps]`, tables `orbit_*`, API `/apis/apps.orbit-lab.dev/…` (planned, #121; today only `GET /api/orbit`), skills `.claude/skills/orbit-*`. Checked: no Grafana path or setting uses it.
+- **Versions:** Grafana's version stays upstream. Formats of Orbit's releases: `.claude/rules/orbit-git.md`, Tags and releases. The Orbit API version is a separate SemVer in `.orbit/VERSION` (0.1.0 until v1).
 - **AI files:** Grafana's `CLAUDE.md`, `AGENTS.md`, skills and `.gitignore` are never edited; ours sit in our own folders.
 - Details: `ARCHITECTURE.md`, sections 13.4-13.6.
 
@@ -71,7 +71,7 @@ How to use it: `ARCHITECTURE.md`, section 4.1. Icons: section 10.12. Button posi
 - `lc_r12.py` applies the button zones and the `PageTreeRow` component; `tpl_build.py` builds the page templates P03-P07 and the button zone table on P01; `lc_fit.py` fits every board's height and keeps an 80px gap between canvas rows. The live canvas hides everything below 8000px, so `lc_fit.py` stops the build and names any board that is taller: split or shorten it. Check of that limit: `sh .orbit/design/tools/py .orbit/design/tools/lc_fit_test.py`. The live canvas also loads the Inter font, which makes a text board 1 to 3% taller than `lc_fit.py` measures, so leave room below the limit.
 - `ARCHITECTURE.md` is edited directly. The retired builders were not moved into the repository: they would undo later decisions.
 - The scripts find their folders from their own location (`ROOT` at the top of each), so run them from anywhere inside the repository. Run `build_all.sh` twice: the second run must change nothing.
-- **Click test (`tools/canvas_test/run.mjs`, Node, OPS-134):** loads a board headless in jsdom with the Design type's runtime and presses real buttons. `sweep <board>` lists the controls on the first screen that work, the ones that do nothing, and runtime errors; it only reports. `flow <board> <file.json>` runs named paths (clicks and `start`/`changed` checks) and exits 1 when one breaks; `flows/prototype.json` holds the DES-131 paths (the logo brings back Home). Boards come from `.orbit/published/design/project/` unless `--dir` says otherwise. The runtime is never in the repository (owner's decision, 2026-12-17): a Claude session reads `artifact-type/dc-runtime.js` from the canvas artifact and saves it outside the repository, by default `~/.cache/orbit/dc-runtime.js` (`--runtime` or `$ORBIT_DC_RUNTIME` for another place). Install jsdom once with `npm ci --prefix .orbit/design/tools/canvas_test`. There is no CI job, because CI has no runtime: the Design session runs `flow Prototype.dc.html` on the Mac mini for every design pull request, posts the result as a pull request comment, and keeps the pull request a draft until it shows `0 ✘` (OPS-147; naming in `orbit-structure.md`, "Test reports"). It checks wiring, not looks: it does not replace the owner's look check in a real browser.
+- **Click test (`tools/canvas_test/run.mjs`, Node, OPS-134):** loads a board headless in jsdom with the Design type's runtime and presses real buttons. `sweep <board>` lists the controls on the first screen that work, the ones that do nothing, and runtime errors; it only reports. `flow <board> <file.json>` runs named paths (clicks and `start`/`changed` checks) and exits 1 when one breaks; `flows/prototype.json` holds the DES-131 paths (the logo brings back Home). Boards come from `.orbit/published/design/project/` unless `--dir` says otherwise. The runtime is never in the repository (owner's decision, 2026-12-17): a Claude session reads `artifact-type/dc-runtime.js` from the canvas artifact and saves it outside the repository, by default `~/.cache/orbit/dc-runtime.js` (`--runtime` or `$ORBIT_DC_RUNTIME` for another place). Install jsdom once with `npm ci --prefix .orbit/design/tools/canvas_test`. There is no CI job, because CI has no runtime: the Design session runs `flow Prototype.dc.html` on the owner's computer for every design pull request, posts the result as a pull request comment, and keeps the pull request a draft until it shows `0 ✘` (OPS-147; naming in `orbit-structure.md`, "Test reports"). It checks wiring, not looks: it does not replace the owner's look check in a real browser.
 
 ## Not included
 

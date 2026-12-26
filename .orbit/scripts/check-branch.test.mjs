@@ -6,18 +6,23 @@ import { checkBranch, workBranchFor } from './lib.mjs';
 const cases = [
   // [branch, passes, rename hint]
   ['orbit-ci/91-govulncheck', true],
-  ['orbit-update/v13.4.1', true],
-  ['orbit-release/v13.3.1-orbit.1', true],
+  ['orbit-update/111-v13.4.1', true],
+  ['orbit-release/112-v13.3.1-orbit.1', true],
   ['orbit-tooling/105-branch-prefix', true],
+  ['orbit-design/sync-2026-12-26', true], // the automatic design sync has no task
   ['hotfix/13.3.1', true], // a hotfix branch into orbit
   ['dependabot/npm_and_yarn/left-pad-1.3.0', true],
   ['renovate/react-19.x', true],
-  ['feat/dock-bookmarks', false, 'orbit-feat/dock-bookmarks'],
-  ['update/v13.4.1', false, 'orbit-update/v13.4.1'],
+  ['orbit-docs/readme', false, 'orbit-docs/<issue>-readme'],
+  ['orbit-update/v13.4.1', false, 'orbit-update/<issue>-v13.4.1'],
+  ['orbit-fix/sync-2026-12-26', false, 'orbit-fix/<issue>-sync-2026-12-26'],
+  ['orbit-feat/59-', false, 'orbit-feat/<issue>-59-'],
+  ['feat/dock-bookmarks', false, 'orbit-feat/<issue>-dock-bookmarks'],
+  ['feat/59-dock-bookmarks', false, 'orbit-feat/59-dock-bookmarks'],
   ['claude/quiet-river', false, 'orbit-<type>/<issue>-<topic>'],
   ['worktree-quiet-river', false, 'orbit-<type>/<issue>-<topic>'],
   ['orbit-misc/x', false, 'orbit-<type>/<issue>-<topic>'],
-  ['orbit-feat/Dock Bar', false, 'orbit-feat/dock-bar'],
+  ['orbit-feat/Dock Bar', false, 'orbit-feat/<issue>-dock-bar'],
   ['orbit-feat/', false, 'orbit-<type>/<issue>-<topic>'],
   ['', false, 'orbit-<type>/<issue>-<topic>'],
 ];

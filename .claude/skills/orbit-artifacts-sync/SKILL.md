@@ -24,7 +24,7 @@ The design tools are Python and always run through this launcher; never activate
 
 ## Where to run it
 
-Claude Code in a Terminal session, signed in with `/login` to the owner's claude.ai account. There the `Artifact` tool reads and republishes both artifacts (checked 2026-11-19, Claude Code 2.1.327). The desktop app does the same with its `claude-artifacts` tools (checked 2026-12-10); the agent view does not offer it. The owner does not switch to a claude.ai chat for this.
+The `Design` session or a sub-session of it, signed in to the owner's claude.ai account, with a tool that reads and publishes artifacts: `Artifact` in a Terminal session, `claude-artifacts` in the desktop app. The owner does not switch to a claude.ai chat for this.
 
 - Map: one file, `index.html`. Before republishing, read the whole live page once.
 - Canvas: made from the Design type. Only the `project/` files are ours; the type's files (`SKILL.md`, `index.html`, `artifact-type/*`) cannot be changed. Read the type's `SKILL.md` once before the first change in a session. Publish only the changed `project/` files.
@@ -58,7 +58,7 @@ The owner, 2026-12-26: when anything changes in a design artifact, check the doc
 
 ## Change a board or the map (owner's decision, 2026-11-19: review on the live canvas before implementation)
 
-1. Work branch `orbit-design/<topic>`.
+1. Work branch `orbit-design/<issue>-<topic>`.
 2. Edit the builder in `.orbit/design/tools/` (boards start from `.orbit/design/pre_lifecycle/`), never only the output: the next build would overwrite a hand edit.
 3. Build twice; the second build must change nothing. Render and look: `sh tools/py tools/shot.py <Board>.dc.html` from `.orbit/design/`; the map: `sh .orbit/design/tools/py .orbit/map/shot_map.py`.
 4. Check the live version against `.orbit/artifacts.json` (`list_files`, sha256). Different means changes on claude.ai: bring them back first (below).
@@ -72,22 +72,29 @@ The owner, 2026-12-26: when anything changes in a design artifact, check the doc
 
 At session start, `session-start.mjs` compares the files merged into `orbit` with `.orbit/published/` and says when claude.ai is behind. For those files only, publish without asking: the merge was the approval. Files on an unmerged branch still need the review above.
 
+Only the `Design` session syncs, so that two sessions never publish at once. Any other session, and a Design session without a tool that publishes artifacts, tells the owner in one line that the sync is due and goes on with its task.
+
 1. An open pull request from an `orbit-design/sync-*` branch that covers the files means another session did this: stop.
-2. Start `orbit-design/sync-<date>` from `origin/orbit`.
+2. Start `orbit-design/sync-<date>` from `origin/orbit`. It is the one branch name without an issue number, because a sync has no task.
 3. Read the live files. If a file to publish differs from both `.orbit/published/` and `origin/orbit`, or any other live file differs from `.orbit/published/`, the owner changed it on claude.ai: publish nothing and ask the owner.
 4. Read the files in full, then publish the ones that differ from live, with the version just read as the base version. Files that already match need no publish.
 5. Copy the published files into `.orbit/published/`, update `.orbit/artifacts.json` (version, date, sha256), do the docs check (above), commit, run the checks, push and open the pull request as a draft. Tell the owner in one line.
-6. Click test it on the Mac mini, as every design pull request (below), with `--dir .orbit/published/design/project`.
+6. Click test it, as every design pull request (below), with `--dir .orbit/published/design/project`.
 
 ## Click test on every design pull request (OPS-147)
 
-The Design runtime never leaves the Mac mini (owner, 2026-12-17), so CI cannot run the click test: the Design session on the Mac mini does, for every design pull request, the review kind above and the sync kind alike.
+The Design runtime never leaves the owner's computer (owner, 2026-12-17), so CI cannot run the click test: the Design session there does, for every design pull request, the review kind above and the sync kind alike.
 
 1. Run `flow Prototype.dc.html .orbit/design/tools/canvas_test/flows/prototype.json --dir <folder>` on the folder the pull request changes (`.orbit/design/project` or `.orbit/published/design/project`); for a board change, also `sweep` each changed board.
 2. Save the report and post one pull request comment, named as `orbit-structure.md` ("Test reports") says, with the result line, the commit SHA and the runtime's sha256 (`shasum -a 256 ~/.cache/orbit/dc-runtime.js`); for a board change, the sweep lists too.
 3. The pull request stays a draft until the comment for its latest commit shows `0 ✘`. A new push needs a new run and comment.
+4. After `origin/orbit` is merged into the branch (`orbit-git.md`, Push and pull requests), the test runs again only when that update brought in a design or code change, backend or frontend (owner, 2026-12-26). Compare with the commit that was tested:
 
-If this session has no tool that publishes artifacts, tell the owner in one line and go on with their task.
+   ```bash
+   git diff --name-only <tested commit> HEAD -- .orbit/design .orbit/map .orbit/published apps packages pkg public
+   ```
+
+   Files listed: run it again. Nothing listed: the last result still counts, so post one line that says so and names the new commit.
 
 ## Bring back changes made on claude.ai
 
