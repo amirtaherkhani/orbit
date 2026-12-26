@@ -827,7 +827,9 @@
     "AssistantTabs.dc.html",
     "AssistantHome.dc.html",
     "AssistantSettings.dc.html",
-    "AssistantSetup.dc.html"
+    "AssistantSetup.dc.html",
+    "RefApps2.dc.html",
+    "RefComponents2.dc.html"
   ],
   "pages": [
     {

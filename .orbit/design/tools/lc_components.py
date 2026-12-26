@@ -64,6 +64,7 @@ for f,pairs in {'RefChanges':[('<td>S11 · DockPagesView, R10</td>','<td>S11 · 
 cj=json.load(open(P+'canvas.json'))
 for f,title,x,h in [('RefApps2.dc.html',T14,10640,4620),('RefComponents2.dc.html',T13,12160,6660)]:
     cj['boards'].setdefault(f,{'h':h,'title':title,'w':1440,'x':x,'y':0,'page':'components'})
+    if f not in cj['order']: cj['order'].append(f)
 json.dump(cj,open(P+'canvas.json','w'),indent=1)
 
 # 2. R06-R11: the components each board specifies, right after the board's first lead paragraph
