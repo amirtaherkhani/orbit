@@ -56,8 +56,9 @@ describe('upstream/chrome', () => {
     expect(result.current).toBe(0);
   });
 
-  it('turns kiosk mode on from the URL', () => {
-    const { chrome, wrapper } = setup('/d/abc?kiosk');
+  // Grafana's image renderer turns ?kiosk into ?kiosk= (Grafana v13.4.1).
+  it.each(['?kiosk', '?kiosk=', '?kiosk=1'])('turns kiosk mode on from the URL: %s', (search) => {
+    const { chrome, wrapper } = setup(`/d/abc${search}`);
     renderHook(() => useKioskModeFromUrl(), { wrapper });
     expect(chrome.state.getValue().kioskMode).toBe(KioskMode.Full);
   });
