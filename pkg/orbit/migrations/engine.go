@@ -2,8 +2,12 @@ package migrations
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
+	"time"
+
+	"github.com/Masterminds/semver/v3"
 
 	"github.com/grafana/grafana/pkg/registry"
 	"github.com/grafana/grafana/pkg/services/sqlstore/migrator"
@@ -26,12 +30,13 @@ import (
 //     migration_log. This catches a failed or unfinished Grafana run and
 //     [database] skip_migrations on a database that was never migrated.
 //  2. Every Grafana column in GrafanaColumns exists.
-//  3. orbit_migration_log holds no migration ID that this build does not know:
-//     a newer Orbit used this database, so running an older one (a downgrade)
-//     could break its data.
+//  3. This build is not older than the oldest Orbit version recorded in
+//     orbit_schema_compat (the version gate). Unlike 1 and 2, this is read
+//     inside the migration run, under Grafana's lock, so a replica never
+//     decides while another one is still migrating.
 //
-// Rules the code cannot enforce, kept in .claude/rules/orbit-structure.md
-// (Database migrations): one schema change per migration, because MySQL
+// Rules the code cannot enforce, kept in .claude/rules/orbit-data.md
+// (Migrations): one schema change per migration, because MySQL
 // commits DDL at once and cannot roll it back; keep migration_locking on
 // when several Grafana instances share a database; keep data steps short,
 // because they run inside start-up; back up before an upgrade, because a
@@ -59,23 +64,35 @@ var _ Steps = (*migrator.Migrator)(nil)
 // migrations that have not run yet, inside Grafana's migration lock when
 // [database] migration_locking is on (the default). grafana is the same
 // migration list Grafana ran at start-up, so the check matches this build.
-func Migrate(ctx context.Context, engine *xorm.Engine, cfg *setting.Cfg, grafana registry.DatabaseMigrator) error {
+// version is this build's Orbit version (.orbit/VERSION).
+func Migrate(ctx context.Context, engine *xorm.Engine, cfg *setting.Cfg, grafana registry.DatabaseMigrator, version string) error {
+	return migrate(ctx, engine, cfg, grafana, version, AddMigrations)
+}
+
+// migrate is Migrate with the migration list as an argument, so that tests can
+// run older and newer Orbit builds against one database.
+func migrate(ctx context.Context, engine *xorm.Engine, cfg *setting.Cfg, grafana registry.DatabaseMigrator, version string, add func(Steps)) error {
 	if err := checkGrafana(engine, cfg, grafana); err != nil {
 		return fmt.Errorf("orbit migrations not run: %w", err)
 	}
 
 	mg := migrator.NewScopedMigrator(engine, cfg, Scope)
+	mg.AddMigration("check the oldest orbit version for this database", &versionGate{version: version})
 	mg.AddCreateMigration()
-	AddMigrations(mg)
-	if err := checkNoNewerOrbit(engine, mg); err != nil {
-		return fmt.Errorf("orbit migrations not run: %w", err)
-	}
+	add(mg)
 
 	sec := cfg.Raw.Section("database")
-	return mg.RunMigrations(ctx,
+	err := mg.RunMigrations(ctx,
 		sec.Key("migration_locking").MustBool(true),
 		sec.Key("locking_attempt_timeout_sec").MustInt(),
 	)
+	// The gate is not a failed migration: show the operator its message without
+	// the engine's "migration failed" in front.
+	var stop *gateError
+	if errors.As(err, &stop) {
+		return fmt.Errorf("orbit migrations not run: %w", stop)
+	}
+	return err
 }
 
 // checkGrafana enforces rules 1 and 2. Grafana's engine leaves no lasting
@@ -121,26 +138,138 @@ func checkGrafana(engine *xorm.Engine, cfg *setting.Cfg, grafana registry.Databa
 	return nil
 }
 
-// checkNoNewerOrbit enforces rule 3.
-func checkNoNewerOrbit(engine *xorm.Engine, mg *migrator.Migrator) error {
-	exists, err := engine.IsTableExist(LogTable)
-	if err != nil || !exists {
+// schemaCompat is one row of orbit_schema_compat: from this row on, only
+// OldestVersion and newer Orbit versions can run on the database.
+type schemaCompat struct {
+	ID            int64     `xorm:"pk autoincr 'id'"`
+	OldestVersion string    `xorm:"oldest_version"`
+	Created       time.Time `xorm:"created"`
+}
+
+// TableName tells xorm which table schemaCompat maps to.
+func (schemaCompat) TableName() string { return SchemaCompatTable.Name }
+
+// oldestVersionMigration records the oldest Orbit version that can still run on
+// the database. It is a migration of its own, so it runs once, in order and
+// under the lock, and is stored before the change that needs it: if that change
+// then fails half-way, an Orbit that is too old already stops.
+type oldestVersionMigration struct {
+	migrator.MigrationBase
+	version string
+}
+
+var _ migrator.CodeMigration = (*oldestVersionMigration)(nil)
+
+// NewOldestVersionMigration returns the migration that records version as the
+// oldest Orbit version that can still run on the database.
+func NewOldestVersionMigration(version string) migrator.Migration {
+	return &oldestVersionMigration{version: version}
+}
+
+// SQL implements migrator.Migration. It is only the description in the log.
+func (m *oldestVersionMigration) SQL(migrator.Dialect) string {
+	return "code migration: oldest orbit version " + m.version
+}
+
+// Exec implements migrator.CodeMigration.
+func (m *oldestVersionMigration) Exec(sess *xorm.Session, _ *migrator.Migrator) error {
+	_, err := sess.Insert(&schemaCompat{OldestVersion: m.version, Created: time.Now()})
+	return err
+}
+
+// gateError is the version gate's reason to stop start-up.
+type gateError struct{ msg string }
+
+func (e *gateError) Error() string { return e.msg }
+
+// versionGate enforces rule 3. It is the first step of every run and only
+// reads. It is never logged as done, so it runs at every start.
+type versionGate struct {
+	migrator.MigrationBase
+	version string
+}
+
+var _ migrator.CodeMigration = (*versionGate)(nil)
+
+// SkipMigrationLog implements migrator.Migration.
+func (g *versionGate) SkipMigrationLog() bool { return true }
+
+// SQL implements migrator.Migration. It is only a description.
+func (g *versionGate) SQL(migrator.Dialect) string { return "code migration: orbit version gate" }
+
+// Exec implements migrator.CodeMigration.
+func (g *versionGate) Exec(sess *xorm.Session, mg *migrator.Migrator) error {
+	unknown, err := unknownMigrations(sess, mg)
+	if err != nil {
 		return err
 	}
-	done, err := mg.GetMigrationLog()
+	oldest, err := oldestVersion(sess)
 	if err != nil {
-		return fmt.Errorf("read %s: %w", LogTable, err)
+		return err
+	}
+	if oldest == nil {
+		if len(unknown) == 0 {
+			return nil // A database without a record: new, or from an Orbit before the gate.
+		}
+		return &gateError{fmt.Sprintf("%s has %d migrations this Orbit build does not know, the first is %q, and %s does not say which Orbit versions can use this database: Orbit changed nothing; run the newer Orbit version, or restore the database backup taken before the upgrade", LogTable, len(unknown), unknown[0], SchemaCompatTable.Name)}
+	}
+
+	version, err := semver.NewVersion(g.version)
+	if err != nil {
+		return &gateError{fmt.Sprintf("the version of this Orbit build, %q, is not a version number: %s", g.version, err)}
+	}
+	if version.LessThan(oldest) {
+		return &gateError{fmt.Sprintf("this is Orbit %s, but a newer Orbit changed this database and it now needs Orbit %s or newer: Orbit changed nothing; run Orbit %s or newer, or restore the database backup taken before the upgrade", version, oldest, oldest)}
+	}
+	if len(unknown) > 0 {
+		mg.Logger.Info("A newer Orbit used this database, and this version can still run on it", "version", version, "oldestVersion", oldest, "unknownMigrations", len(unknown))
+	}
+	return nil
+}
+
+// unknownMigrations returns the logged Orbit migrations that this build does not
+// know, sorted: a newer Orbit ran them.
+func unknownMigrations(sess *xorm.Session, mg *migrator.Migrator) ([]string, error) {
+	exists, err := sess.IsTableExist(LogTable)
+	if err != nil || !exists {
+		return nil, err
+	}
+	var done []migrator.MigrationLog
+	if err := sess.Table(LogTable).Find(&done); err != nil {
+		return nil, fmt.Errorf("read %s: %w", LogTable, err)
 	}
 	known := mg.GetMigrationIDs(true)
 	var unknown []string
-	for id := range done {
-		if !slices.Contains(known, id) {
-			unknown = append(unknown, id)
+	for _, m := range done {
+		if m.Success && !slices.Contains(known, m.MigrationID) {
+			unknown = append(unknown, m.MigrationID)
 		}
 	}
-	if len(unknown) > 0 {
-		slices.Sort(unknown)
-		return fmt.Errorf("%s has %d migrations this Orbit build does not know, the first is %q: a newer Orbit used this database; run that version, or restore the backup taken before the upgrade", LogTable, len(unknown), unknown[0])
+	slices.Sort(unknown)
+	return unknown, nil
+}
+
+// oldestVersion returns the highest version recorded in orbit_schema_compat, or
+// nil when there is no record. A record that is not a version stops start-up:
+// Orbit cannot tell whether it may run.
+func oldestVersion(sess *xorm.Session) (*semver.Version, error) {
+	exists, err := sess.IsTableExist(SchemaCompatTable.Name)
+	if err != nil || !exists {
+		return nil, err
 	}
-	return nil
+	var rows []schemaCompat
+	if err := sess.Find(&rows); err != nil {
+		return nil, fmt.Errorf("read %s: %w", SchemaCompatTable.Name, err)
+	}
+	var oldest *semver.Version
+	for _, r := range rows {
+		v, err := semver.NewVersion(r.OldestVersion)
+		if err != nil {
+			return nil, &gateError{fmt.Sprintf("%s holds %q, which is not a version number: Orbit changed nothing; restore the database backup", SchemaCompatTable.Name, r.OldestVersion)}
+		}
+		if oldest == nil || v.GreaterThan(oldest) {
+			oldest = v
+		}
+	}
+	return oldest, nil
 }

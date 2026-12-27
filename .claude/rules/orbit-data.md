@@ -34,7 +34,7 @@ For every Claude agent that designs or changes Orbit's tables or the code that r
   - Keep `[database] migration_locking = true`. On MySQL, set `locking_attempt_timeout_sec` (for example 60) so a replica waits for the lock instead of failing at once. PostgreSQL ignores it (`pg_try_advisory_lock`) and fails at once.
   - A replica that can't get the lock stops start-up, and Kubernetes or Docker restarts it, as for Grafana. So the startup probe allows a few restarts while one replica migrates. Example: three pods start; pod A migrates, B and C fail and restart, then start normally once A is done.
   - A pod that dies while holding the lock frees it when the database closes its connection.
-  - A check that decides whether this build may run (the version gate, #116) is written and read in the same run, under the lock. The current read-only checks (`checkGrafana`, `checkNoNewerOrbit`) run before the lock and only stop start-up.
+  - A check that decides whether this build may run (the version gate, `versionGate` in `engine.go`) is written and read in the same run, under the lock. The checks on Grafana's data (`checkGrafana`) run before the lock and only stop start-up.
 
 ## Migrations
 
@@ -47,6 +47,8 @@ Data comes first: a migration must never lose or break data in production or sta
 - Only `pkg/orbit/migrations/engine.go` calls Grafana's migration engine (`NewScopedMigrator`, `RunMigrations`, the `[database]` lock settings). The migration list in `migrations.go` talks only to `Steps`. If Grafana changes its engine, change `engine.go` and its `contracts.json` entry, nothing else.
 - Only add migrations, at the end, and add the new ID to `released` in `engine_test.go`. Never edit, reorder or delete one that has run.
 - Expand, then contract: add the new shape first, move the data, and remove the old shape only in a later release, after the data is checked.
+- A change an older Orbit can't run with (drop, rename, data rewrite) gets a `NewOldestVersionMigration("<version>")` step directly before it, naming the oldest Orbit version whose code works after it. It can't be above `.orbit/VERSION`: raise that in the same pull request. Tested by `TestBreakingMigrationsRaiseTheOldestVersion` and `TestOldestVersionsFitThisBuild`.
+- A new column on an existing table is nullable or has a default: an older Orbit that still runs doesn't fill it. No test checks this.
 - One schema change per migration, with Grafana's migration types (they check before they create, so a rerun after a crash is safe): MySQL commits DDL at once and can't roll it back.
 - Start-up migrations only change the schema or small data (owner, 2026-12-16). A big data move runs as a separate Orbit job after start-up, because Kubernetes can kill a pod in the middle of a long step and MySQL keeps the half that ran. Example: copying a million rows is a job, not a migration.
 - Never put a migration behind a feature flag (Grafana's rule).
@@ -55,13 +57,12 @@ Data comes first: a migration must never lose or break data in production or sta
 **Running them**
 
 - Back up the database before upgrading Orbit or Grafana on production or staging.
-- Before any Orbit migration runs, `engine.go` stops start-up, writing nothing, if: a migration Grafana registers is not logged as successful in `migration_log` (a failed or unfinished Grafana run, or `[database] skip_migrations` on a database that was never migrated); a Grafana column in `GrafanaColumns` is missing; or `orbit_migration_log` holds an ID this build doesn't know (a newer Orbit used the database). Grafana leaves no lasting trace of a migration warning, so a missing successful log row is the signal. Tested by `TestIntegrationSafetyChecks`.
+- Before any Orbit migration runs, `engine.go` stops start-up, writing nothing, if: a migration Grafana registers is not logged as successful in `migration_log` (a failed or unfinished Grafana run, or `[database] skip_migrations` on a database that was never migrated); a Grafana column in `GrafanaColumns` is missing; this build is older than the oldest version in `orbit_schema_compat`; or `orbit_migration_log` holds an ID this build doesn't know and no oldest version is recorded. Grafana leaves no lasting trace of a migration warning, so a missing successful log row is the signal. Tested by `TestIntegrationSafetyChecks` and `TestIntegrationVersionGate`.
 - Never edit `orbit_migration_log` or `orbit_` tables by hand, in development too: reset a broken development database instead.
-- One database per worktree or branch in development, and only merged builds on staging, or reset staging's database first (owner, 2026-12-16). A branch's migrations stay in the database, so another branch then refuses to start (`checkNoNewerOrbit`). Example: test PR #108 on staging, then deploy `orbit` again, and staging stops.
+- One database per worktree or branch in development, and only merged builds on staging, or reset staging's database first (owner, 2026-12-16). A branch's migrations stay in the database, and the version gate doesn't stop the next branch, because both have the same Orbit version.
 
 **Downgrades** (owner, 2026-12-16): a version gate plus a copy of Orbit's own tables. Undo ("down") migrations are rejected: they can lose data, and Grafana has none. Keeping old and new data side by side behind a setting, as Grafana's unified storage does, is only for a future big data move.
 
-- Version gate (#116): an old column or table is removed only one release later. A small Orbit table records the oldest Orbit version that can still run on this database. That version, and every newer one, starts normally. An older one stops before writing anything, with a clear message telling the operator to restore the backup.
+- Version gate (built, #116): an old column or table is removed only one release later. `orbit_schema_compat` records the oldest Orbit version that can still run on this database. That version, and every newer one, starts normally, even with migrations it doesn't know. An older one stops before writing anything, with a clear message telling the operator to restore the backup.
 - Copy before migrating (#117): before a new Orbit migration runs, Orbit copies only its own `orbit_` tables, never Grafana's, and a restore command puts them back.
 - Keep only the newest copy: after 2.0 migrates fine, the 1.9 copy stays as the way back; when 2.1 migrates, it makes a new copy and deletes the 1.9 one. Keeping every copy would fill the server disk over time.
-- Until #116 ships, an older Orbit refuses any database a newer one has migrated (`checkNoNewerOrbit`), and the way back is the backup taken before the upgrade.

@@ -21,7 +21,8 @@ import (
 )
 
 // APIVersion is the Orbit API version that apps depend on. It must equal
-// .orbit/VERSION (checked by TestAPIVersionMatchesVersionFile).
+// .orbit/VERSION (checked by TestAPIVersionMatchesVersionFile). The version gate
+// compares it with the oldest version the database allows (migrations/engine.go).
 const APIVersion = "0.1.0"
 
 // Service is the Orbit backend module.
@@ -35,7 +36,7 @@ type Service struct {
 // ran at start-up; Orbit checks it is complete before running its own. Grafana
 // does not start if that check or the migrations fail, as with its own.
 func ProvideService(cfg *setting.Cfg, sqlStore db.DB, grafanaMigrations registry.DatabaseMigrator, routeRegister routing.RouteRegister) (*Service, error) {
-	if err := migrations.Migrate(context.Background(), sqlStore.GetEngine(), cfg, grafanaMigrations); err != nil {
+	if err := migrations.Migrate(context.Background(), sqlStore.GetEngine(), cfg, grafanaMigrations, APIVersion); err != nil {
 		return nil, fmt.Errorf("orbit: database migrations: %w", err)
 	}
 	s := &Service{store: &sqlStoreImpl{db: sqlStore}}
