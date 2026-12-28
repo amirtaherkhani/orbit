@@ -1448,6 +1448,7 @@ Revision 4 (2026-11-04):
 126. 2026-12-26: no board is taller than the 8000px the live canvas shows (BUG-175, #175). The component catalog is on R12 and the new R13, the second half of R10 is on the new R14, and R03 is tighter. The canvas has 72 boards. The build stops and names any board over the limit. R01, R02, R07, R08, R09 and P01 change only in their references. Approved by the owner on the live canvas: R03, R10, R12, R13 and R14 (version 1798309939-c37a, 18:48 UTC). After that approval, R12 changed in one text (version 1798311561-9078): the Assistant's dock position is "Decided", no longer "Proposed", as in OD5 (part of #63).
 127. 2026-12-26: this document brought in line with the rules cleanup (AI-182, #182). Corrected: the status and RK01 (the first shell and the backend module exist), the file tree and the place of the contract tests (sections 8 and 13.2), branch names, which always carry an issue number (13.1, 13.2), the agent files that exist (13.6), and the board count in sections 21 and 23. The rules for a Grafana update are now `RULES.md` in the `orbit-upstream-update` skill, no longer `.claude/rules/orbit-update.md`; older notes keep the old name. No decision changed.
 128. 2026-12-26: Grafana's Administration side panel drawn in Orbit's frame, off by default (OD39, #168): S30 (wide), S31 (below 769px), S32 (the menu with Administration as a single row) and C29 SectionNav are new; S23 gets a second switch; C06, C26, P05, R01, R03, R06 and R12 change. The canvas has 76 boards. The boards are in review. How the Administration pages are organised and what people without full admin rights see stay open. `lc_fit.py` now measures every board with Inter and at its own width: R05, R07, R08, R09, R11, C14 and C17 were cut at the bottom on the live canvas and are taller. Changed: the ID table and section 8.
+129. 2026-12-28: the owner approved the Administration side panel boards of note 128 (OD39, #168), with one change: the small-screen button on C29, S23, S30 and S31 says "Administration" instead of Grafana's "Menu", because the top bar already has a Menu button. Also decided: the dock stays centred while the panel is open, and Orbit's own Apps pages do not show the panel. How the Administration pages are organised and what people without full admin rights see stay open. The live canvas (version 1798463509-85f2) and map (version 1798316780-ec93) are recorded in `artifacts.json`. Changed: OD39 in section 20; boards C29, R03, R06 and R12.
 
 ## 18. Security and performance
 
@@ -1844,9 +1845,9 @@ When a decision is settled, record it clearly. No filler: extra text makes agent
 
 - **Decision:** **Decided 2026-12-26 (owner)**: Grafana's new admin side panel stays off by default and is not part of the current Orbit version.
 - **Reason:** It is experimental in Grafana.
-- **Values and rules:** `grafana.navigationAdminSubNav` keeps its default, off.
-- **Modularity notes:** Grafana's own component, `SectionSidePanel`.
-- **Implementation and tests:** Design only: the canvas and the Prototype show the panel inside Orbit's frame, off by default. It starts after the assistant design of #63, because both change the same canvas files. No app code.
+- **Values and rules:** `grafana.navigationAdminSubNav` keeps its default, off. When the panel is on (owner, 2026-12-28): the dock stays centred in the container, Orbit's own Apps pages do not show the panel, and the button that replaces it below 769px says "Administration".
+- **Modularity notes:** Grafana's own component, `SectionSidePanel`. The text of its small-screen button is fixed to "Menu" (`SectionNavMenu.tsx:49`, Verified in v13.4.1), so "Administration" needs Orbit's own button text.
+- **Implementation and tests:** Design only: the canvas and the Prototype show the panel inside Orbit's frame, off by default. Boards: C29, S23, S30, S31 and S32. No app code.
 - **Open points:** Not covered by this decision: how the Administration pages are organised, their layout, and what people without full admin rights see.
 
 ### OD40 · Orbit's own assistant service (#171) · version not set
