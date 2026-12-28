@@ -55,6 +55,12 @@ var SchemaCompatTable = migrator.Table{
 	},
 }
 
+// OrgTables lists the Orbit tables whose rows belong to one organisation, by
+// org_id. The orphan cleanup (pkg/orbit/cleanup.go) removes their rows when
+// Grafana deletes the organisation. A table here has the columns id and org_id.
+// TestIntegrationOrgTables fails when a table with an org_id is missing.
+var OrgTables = []migrator.Table{AppLifecycleTable}
+
 // GrafanaColumn is a column of a Grafana table that Orbit's data refers to.
 type GrafanaColumn struct {
 	Table, Column string

@@ -56,7 +56,22 @@ Where Grafana's older tables differ (`dashboard.created_by` is `DB_Int`), Orbit 
 - **One way only (Rule).** Orbit points at Grafana; Grafana's tables never change and never know about Orbit. No foreign key to a Grafana table, and never `ALTER` a Grafana table. Example: extra fields for a dashboard would go in a side table `orbit_dashboard_ext`, keyed by Grafana's `org_id` and `uid`.
 - **One adapter per Grafana entity (Rule).** Orbit reads Grafana data through Grafana's own services (`org.Service`, `user.Service`), never with SQL joins. `engine.go`'s safety checks are the one exception.
 - **Missing data is normal (Rule).** A deleted user or organization that an Orbit row points to is treated as not found, never as a crash.
-- **Orphan cleanup (Planned, #118).** A job removes Orbit rows whose Grafana organization or plugin is gone. Example: org 7 is deleted; the next run removes the `orbit_app_lifecycle` rows with `org_id = 7`.
+- **Orphan cleanup (Built, #118).** A job removes the Orbit rows of a deleted organization. Example: org 7 is deleted; the next run removes the `orbit_app_lifecycle` rows with `org_id = 7`.
+
+### The orphan cleanup (Built, #118)
+
+`pkg/orbit/cleanup.go`, built like Grafana's own folder clean-up (`pkg/services/folderreconcile`).
+
+- **When:** at start-up and then every hour, on one server at a time: Grafana's server lock (`server_lock` table) skips a run that starts less than an hour after the last one, on any server. So a deleted organization's rows are gone after about an hour, or up to two.
+- **What it removes:** rows of the tables in `OrgTables` (`migrations.go`) whose organization is missing from Grafana's list and which Grafana, asked again for that one ID, says does not exist. It removes 100 rows at a time and logs the table, the organization and the number of rows.
+- **What it keeps:**
+  - all rows, when Grafana's list fails or is empty;
+  - an organization's rows, when the second question fails or finds it;
+  - rows with an `org_id` below 1, which Grafana uses for "no organization";
+  - rows of an uninstalled plugin (owner, 2026-12-28). Grafana keeps its `plugin_setting` rows too, so a plugin that is installed again finds its setup. Each server knows only the plugins it loaded itself, so a missing plugin can also be one that failed to load;
+  - rows whose user in `accepted_by` was deleted: the history stays, and the user is unknown.
+- **Switch it off:** `orphan_cleanup_enabled = false` in the `[orbit]` section of Grafana's config file, or `GF_ORBIT_ORPHAN_CLEANUP_ENABLED=false`, then restart. It is on by default.
+- **A new Orbit table with an `org_id`** goes into `OrgTables`. `TestIntegrationOrgTables` fails when one is missing.
 
 ## 6. Start-up safety checks (Built)
 
@@ -175,7 +190,7 @@ The command takes the same `--config` and `--homepath` as Grafana's other comman
 | Many-replica rule | Rule, this page and `orbit-data.md` |
 | Version gate and `orbit_schema_compat` | Built, #116 |
 | Copy and restore of `orbit_` tables, `orbit_copy` | Built, #117 |
-| Orphan cleanup job | Planned, #118 |
+| Orphan cleanup job | Built, #118 |
 | Remove stale SM14 mentions (map, HANDOFF) | Planned, #119 |
 | Tests on the oldest supported database versions | Built, #120 |
 | Big data moves as a job, one database per branch | Rule, section 3 |
