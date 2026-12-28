@@ -34,13 +34,17 @@ import (
 //     orbit_schema_compat (the version gate). Unlike 1 and 2, this is read
 //     inside the migration run, under Grafana's lock, so a replica never
 //     decides while another one is still migrating.
+//  4. No restore of Orbit's tables stopped half-way (restore.go).
+//
+// Before the first migration that has not run, copy.go copies Orbit's own
+// tables: the way back, which restore.go takes.
 //
 // Rules the code cannot enforce, kept in .claude/rules/orbit-data.md
 // (Migrations): one schema change per migration, because MySQL
 // commits DDL at once and cannot roll it back; keep migration_locking on
 // when several Grafana instances share a database; keep data steps short,
-// because they run inside start-up; back up before an upgrade, because a
-// migration cannot be undone.
+// because they run inside start-up; back up before an upgrade, because the
+// copy covers Orbit's tables only.
 
 // Scope names Orbit's migrator. Grafana's engine names the log table
 // <scope>_migration_log.
@@ -76,16 +80,13 @@ func migrate(ctx context.Context, engine *xorm.Engine, cfg *setting.Cfg, grafana
 		return fmt.Errorf("orbit migrations not run: %w", err)
 	}
 
-	mg := migrator.NewScopedMigrator(engine, cfg, Scope)
-	mg.AddMigration("check the oldest orbit version for this database", &versionGate{version: version})
-	mg.AddCreateMigration()
-	add(mg)
-
-	sec := cfg.Raw.Section("database")
-	err := mg.RunMigrations(ctx,
-		sec.Key("migration_locking").MustBool(true),
-		sec.Key("locking_attempt_timeout_sec").MustInt(),
-	)
+	err := run(ctx, engine, cfg, func(mg *migrator.Migrator) {
+		mg.AddMigration("check the oldest orbit version for this database", &versionGate{version: version})
+		mg.AddMigration("copy orbit's tables before new migrations", &copyBeforeMigrating{version: version})
+		mg.AddCreateMigration()
+		add(mg)
+		mg.AddMigration("finish the orbit upgrade", &finishUpgrade{})
+	})
 	// The gate is not a failed migration: show the operator its message without
 	// the engine's "migration failed" in front.
 	var stop *gateError
@@ -93,6 +94,26 @@ func migrate(ctx context.Context, engine *xorm.Engine, cfg *setting.Cfg, grafana
 		return fmt.Errorf("orbit migrations not run: %w", stop)
 	}
 	return err
+}
+
+// run runs the migrations that add gives it with Orbit's own migrator, inside
+// Grafana's migration lock when [database] migration_locking is on.
+func run(ctx context.Context, engine *xorm.Engine, cfg *setting.Cfg, add func(*migrator.Migrator)) error {
+	mg := migrator.NewScopedMigrator(engine, cfg, Scope)
+	add(mg)
+	sec := cfg.Raw.Section("database")
+	return mg.RunMigrations(ctx,
+		sec.Key("migration_locking").MustBool(true),
+		sec.Key("locking_attempt_timeout_sec").MustInt(),
+	)
+}
+
+// knownMigrations returns the IDs that a run of add logs.
+func knownMigrations(engine *xorm.Engine, cfg *setting.Cfg, add func(Steps)) []string {
+	mg := migrator.NewScopedMigrator(engine, cfg, Scope)
+	mg.AddCreateMigration()
+	add(mg)
+	return mg.GetMigrationIDs(true)
 }
 
 // checkGrafana enforces rules 1 and 2. Grafana's engine leaves no lasting
@@ -182,7 +203,7 @@ type gateError struct{ msg string }
 
 func (e *gateError) Error() string { return e.msg }
 
-// versionGate enforces rule 3. It is the first step of every run and only
+// versionGate enforces rules 3 and 4. It is the first step of every run and only
 // reads. It is never logged as done, so it runs at every start.
 type versionGate struct {
 	migrator.MigrationBase
@@ -199,6 +220,13 @@ func (g *versionGate) SQL(migrator.Dialect) string { return "code migration: orb
 
 // Exec implements migrator.CodeMigration.
 func (g *versionGate) Exec(sess *xorm.Session, mg *migrator.Migrator) error {
+	copies, err := readCopies(sess)
+	if err != nil {
+		return err
+	}
+	if c := currentCopy(copies); c != nil && c.Status == copyRestoring {
+		return &gateError{fmt.Sprintf("a restore of Orbit's tables did not finish: Orbit changed nothing; run \"%s\" again", RestoreCommand)}
+	}
 	unknown, err := unknownMigrations(sess, mg)
 	if err != nil {
 		return err
@@ -219,7 +247,11 @@ func (g *versionGate) Exec(sess *xorm.Session, mg *migrator.Migrator) error {
 		return &gateError{fmt.Sprintf("the version of this Orbit build, %q, is not a version number: %s", g.version, err)}
 	}
 	if version.LessThan(oldest) {
-		return &gateError{fmt.Sprintf("this is Orbit %s, but a newer Orbit changed this database and it now needs Orbit %s or newer: Orbit changed nothing; run Orbit %s or newer, or restore the database backup taken before the upgrade", version, oldest, oldest)}
+		wayBack := "restore the database backup taken before the upgrade"
+		if _, _, err := usableCopy(sess, mg.Dialect, mg.GetMigrationIDs(true)); err == nil {
+			wayBack = fmt.Sprintf("go back to this version with \"%s\", which puts back the copy of Orbit's tables from before the upgrade", RestoreCommand)
+		}
+		return &gateError{fmt.Sprintf("this is Orbit %s, but a newer Orbit changed this database and it now needs Orbit %s or newer: Orbit changed nothing; run Orbit %s or newer, or %s", version, oldest, oldest, wayBack)}
 	}
 	if len(unknown) > 0 {
 		mg.Logger.Info("A newer Orbit used this database, and this version can still run on it", "version", version, "oldestVersion", oldest, "unknownMigrations", len(unknown))
@@ -230,21 +262,11 @@ func (g *versionGate) Exec(sess *xorm.Session, mg *migrator.Migrator) error {
 // unknownMigrations returns the logged Orbit migrations that this build does not
 // know, sorted: a newer Orbit ran them.
 func unknownMigrations(sess *xorm.Session, mg *migrator.Migrator) ([]string, error) {
-	exists, err := sess.IsTableExist(LogTable)
-	if err != nil || !exists {
+	done, err := loggedMigrations(sess, LogTable)
+	if err != nil {
 		return nil, err
 	}
-	var done []migrator.MigrationLog
-	if err := sess.Table(LogTable).Find(&done); err != nil {
-		return nil, fmt.Errorf("read %s: %w", LogTable, err)
-	}
-	known := mg.GetMigrationIDs(true)
-	var unknown []string
-	for _, m := range done {
-		if m.Success && !slices.Contains(known, m.MigrationID) {
-			unknown = append(unknown, m.MigrationID)
-		}
-	}
+	unknown := without(done, mg.GetMigrationIDs(true))
 	slices.Sort(unknown)
 	return unknown, nil
 }
