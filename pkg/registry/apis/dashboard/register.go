@@ -763,6 +763,11 @@ func (b *DashboardsAPIBuilder) validateUpdate(ctx context.Context, a admission.A
 		return apierrors.NewBadRequest(err.Error())
 	}
 
+	// Without this, an update stores a v2 spec as a v1 dashboard with no panels, which renders blank
+	if err := validateNotV2Object(newDashObj); err != nil {
+		return apierrors.NewBadRequest(err.Error())
+	}
+
 	// Validate folder existence if specified and changed
 	if !a.IsDryRun() && newAccessor.GetFolder() != oldAccessor.GetFolder() && !folder.IsRootFolderUID(newAccessor.GetFolder()) {
 		id, err := identity.GetRequester(ctx)
@@ -776,6 +781,16 @@ func (b *DashboardsAPIBuilder) validateUpdate(ctx context.Context, a admission.A
 
 		if _, err := b.validateFolderExists(ctx, newAccessor.GetFolder(), nsInfo.OrgID); err != nil {
 			return apierrors.NewNotFound(folders.FolderResourceInfo.GroupResource(), newAccessor.GetFolder())
+		}
+	}
+
+	// Storage writes the root folder as "general", so normalize it before the access checks as well.
+	oldFolderUID := folder.ToLegacyFolderUID(oldAccessor.GetFolder())
+	newFolderUID := folder.ToLegacyFolderUID(newAccessor.GetFolder())
+	// Validate that a move between folders does not raise user's permission on the dashboard.
+	if newFolderUID != oldFolderUID {
+		if err := b.checkMoveAccess(ctx, a.GetNamespace(), newAccessor.GetName(), oldFolderUID, newFolderUID); err != nil {
+			return err
 		}
 	}
 
@@ -1015,7 +1030,7 @@ func isV2Dashboard(obj runtime.Object) bool {
 	}
 }
 
-// validateNotV2Object validates that all dashboard tags are within the maximum length
+// validateNotV2Object rejects v0 and v1 dashboards whose spec has v2 top-level fields (elements, layout)
 func validateNotV2Object(obj runtime.Object) error {
 	var spec map[string]any
 

@@ -1,6 +1,6 @@
 # Orbit: design boards and architecture
 
-Design and architecture work for a custom UI layered on **Grafana v13.4.0** (`base` in `.orbit/seams.json`): a shell with a dock, apps (Monitoring, Management, Maintenance, Quality, Energy), pages, sub pages and tabs, and page bookmarks.
+Design and architecture work for a custom UI layered on **Grafana v13.4.1** (`base` in `.orbit/seams.json`): a shell with a dock, apps (Monitoring, Management, Maintenance, Quality, Energy), pages, sub pages and tabs, and page bookmarks.
 
 **Status:** see `HANDOFF.md`, and start there.
 
