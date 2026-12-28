@@ -1,6 +1,6 @@
 # Switch features on or off
 
-For operators. These are Grafana's own switches, checked in Grafana v13.4.0. A change applies to the whole server, after a restart.
+For operators. These are Grafana's own switches, checked in Grafana v13.4.1. A change applies to the whole server, after a restart.
 
 | Feature | Name | Default |
 | --- | --- | --- |
