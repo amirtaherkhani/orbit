@@ -11,7 +11,7 @@ Grafana stays as shipped. Everything we add lives in our own folders, under one 
 | What | Folder |
 | --- | --- |
 | Frontend code | `public/app/orbit/` with `entry.ts`, `shell/`, `pages/`, `apps/`, `upstream/`, `theme/` |
-| Backend code | `pkg/orbit/` (service, `migrations/` with Orbit's own migrator); its API is planned in Grafana's resource format `/apis/apps.orbit-lab.dev/…` (ARCHITECTURE section 12, #121) |
+| Backend code | `pkg/orbit/` (service, `migrations/` with Orbit's own migrator, `cli/` with `grafana cli orbit`); its API is planned in Grafana's resource format `/apis/apps.orbit-lab.dev/…` (ARCHITECTURE section 12, #121) |
 | Fork tooling, guards, hooks | `.orbit/scripts/` |
 | Seam allow-list | `.orbit/seams.json` |
 | Version, changelog, compatibility | `.orbit/VERSION`, `.orbit/CHANGELOG.md`, `.orbit/COMPAT.md` |
@@ -47,7 +47,7 @@ Data comes first: a migration must never lose or break data in production or sta
 
 ## IDs used in docs, boards and commits
 
-Each ID is unique. Boards: `R01`-`R14` reference, `C01`-`C29` components (`C24`, `C25`, `C27` reserved), `S01`-`S32` screens, `P01`-`P07` page templates. Seams `SM01`-`SM15` (`SM14` withdrawn), risks `RK01`-`RK24`, decisions `OD1`-`OD40`, triggers `T1`-`T6`, layers `L1`-`L7`. Tasks: `BUG-09`, `DES-15` and so on (`.claude/rules/orbit-tasks.md`). `S11` is always a board, `SM11` always a seam. Board R03 explains every ID and tag.
+Each ID is unique. Boards: `R01`-`R14` reference, `C01`-`C29` components (`C24`, `C25`, `C27` reserved), `S01`-`S32` screens, `P01`-`P07` page templates. Seams `SM01`-`SM16` (`SM14` withdrawn), risks `RK01`-`RK24`, decisions `OD1`-`OD40`, triggers `T1`-`T6`, layers `L1`-`L7`. Tasks: `BUG-09`, `DES-15` and so on (`.claude/rules/orbit-tasks.md`). `S11` is always a board, `SM11` always a seam. Board R03 explains every ID and tag.
 
 ## Layers (frontend)
 
