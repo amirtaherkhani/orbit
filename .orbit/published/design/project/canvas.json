@@ -83,25 +83,25 @@
       "title": "C13 · AppCard: component",
       "w": 332,
       "x": 1520,
-      "y": 15304
+      "y": 15394
     },
     "CmpAppManage.dc.html": {
-      "h": 1180,
+      "h": 1200,
       "is_interactive": true,
       "page": "components",
       "title": "C17 · AppManageView: component",
       "w": 1440,
       "x": 3024,
-      "y": 15304
+      "y": 15394
     },
     "CmpAppPreview.dc.html": {
-      "h": 970,
+      "h": 980,
       "is_interactive": true,
       "page": "components",
       "title": "C14 · AppPreviewPanel: component",
       "w": 392,
       "x": 1932,
-      "y": 15304
+      "y": 15394
     },
     "CmpAppShell.dc.html": {
       "h": 900,
@@ -126,7 +126,7 @@
       "title": "C12 · AppsView: component",
       "w": 1440,
       "x": 0,
-      "y": 15304
+      "y": 15394
     },
     "CmpBookmarkAdd.dc.html": {
       "h": 500,
@@ -152,7 +152,7 @@
       "title": "C18 · ChecksList: component",
       "w": 652,
       "x": 4544,
-      "y": 15304
+      "y": 15394
     },
     "CmpDock.dc.html": {
       "h": 80,
@@ -169,7 +169,7 @@
       "title": "C08 · DockPagesView: component",
       "w": 1440,
       "x": 0,
-      "y": 14104
+      "y": 14194
     },
     "CmpDockPreview.dc.html": {
       "h": 670,
@@ -178,10 +178,10 @@
       "title": "C11 · DockPreview: component",
       "w": 432,
       "x": 2584,
-      "y": 14104
+      "y": 14194
     },
     "CmpIcon.dc.html": {
-      "h": 920,
+      "h": 1010,
       "page": "components",
       "title": "C26 · Icon: component",
       "w": 1440,
@@ -195,7 +195,7 @@
       "title": "C16 · LifecycleActionButton: component",
       "w": 220,
       "x": 2724,
-      "y": 15304
+      "y": 15394
     },
     "CmpLifecycle.dc.html": {
       "h": 1900,
@@ -204,7 +204,7 @@
       "title": "C20 · AppLifecycleView: component",
       "w": 1440,
       "x": 5748,
-      "y": 15304
+      "y": 15394
     },
     "CmpMenuSheet.dc.html": {
       "h": 500,
@@ -222,7 +222,7 @@
       "title": "C09 · PageCard: component",
       "w": 472,
       "x": 1520,
-      "y": 14104
+      "y": 14194
     },
     "CmpPageHeader.dc.html": {
       "h": 130,
@@ -230,7 +230,7 @@
       "title": "C23 · PageHeader + PageTabs: component",
       "w": 1200,
       "x": 6996,
-      "y": 13240
+      "y": 13330
     },
     "CmpPagePanel.dc.html": {
       "h": 780,
@@ -239,7 +239,7 @@
       "title": "C10 · PagePanel: component",
       "w": 432,
       "x": 2072,
-      "y": 14104
+      "y": 14194
     },
     "CmpStatusChip.dc.html": {
       "h": 60,
@@ -248,7 +248,7 @@
       "title": "C15 · StatusChip and AppStatus: component",
       "w": 240,
       "x": 2404,
-      "y": 15304
+      "y": 15394
     },
     "CmpTopBar.dc.html": {
       "h": 76,
@@ -273,7 +273,7 @@
       "title": "C19 · AppVersionInfo: component",
       "w": 392,
       "x": 5276,
-      "y": 15304
+      "y": 15394
     },
     "DockAppPages.dc.html": {
       "expand": "fill",
@@ -470,7 +470,7 @@
     },
     "RefBreadcrumb.dc.html": {
       "expand": "fill",
-      "h": 2570,
+      "h": 2640,
       "page": "components",
       "title": "R11 · AppBreadcrumb: component",
       "w": 1440,
@@ -479,7 +479,7 @@
     },
     "RefChanges.dc.html": {
       "expand": "fill",
-      "h": 3110,
+      "h": 3150,
       "page": "overview",
       "title": "R01 · Change list",
       "w": 1440,
@@ -488,7 +488,7 @@
     },
     "RefComponents.dc.html": {
       "expand": "fill",
-      "h": 7290,
+      "h": 7440,
       "page": "components",
       "title": "R12 · Component catalog",
       "w": 1440,
@@ -497,7 +497,7 @@
     },
     "RefDock.dc.html": {
       "expand": "fill",
-      "h": 2550,
+      "h": 2590,
       "page": "components",
       "title": "R07 · Dock",
       "w": 1440,
@@ -506,7 +506,7 @@
     },
     "RefFoundations.dc.html": {
       "expand": "fill",
-      "h": 3090,
+      "h": 3110,
       "page": "foundations",
       "title": "R05 · Foundations",
       "w": 1440,
@@ -515,7 +515,7 @@
     },
     "RefFrame.dc.html": {
       "expand": "fill",
-      "h": 5000,
+      "h": 5280,
       "page": "components",
       "title": "R06 · AppShell: frame, TopBar, AppBreadcrumb, UserAvatar",
       "w": 1440,
@@ -533,7 +533,7 @@
     },
     "RefOverlays.dc.html": {
       "expand": "fill",
-      "h": 3370,
+      "h": 3410,
       "page": "components",
       "title": "R09 · Overlays: MenuSheet, AppSwitcher, UserMenu, AddMenu",
       "w": 1440,
@@ -542,7 +542,7 @@
     },
     "RefScope.dc.html": {
       "expand": "fill",
-      "h": 7720,
+      "h": 7780,
       "page": "overview",
       "title": "R03 · Scope map and naming",
       "w": 1440,
@@ -551,7 +551,7 @@
     },
     "RefSheet.dc.html": {
       "expand": "fill",
-      "h": 3900,
+      "h": 3990,
       "page": "components",
       "title": "R08 · MenuSheet anatomy",
       "w": 1440,
@@ -645,6 +645,42 @@
       "x": 12160,
       "y": 0,
       "page": "components"
+    },
+    "CmpSectionNav.dc.html": {
+      "h": 660,
+      "is_interactive": true,
+      "page": "components",
+      "title": "C29 · SectionNav: component",
+      "w": 688,
+      "x": 10952,
+      "y": 12240
+    },
+    "AdminPanel.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S30 · Administration with the side panel (off by default)",
+      "w": 1440,
+      "x": 10640,
+      "y": 7400
+    },
+    "AdminPanelNarrow.dc.html": {
+      "h": 1030,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S31 · Administration below 769px: the panel becomes a menu (off by default)",
+      "w": 768,
+      "x": 12160,
+      "y": 7400
+    },
+    "AdminMenu.dc.html": {
+      "h": 700,
+      "is_interactive": true,
+      "page": "screens",
+      "title": "S32 · Menu with Administration as a single row (off by default)",
+      "w": 1440,
+      "x": 13008,
+      "y": 7400
     }
   },
   "createdOnFiles": {
@@ -682,7 +718,7 @@
       "text": "Bookmarks components: DockPagesView and its parts (C08–C11)",
       "w": 240,
       "x": 0,
-      "y": 13804
+      "y": 13894
     },
     "components4": {
       "kind": "title1",
@@ -691,7 +727,7 @@
       "text": "Apps and lifecycle components: AppsView, AppManageView, AppLifecycleView and their parts (C12–C20)",
       "w": 240,
       "x": 0,
-      "y": 15004
+      "y": 15094
     },
     "foundations1": {
       "kind": "title1",
@@ -829,7 +865,11 @@
     "AssistantSettings.dc.html",
     "AssistantSetup.dc.html",
     "RefApps2.dc.html",
-    "RefComponents2.dc.html"
+    "RefComponents2.dc.html",
+    "CmpSectionNav.dc.html",
+    "AdminPanel.dc.html",
+    "AdminPanelNarrow.dc.html",
+    "AdminMenu.dc.html"
   ],
   "pages": [
     {
