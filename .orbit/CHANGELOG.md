@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ## [Unreleased]
 
 ### Added
+- Copy of Orbit's own tables before every Orbit migration, in the same database, newest only, and `grafana cli orbit restore` to put them back after an upgrade that went wrong; an upgrade or a restore that stops half-way never replaces the copy (FEA-117, seam SM16).
 - Version gate for Orbit downgrades: the new table `orbit_schema_compat` records the oldest Orbit version that can still run on the database; that version and newer ones start, an older one stops before it writes anything and asks for the backup (IMP-116).
 - Design canvas: Grafana's Assistant in Orbit's frame, off by default: workspace, home and Settings pages, chat beside the page, page tabs, and its place in the dock and menu (DES-63).
 - Design canvas: the Prototype takes the Energy app from "Continue setup" to Enabled: the setup controls, "Save and validate", "Enable and migrate" and the steps after an update work, and the enabled app shows on Apps, in the menu and in the dock (DES-145).
