@@ -94,7 +94,7 @@ Rules for Orbit:
 ## 8. Upgrades and downgrades
 
 - **Backup before upgrade (Rule).** The operator backs up the database before every Orbit or Grafana upgrade; it is a step of the release runbook (`ARCHITECTURE.md` 13.2).
-- **Version gate (Built, #116).** The table `orbit_schema_compat` records the oldest Orbit version that can still run on this database. That version, and every newer one, starts normally, even when `orbit_migration_log` holds migrations it doesn't know; an older one stops before writing anything and asks the operator to restore the backup.
+- **Version gate (Built, #116).** The table `orbit_schema_compat` records the oldest Orbit version that can still run on this database. That version, and every newer one, starts normally, even when `orbit_migration_log` holds migrations it doesn't know; an older one stops before writing anything and tells the operator the way back.
   - Versions are Orbit versions (`.orbit/VERSION`, for example 0.1.0), not release tags. `.orbit/COMPAT.md` lists the Orbit version of each release.
   - The record changes only when a release needs it, with a migration step directly before the breaking change. Example: 2.0 adds an optional column and records nothing, so 1.9 still starts; 2.1 records "oldest 2.0" and then drops a column, so 1.9 stops and 2.0 starts.
   - The step comes before the change, not after it: if 2.1 fails half-way, 1.9 already stops instead of running on a half-changed table.
@@ -104,8 +104,10 @@ Rules for Orbit:
 - **What the operator sees (Built).** Grafana doesn't start, and the last line of its output is:
 
   ```text
-  Error: ✗ orbit: database migrations: orbit migrations not run: this is Orbit 1.9.0, but a newer Orbit changed this database and it now needs Orbit 2.0.0 or newer: Orbit changed nothing; run Orbit 2.0.0 or newer, or restore the database backup taken before the upgrade
+  Error: ✗ orbit: database migrations: orbit migrations not run: this is Orbit 1.9.0, but a newer Orbit changed this database and it now needs Orbit 2.0.0 or newer: Orbit changed nothing; run Orbit 2.0.0 or newer, or go back to this version with "grafana cli orbit restore", which puts back the copy of Orbit's tables from before the upgrade
   ```
+
+  Without a copy that this version can use, the last part is "or restore the database backup taken before the upgrade".
 
 - **Copy before migrating (Built, #117).** Before a new Orbit migration, Orbit copies only its own `orbit_` tables, and a restore command puts them back. Only the newest copy is kept. Example: after 2.0 migrates, the 1.9 copy is the way back; when 2.1 migrates, it makes a new copy and deletes the 1.9 one. Reason: keeping every copy would fill the server disk. Details: "The copy" and "Restoring" below.
 - **Rejected:** undo ("down") migrations. They can lose data, and Grafana has none.
@@ -129,7 +131,26 @@ Rules for Orbit:
 
 ### Restoring (Built, #117)
 
-RESTORE_STEPS
+1. Stop every Grafana server that uses the database.
+2. See what would change. This changes nothing:
+
+   ```bash
+   grafana cli orbit restore
+   ```
+
+   ```text
+   Copy of Orbit's tables, made 2027-03-02T10:15:04Z before the upgrade to Orbit 2.1.0:
+     orbit_app_lifecycle: 14 rows now, 12 rows in the copy
+     orbit_migration_log: 9 rows now, 6 rows in the copy
+     orbit_schema_compat: 2 rows now, 1 row in the copy
+   A restore loses everything Orbit stored after the copy was made. Grafana's own tables do not change.
+   ```
+
+3. Restore: `grafana cli orbit restore --yes`.
+4. Start the Orbit version from before the upgrade. A newer one upgrades the tables again.
+
+The command takes the same `--config` and `--homepath` as Grafana's other commands, before `orbit`: `grafana cli --homepath /usr/share/grafana --config /etc/grafana/grafana.ini orbit restore`. Like every Grafana command that uses the database, it first runs Grafana's own migrations of the version it belongs to. Either Orbit version can run it, the old or the new one. It takes the migration lock, so it stops when a server is migrating; it can't see a server that is only running, so step 1 is yours.
+
 - **What it does:** it drops Orbit's tables, builds them again with the migrations that had run when the copy was made, and fills them from the copy. The list is append-only, so the old migrations give the same tables, keys and indexes on every database.
 - **What is lost:** everything Orbit stored after the copy was made, and the tables that the newer version added. Grafana's own tables do not change.
 - **If it stops half-way**, no Orbit starts until it has been run again. It then starts from the beginning, because a restore never changes the copy.

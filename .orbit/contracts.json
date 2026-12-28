@@ -127,6 +127,15 @@
       "docs": "6 (SM15), 12", "boards": "map", "code": "pkg/orbit/orbit.go"
     },
     {
+      "area": "backend", "concept": "Orbit commands (SM16)",
+      "needs": {
+        "pkg/cmd/grafana-cli/commands/commands.go": ["func runDbCommand(command func(commandLine utils.CommandLine, cfg *setting.Cfg, sqlStore db.DB) error) func(context *cli.Context) error", "var Commands = []*cli.Command{"],
+        "pkg/cmd/grafana-cli/utils/command_line.go": ["type CommandLine interface {", "Bool(name string) bool"]
+      },
+      "do": "Keep orbitcli.Command(runDbCommand) in Commands. InitializeForCLI must not build orbit.Service: the version gate would stop the restore command too.",
+      "docs": "6 (SM16)", "boards": "map", "code": "pkg/orbit/cli/"
+    },
+    {
       "area": "backend", "concept": "Orbit tables, own migrator (orbit_migration_log)",
       "needs": {
         "pkg/services/sqlstore/migrator/migrator.go": ["func NewScopedMigrator(engine *xorm.Engine, cfg *setting.Cfg, scope string) *Migrator", "func (mg *Migrator) AddCreateMigration()", "func (mg *Migrator) AddMigration(id string, m Migration)", "func (mg *Migrator) RunMigrations(ctx context.Context, isDatabaseLockingEnabled bool, lockAttemptTimeout int) (err error)", "mg.tableName = scope + \"_migration_log\"", "func NewMigrator(engine *xorm.Engine, cfg *setting.Cfg) *Migrator", "func (mg *Migrator) GetMigrationLog() (map[string]MigrationLog, error)", "func (mg *Migrator) GetMigrationIDs(excludeNotLogged bool) []string", "if !logItem.Success {", "if codeMigration, ok := m.(CodeMigration); ok {", "if !m.SkipMigrationLog() {", "func (mg *Migrator) RemoveMigrationLogs(migrationsIDs ...string)", "_, exists := mg.logMap[m.Id()]"],
