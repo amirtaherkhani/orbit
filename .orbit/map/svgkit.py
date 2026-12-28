@@ -61,13 +61,13 @@ def svg(uid, w, h, body, label):
 # --------------------------------------------------------------------------- A: page load
 def fig_load():
     b = []
-    b.append(container(8, 8, 604, 334, "up", "AppWrapper.tsx", "renders <RouterWrapper> (line 154)", frm=1, at=1))
-    b.append(container(22, 56, 576, 274, "up", "RoutesWrapper.tsx: RouterWrapper", "renders <AppChrome> around every route (lines 35, 47)", frm=1, at=1))
+    b.append(container(8, 8, 604, 334, "up", "AppWrapper.tsx", "renders <RouterWrapper> (line 155)", frm=1, at=1))
+    b.append(container(22, 56, 576, 274, "up", "RoutesWrapper.tsx: RouterWrapper", "renders <AppChrome> around every route (lines 36, 49)", frm=1, at=1))
     b.append(container(36, 102, 548, 214, "seam", "<AppChrome>: the import on line 9 is seam SM01", None, frm=2, at=2))
     b.append(tag(528, 109, "SM01", 44))
     b.append(node(50, 128, 262, 34, "ours", "ShellSwitch: reads the kill switch", frm=4, at=4, nid=None))
     b.append(node(50, 192, 330, 112, "ours", "AppShell (new)", [("TopBar, Dock, MenuSheet, AppBreadcrumb", "ts")], frm=6, at=6, first=36))
-    b.append(node(64, 238, 302, 56, "up", "Page (children of the shell)", [("Page.tsx:49 calls chrome.update(...)", "ts")], frm=6, at=6, first=38))
+    b.append(node(64, 238, 302, 56, "up", "Page (children of the shell)", [("Page.tsx:53 calls chrome.update(...)", "ts")], frm=6, at=6, first=38))
     b.append(node(404, 192, 166, 112, "ext", "AppChrome (stock)", [("renders when the", "ts"), ("switch is off or", "ts"), ("cannot be read", "ts")], frm=6, at=6, first=38, nid=None))
     b.append(edge("a", "M150,162 V192", "on", 158, 182, frm=6, at=6, anchor="start"))
     b.append(edge("a", "M312,145 H487 V192", "off or unreadable", 400, 139, frm=5, at=5))

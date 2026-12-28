@@ -278,7 +278,7 @@ CSS += r"""
 def codecard():
     return """
 <div class="codecard">
-  <div class="path"><span>public/app/routes/RoutesWrapper.tsx</span><span>SM01, line 9 of v13.4.0</span></div>
+  <div class="path"><span>public/app/routes/RoutesWrapper.tsx</span><span>SM01, line 9 of v13.4.1</span></div>
 <pre aria-label="One-line change to the import of AppChrome"><span class="ln ctx">import { ModalRoot, Stack } from '@grafana/ui';</span><span class="ln ctx"> </span><span class="ln del">import { AppChrome } from '../core/components/AppChrome/AppChrome';</span><span class="ln add">import { AppChrome } from '../orbit/entry';</span><span class="ln ctx">import { AppChromeExtensionPoint } from '../core/components/AppChrome/AppChromeExtensionPoint';</span></pre>
   <div class="cap">The JSX on lines 36 and 49 stays as it is. <code>orbit/entry</code> exports an <code>AppChrome</code> that renders the new shell or, as the safe default, the stock one.</div>
 </div>"""
@@ -297,7 +297,12 @@ def becards():
   <div class="cap">A leaf package that imports only <code>migrator</code>, like <code>anonservice</code>. Anything more would be an import cycle, because <code>sqlstore</code> imports <code>migrations</code>.</div>
 </div>
 </div>
-<p class="cap">Pattern {ev("V")} read in v13.4.0. Our lines {ev("P")}: not built yet (RK24). Where the lines sit in each list is illustrative.</p>"""
+<p class="cap">Pattern {ev("V")} read in v13.4.1. Our lines {ev("P")}: not built yet (RK24). Where the lines sit in each list is illustrative.</p>
+<div class="codecard" style="margin-top:12px">
+  <div class="path"><span>pkg/cmd/grafana-cli/commands/commands.go</span><span>SM16</span></div>
+<pre aria-label="Seam SM16: an import and one command line"><span class="ln ctx">	"github.com/grafana/grafana/pkg/infra/db"</span><span class="ln add">	orbitcli "github.com/grafana/grafana/pkg/orbit/cli"</span><span class="ln ctx"> </span><span class="ln ctx">var Commands = []*cli.Command{{ … }}</span><span class="ln add">	orbitcli.Command(runDbCommand),</span></pre>
+  <div class="cap">Built, with tests on SQLite, MySQL and PostgreSQL (FEA-117). It adds <code>grafana cli orbit restore</code>. Before an Orbit upgrade changes Orbit's tables, Orbit copies them in the same database; after an upgrade that went wrong, this command puts them back. Without <code>--yes</code> it only shows what would change. Grafana's own tables are never copied or changed.</div>
+</div>"""
 
 # ------------------------------------------------------------------ layers
 LAYERS = [
@@ -331,17 +336,17 @@ LAYERS = [
         ("Contract tests", "one per function, run on real upstream modules, so they fail when upstream shifts")],
   imp="Grafana internals. The only layer that may.",
   be=("has", "The API and JSON shapes consumed here, /api/orbit included.")),
- dict(cls="L-seam", id="L6", name="Seams", where="SM01 to SM14, .orbit/seams.json",
+ dict(cls="L-seam", id="L6", name="Seams", where="SM01 to SM16, .orbit/seams.json",
   resp="The only points where the overlay meets Grafana.",
   pats=[("Seam registry and drift guard", "CI rejects any upstream edit that is not on the list"),
         ("One branch, merge each release", "a Grafana tag comes in through one update/<tag> pull request: Grafana files taken from the tag, seam lines re-applied")],
   imp="n/a",
-  be=("has", "SM08 to SM12 are existing server features used as they are. SM13 and SM14 register pkg/orbit.")),
+  be=("has", "SM08 to SM12 are existing server features used as they are. SM13 and SM14 register pkg/orbit. SM16 adds its command.")),
  dict(cls="L-up", id="L7", name="Grafana", where="public/app/**, pkg/**",
   resp="Everything else, as shipped. We follow it and do not edit it.",
   pats=[("Followed, not forked", "every Grafana release is merged into the orbit branch; nothing is rebased")],
   imp="n/a",
-  be=("has", "Nav tree, Preferences, plugin loader. Unchanged except the SM13 and SM14 lines.")),
+  be=("has", "Nav tree, Preferences, plugin loader. Unchanged except the SM13, SM14 and SM16 lines.")),
 ]
 
 def layer_stack():
@@ -356,7 +361,7 @@ def layer_stack():
  <p class="imp"><span class="k">May import</span>{esc(L["imp"])}</p></div>
  <div class="{beclass}"><span class="k">Backend</span><br>{esc(L["be"][1])}</div></article>''')
     out.append('''<article class="layer" role="listitem"><div></div>
- <div class="be mod"><span class="k">Backend module, in v1</span><br><code>pkg/orbit</code> (OD23, trigger T6): tables <code>orbit_*</code>, API <code>/api/orbit/…</code>, settings <code>[orbit.apps]</code>. It registers its own routes like Grafana's own services, and is wired by SM13 and SM14.</div></article>''')
+ <div class="be mod"><span class="k">Backend module, in v1</span><br><code>pkg/orbit</code> (OD23, trigger T6): tables <code>orbit_*</code>, API <code>/api/orbit/…</code>, settings <code>[orbit.apps]</code>. It registers its own routes like Grafana's own services, and is wired by SM13 and SM14. Its command, <code>grafana cli orbit restore</code>, comes in through SM16.</div></article>''')
     out.append('''<article class="layer" role="listitem"><div></div>
  <div class="be alt"><span class="k">Backend, only when triggered</span><br>An in-tree App SDK app under <code>apps/</code>, on triggers T1 to T5. It costs registration edits, a Wire regeneration and a separate pull request.</div></article>''')
     out.append("</div>")
@@ -389,6 +394,7 @@ SEAMS = [
  ("SM11", "userstorage, orbit-bookmarks", "existing API", False), ("SM12", "AddIndexDataHook", "reserved, unused in v1", False),
  ("SM13", "pkg/orbit provider, wire_core.go", "edit, required, import and one line", True),
  ("SM14", "orbit_* migrations, migrations.go", "edit, required, import and one line", True),
+ ("SM16", "grafana cli orbit, commands.go", "edit, required, import and one line", True),
 ]
 def seam_list():
     return '<ul class="seams">' + "".join(
@@ -410,13 +416,13 @@ def stepper(sid, figure_svg, caption, items, title):
  {steps_html(items)}</div></div></div>'''
 
 LOAD = [
- ("The bundle loads and AppWrapper renders RouterWrapper.", "AppWrapper.tsx imports it on line 30 and renders it on line 154.", "V"),
+ ("The bundle loads and AppWrapper renders RouterWrapper.", "AppWrapper.tsx imports it on line 29 and renders it on line 155.", "V"),
  ("RoutesWrapper imports AppChrome from orbit/entry (SM01).", "Line 9 is the only required frontend edit. Not built yet, so the v0.1 spike has to prove it.", "I"),
- ("The import runs orbit/entry once.", "It pushes routes into <code>extraRoutes</code> (SM03) and registers hooks (SM04, SM05). Routes are read at render (<code>AppWrapper.tsx:108</code>, verified), so they are in place first. An import cycle through <code>routes.tsx</code> is unchecked.", "I"),
- ("RouterWrapper renders <AppChrome>, which is now ShellSwitch.", "The position of the JSX is at <code>RoutesWrapper.tsx:35</code> and <code>47</code>. Which component sits there is what SM01 changes.", "V"),
+ ("The import runs orbit/entry once.", "It pushes routes into <code>extraRoutes</code> (SM03) and registers hooks (SM04, SM05). Routes are read at render (<code>AppWrapper.tsx:111</code>, verified), so they are in place first. An import cycle through <code>routes.tsx</code> is unchecked.", "I"),
+ ("RouterWrapper renders <AppChrome>, which is now ShellSwitch.", "The position of the JSX is at <code>RoutesWrapper.tsx:36</code> and <code>49</code>. Which component sits there is what SM01 changes.", "V"),
  ("ShellSwitch reads the kill switch. If it cannot, stock wins.", "Recommended: a build-time default plus a local override, <code>?orbitShell=off</code> (OD1).", "P"),
  ("Switch on: AppShell renders the page as children. Switch off: the stock AppChrome does.", "Both read the same state, so the page does not change.", "I"),
- ("The page calls chrome.update(...) with sectionNav, pageNav and actions.", "<code>Page.tsx:49</code>. Pages never know which shell is active.", "V"),
+ ("The page calls chrome.update(...) with sectionNav, pageNav and actions.", "<code>Page.tsx:53</code>. Pages never know which shell is active.", "V"),
  ("The shell reads that state through orbit/upstream and re-renders.", "Breadcrumb and top-bar actions update. <code>useChromeState()</code> wraps <code>chrome.useState()</code>.", "I"),
 ]
 LIFE = [
@@ -425,7 +431,7 @@ LIFE = [
  ("Initialize runs the checks that need no app backend.", "Grafana version and compatibility, loading, signature, dependencies, the manifest, and <code>requires.orbit</code> against the Orbit API version.", "P"),
  ("Review: an Org Admin accepts the results.", "The acceptance and the accepted version go to <code>orbit_app_lifecycle</code> in <code>pkg/orbit</code> (OD23), so the gate cannot be skipped from the browser.", "P"),
  ("Setup and validate.", "Organisation, users and permissions, sub page permissions, data sources, app fields, icon and colour (board S16). Problems show and can be fixed before Enable.", "P"),
- ("Enable writes Grafana's own enabled setting.", "<code>plugins:write</code>, Org Admin. Health runs now, because <code>checkAppEnabled</code> answers only for an enabled app (<code>api.go:437</code>).", "V"),
+ ("Enable writes Grafana's own enabled setting.", "<code>plugins:write</code>, Org Admin. Health runs now, because <code>checkAppEnabled</code> answers only for an enabled app (<code>api.go:434</code>).", "V"),
  ("Migrate, if the app has pending migrations.", "After Enable, in maintenance mode: Org Admins only. Starts by itself unless <code>[orbit.apps] auto_migrate</code> is off. A failure disables the app; Retry enables it and runs it again (OD28).", "P"),
  ("Apps, pages and Manage.", "Authorized pages and bookmarks; Manage on the card (board S15). No audit list in v1: Grafana OSS has none (OD27); a global audit comes later (OD30).", "P"),
 ]
@@ -440,7 +446,7 @@ UPDATE = [
 BOOK = [
  ("The user bookmarks a page.", "From the MenuSheet header, the add-bookmark popover in the dock (board S20) or the bookmarks page, DockPagesView (board S11). Only nav-item URLs can be bookmarked.", "P"),
  ("useBookmarks builds the new list and its details.", "The write goes through it. Views never call the API.", "P"),
- ("One PATCH stores the ordered list in the user's preferences.", "<code>spec.navbar.bookmarkUrls</code>. The stock menu writes the same field the same way (<code>MegaMenu/hooks.ts:105,121-124</code>), so both shells see the same bookmarks.", "V"),
+ ("One PATCH stores the ordered list in the user's preferences.", "<code>spec.navbar.bookmarkUrls</code>. The stock menu writes the same field the same way (<code>MegaMenu/hooks.ts:128-131</code>), so both shells see the same bookmarks.", "V"),
  ("The details go to user storage.", "Service <code>orbit-bookmarks</code>, key <code>bookmarks.v1</code>: show in the dock, label, show name, added, source. Details of a URL that left the list are dropped on the next write.", "P"),
  ("On load the dock reads the user and the namespace resources.", "Whether a normal user's list call returns the namespace item is unverified (RK17).", "N"),
  ("It resolves in the client: user list, else org list, else computed.", "Client-side resolution lets a user keep a deliberately empty dock. Team-level values are ignored in v1 (OD2).", "P"),
@@ -520,7 +526,7 @@ NS = [
  ("orbit(seam): …", "commit prefix for upstream edits"),
 ]
 VERS = [
- ("Grafana", "upstream, unchanged", "<code>13.3.0</code>", "Upstream tag. Never changed: Grafana sends it to the plugin catalog to pick compatible plugins (<code>client.go:218-219</code>)."),
+ ("Grafana", "upstream, unchanged", "<code>13.3.0</code>", "Upstream tag. Never changed: Grafana sends it to the plugin catalog to pick compatible plugins (<code>client.go:255-256</code>)."),
  ("Fork release", "<code>v&lt;upstream&gt;+orbit.&lt;n&gt;</code>", "<code>v13.3.0+orbit.4</code>", "Git tag. Docker: <code>13.3.0-orbit.4</code>. <code>n</code> starts at 1 again on each upstream tag."),
  ("Orbit API", "SemVer", "<code>1.4.0</code>", "<code>.orbit/VERSION</code>. Major when apps or users break. Apps declare <code>requires.orbit</code>."),
  ("Each app", "its own SemVer", "<code>0.4.0</code>", "<code>plugin.json</code> <code>info.version</code>, with <code>grafanaDependency</code> checked by Grafana."),
@@ -529,7 +535,7 @@ GUARDS = [
  ("Seam allow-list", "Upstream changes only on the SM list, within maxChangedLines; wire_gen.go equals make gen-go", "accidental upstream edits"),
  ("Import boundaries", "The layer rules above", "Grafana internals leaking into the overlay"),
  ("Contract tests", "One per upstream/ function", "silent breakage on upgrade"),
- ("Deletable check", "Remove the orbit paths, revert SM01, SM06, SM13, SM14, regenerate Wire: stock Grafana", "hidden coupling"),
+ ("Deletable check", "Remove the orbit paths, revert SM01, SM06, SM13, SM14, SM16, regenerate Wire: stock Grafana", "hidden coupling"),
  ("Namespace check", "No upstream path, ini section, table, route or skill named orbit", "a future collision with our name"),
  ("AI files check", "Grafana's CLAUDE.md, AGENTS.md, skills, AI_POLICY.md, .gitignore unchanged", "agent configuration conflicts"),
  ("Lint, typecheck, Jest", "The repository's own commands", "regressions"),
@@ -551,7 +557,8 @@ DECIDED = [
  ("OD33", "One namespace, <code>orbit</code>"),
  ("OD34", "Grafana's version stays upstream; fork releases <code>+orbit.&lt;n&gt;</code>; Orbit API in SemVer"),
  ("OD35", "Grafana's AI files are never edited; ours are directory-scoped"),
- ("OD39", "Grafana's new admin side panel stays off: it is experimental and not part of the current version"),
+ ("OD38", "The first <code>/apis/</code> version, <code>v0alpha1</code>, is off until Grafana's own setting <code>runtime_config</code> switches it on; its data stays only in <code>orbit_app_lifecycle</code>"),
+ ("OD39", "Administration follows Grafana: its groups and order, and people see only the pages they can open. Grafana's new admin side panel stays off: it is experimental and not part of the current version"),
 ]
 OPEN = [
  ("OD4", "Version slicing (section 16)", "now"),
@@ -578,7 +585,7 @@ BODY = f"""
 <header class="hero">
  <div><h1>One import line decides who draws Grafana's frame</h1>
  <p class="lead">The new UI lives in new files under one name, <code>orbit</code>, and stock Grafana stays as shipped. The fork swaps the shell at a single import, and every page keeps working because pages talk to the shell through the state they already write. On the server, one isolated module keeps the app lifecycle.</p>
- <p class="facts"><b>Required upstream edits:</b> 3, all in the seam list: SM01 (frontend, one line), SM13 and SM14 (backend module, an import and one line each). <b>Optional:</b> SM06, one line. <b>Backend:</b> one module, <code>pkg/orbit</code>. Based on Grafana v13.4.0, read but not yet built.</p></div>
+ <p class="facts"><b>Required upstream edits:</b> 4, all in the seam list: SM01 (frontend, one line), SM13, SM14 and SM16 (backend module, an import and one line each). <b>Optional:</b> SM06, one line. <b>Backend:</b> one module, <code>pkg/orbit</code>. Based on Grafana v13.4.1.</p></div>
  {codecard()}
 </header>
 <div class="ask3">
@@ -600,9 +607,9 @@ BODY = f"""
 {layer_stack()}
 <div class="sub2"><h3>Who may import whom</h3>{matrix()}
 <p class="cap">Checked in CI by <code>.orbit/check-boundaries.mjs</code> {ev("P")}. The repository's <code>eslint.config.js</code> is an upstream file, so the rules are not added there.</p></div>
-<div class="sub2"><h3>Seams: three required edits, one optional, ten existing hooks and APIs</h3>{seam_list()}
+<div class="sub2"><h3>Seams: four required edits, one optional, ten existing hooks and APIs</h3>{seam_list()}
 {becards()}
-<div class="callout"><p><b>Deletable.</b> Remove <code>public/app/orbit/</code>, <code>pkg/orbit/</code>, <code>.orbit/</code> and our AI files, revert SM01, SM06, SM13 and SM14, regenerate <code>wire_gen.go</code>, and you have stock Grafana again. CI runs that check on every pull request. Left-over <code>orbit_*</code> tables are ignored: Grafana's migrator only looks up its own migrations ({ev("V")} <code>migrator.go:349-350</code>).</p></div></div>
+<div class="callout"><p><b>Deletable.</b> Remove <code>public/app/orbit/</code>, <code>pkg/orbit/</code>, <code>.orbit/</code> and our AI files, revert SM01, SM06, SM13, SM14 and SM16, regenerate <code>wire_gen.go</code>, and you have stock Grafana again. CI runs that check on every pull request. Left-over <code>orbit_*</code> tables are ignored: Grafana's migrator only looks up its own migrations ({ev("V")} <code>migrator.go:349-350</code>).</p></div></div>
 </section>
 
 <section id="runtime"><h2>How it runs</h2>
@@ -642,7 +649,7 @@ BODY = f"""
 <section id="fork"><h2>One name, three versions, two sets of AI files</h2>
 <p>The fork has to survive every upstream upgrade. Three rules keep our files apart from Grafana's: one name for everything we add, version numbers that never touch Grafana's own, and agent files that live only in our folders.</p>
 <div class="sub2"><h3>One name: orbit</h3>
-<p>One search finds all our code, nothing upstream is called <code>orbit</code> (checked in v13.4.0 and on <code>main</code>), and deleting the <code>orbit</code> paths gives stock Grafana again. The earlier name <code>custom</code> matched 1,899 Grafana files.</p>
+<p>One search finds all our code, nothing upstream is called <code>orbit</code> (checked in v13.4.1 and on <code>main</code>), and deleting the <code>orbit</code> paths gives stock Grafana again. The earlier name <code>custom</code> matched 1,899 Grafana files.</p>
 <ul class="ns">{''.join(f"<li><code>{esc(a)}</code><span>{esc(b)}</span></li>" for a, b in NS)}</ul></div>
 <div class="sub2"><h3>Three version numbers, kept apart</h3>
 <div class="tw"><table class="tbl"><thead><tr><th>What</th><th>Format</th><th>Example</th><th>Where and why</th></tr></thead><tbody>
@@ -667,7 +674,7 @@ BODY = f"""
 </section>
 
 <section id="status"><h2>Where things stand</h2>
-<p>The design canvas has 76 boards. The architecture is read against Grafana v13.4.0, but no design board is built in the app yet: the running app shows an empty Orbit frame, so UI choices are judged on the canvas. Open decisions wait for the version that needs them.</p>
+<p>The design canvas has 76 boards. The architecture is read against Grafana v13.4.1, but no design board is built in the app yet: the running app shows an empty Orbit frame, so UI choices are judged on the canvas. Open decisions wait for the version that needs them.</p>
 <p>Orbit has its own look, but keeps Grafana's UX, base behaviour and components, and Grafana's backend and API standards. The boards for Grafana's assistant (S24 to S29, C28) are approved by the owner and merged (PR #177, revision note 125). They follow Grafana's Assistant in the message box, the chat header, the conversation list, the canvas and the Chat icon. The five differences found in the review are fixed there: the Workspace button beside Chat, investigations (Cloud only), the mode selector, the home and Settings pages, and the state Assistant not configured.</p>
 <div class="two">
  <div><h3>Decided</h3>
@@ -680,7 +687,7 @@ BODY = f"""
 </div>
 <div class="sub2"><h3>Still unverified</h3><ul class="plain">{''.join(f"<li>{esc(u)}</li>" for u in UNVERIFIED)}</ul></div>
 </section>
-<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. The section "Where things stand" is up to revision note 124 (2026-12-26). Grafana v13.4.0; file and line references point at that tag.</p>
+<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. The section "Where things stand" is up to revision note 131 (2026-12-28), and so are seam SM16 and the restore command. Grafana v13.4.1; file and line references point at that tag.</p>
 </div>
 """
 
