@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Status | Draft for review, revision 2 (completeness audit applied, see section 17). First product code: an empty shell behind a kill switch (FEA-64) and the backend module `pkg/orbit` (FEA-65). None of the design is built yet; where the work stands: `HANDOFF.md`. |
-| Base | Grafana **v13.4.0** (tag). All `file:line` references are to that tag, except in sections 7 and 17, which are dated records. A claim marked "Verified in v13.3.0" was read in that version; `node .orbit/scripts/check-grafana.mjs` checks at every update that what Orbit relies on is still there. |
+| Base | Grafana **v13.4.1** (tag). All `file:line` references are to that tag, except in sections 7 and 17, which are dated records. A claim marked "Verified in v13.3.0" was read in that version; `node .orbit/scripts/check-grafana.mjs` checks at every update that what Orbit relies on is still there. |
 | Compared against | upstream `main` at `578a5dbc8` (2026-11-03) |
 | Owner | Amir |
 | Format | English, Markdown |
@@ -22,7 +22,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 | Kind | IDs | Where |
 | --- | --- | --- |
 | Design boards | `R01`-`R14` reference, `C01`-`C29` components (`C24`, `C25`, `C27` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
-| Seams | `SM01`-`SM15` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
+| Seams | `SM01`-`SM16` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
 | Open decisions | `OD1`-`OD40` (some withdrawn) | section 20 |
 | Escalation triggers | `T1`-`T6` | section 12 |
@@ -36,9 +36,9 @@ The first shell (`public/app/orbit/`) and the backend module (`pkg/orbit/`) are 
 
 ## 1. Summary
 
-1. **Overlay, not rewrite.** The new UI lives in `public/app/orbit/` as new files. Upstream frontend files are edited in exactly one place that is required (`RoutesWrapper.tsx`, one line, SM01) and one place that is optional (`i18next.config.ts`, one line, SM06). The backend module adds two small registrations of two lines each, an import and one line (SM13, SM15).
+1. **Overlay, not rewrite.** The new UI lives in `public/app/orbit/` as new files. Upstream frontend files are edited in exactly one place that is required (`RoutesWrapper.tsx`, one line, SM01) and one place that is optional (`i18next.config.ts`, one line, SM06). The backend module adds three small registrations of two lines each, an import and one line (SM13, SM15, and SM16 for its command).
 2. **View-swap behind a stable model.** Pages talk to the shell only through the `AppChromeService` state (`chrome.update(...)`). The new `AppShell` reads that same state, so every existing Grafana page keeps working without changes.
-3. **Apps are app plugins** in their own repositories, using Grafana's existing plugin system. A sidecar file `ui.json` carries the UI-only metadata (accent, dock/menu defaults, page descriptions). Grafana's backend gets **one isolated module, `pkg/orbit`** (decided 2026-11-17, OD23): its own tables (`orbit_*`) and API for the app lifecycle, in Grafana's resource format `/apis/apps.orbit-lab.dev/…` (owner, 2026-12-16; section 12, #121), wired with two small registrations (SM13, SM15) and its own migrator. Everything else uses existing Grafana APIs.
+3. **Apps are app plugins** in their own repositories, using Grafana's existing plugin system. A sidecar file `ui.json` carries the UI-only metadata (accent, dock/menu defaults, page descriptions). Grafana's backend gets **one isolated module, `pkg/orbit`** (decided 2026-11-17, OD23): its own tables (`orbit_*`) and API for the app lifecycle, in Grafana's resource format `/apis/apps.orbit-lab.dev/…` (owner, 2026-12-16; section 12, #121), wired with three small registrations (SM13, SM15, SM16) and its own migrator. Everything else uses existing Grafana APIs.
 4. **Bookmarks** (shown in the dock for the active app and in the Bookmarks list) are stored in Preferences (`navbar.bookmarkUrls`): the organization default lives in the `namespace` resource and the per-user override in `user-<uid>`. The client resolves them (section 11).
 5. **Upgrades follow every minor release tag** (13.4, 13.5, ...) with a patch-stack rebase. CI enforces three guards: a seam allow-list, import boundaries, and contract tests against the upstream shapes we depend on.
 6. **Two things changed during review** (details in section 17): Grafana's lint rules ban `config.apps` and `config.featureToggles`, so app discovery and the kill switch use different mechanisms than first proposed.
@@ -62,7 +62,7 @@ Goals (from the request):
 
 Constraints found in the code:
 
-- A plugin **cannot** replace the chrome. The extension point `grafana/app/chrome/v1` renders only for the setup-guide plugin (`AppChromeExtensionPoint.tsx`, `renderLimitedComponents`), and `AppChromeService` re-derives `chromeless` from the current route on every update (`AppChromeService.tsx:116,124`). **Verified.**
+- A plugin **cannot** replace the chrome. The extension point `grafana/app/chrome/v1` renders only for the setup-guide plugin (`AppChromeExtensionPoint.tsx`, `renderLimitedComponents`), and `AppChromeService` re-derives `chromeless` from the current route on every update (`AppChromeService.tsx:117,125`). **Verified.**
 - `<AppChrome>` has exactly one production consumer: `public/app/routes/RoutesWrapper.tsx:9`. The other consumers are test helpers (`features/scopes/tests/utils/render.tsx`, `features/explore/spec/helper/setup.tsx`). **Verified.**
 - Repository rules (`AGENTS.md`): follow existing patterns, keep changes focused, separate frontend and backend pull requests, run `make gen-go` after DI changes.
 
@@ -151,12 +151,12 @@ flowchart TB
     SM02["SM02 AppChromeService state"]
     SM03["SM03-SM05 extraRoutes, AppWrapper hooks, Branding"]
     SM08["SM08-SM11 Preferences, navTree, plugin assets, userstorage"]
-    SM13["SM13, SM15 bootstrap/wire/sets.go, background_services.go: an import and one line each"]
+    SM13["SM13, SM15, SM16 bootstrap/wire/sets.go, background_services.go, grafana-cli commands.go: an import and one line each"]
   end
   subgraph BK["Backend module: pkg/orbit/ (new files only)"]
     PO["app lifecycle: orbit_* tables, /apis/apps.orbit-lab.dev"]
   end
-  subgraph UP["Grafana v13.4.0 upstream, otherwise untouched"]
+  subgraph UP["Grafana v13.4.1 upstream, otherwise untouched"]
     AC["AppChrome: kept and switchable"]
     PR["Preferences, navtree, plugin loader"]
     PA["Page, Scenes, panels"]
@@ -176,7 +176,7 @@ Reading the diagram:
 
 - Everything new sits in the overlay. App plugins are separate products that talk to Grafana through the normal plugin contract.
 - All traffic from the overlay to Grafana passes the ACL and then one of the numbered seams (section 6).
-- The only frontend upstream edit that changes behaviour is SM01. SM13 and SM15 only register and start the backend module `pkg/orbit`, which the overlay reaches through the ACL and `/api/orbit`.
+- The only frontend upstream edit that changes behaviour is SM01. SM13 and SM15 only register and start the backend module `pkg/orbit`, which the overlay reaches through the ACL and `/api/orbit`. SM16 adds the module's command, `grafana cli orbit restore`.
 
 ### 5.2 Layers and patterns
 
@@ -197,7 +197,7 @@ flowchart TB
     B1["Plugin loader and static assets, SM10"]
     B2["Nav tree built from plugin includes, SM09"]
     B3["Preferences API SM08, userstorage SM11"]
-    B5["pkg/orbit module (OD23, T6)<br/>orbit_* tables, /apis/apps.orbit-lab.dev, SM13 SM15"]
+    B5["pkg/orbit module (OD23, T6)<br/>orbit_* tables, /apis/apps.orbit-lab.dev, SM13 SM15 SM16"]
     B4["Escalation only: in-tree App SDK app, triggers T1 to T5"]
   end
   L2 --> L4
@@ -222,8 +222,8 @@ flowchart TB
 | **L3 Shell** | `orbit/shell/` | Frame, top bar, dock, menu sheet, switchers | View-swap behind a stable model; observer (reads `chrome.useState()`); kill switch with fail-safe default | L4, `theme/`, `upstream/chrome.ts` | None in v1 |
 | **L4 Apps domain** | `orbit/apps/` (non-view code), `apps/manifest/` | App registry, manifest parsing, bookmark resolution, active app | Adapter and resolver (user, then org, then computed); null object (defaults on failure); parse, don't cast (lint bans `as`); one place for each rule | `upstream/*` | Reads the existing nav tree, Preferences and plugin asset endpoints; reads and writes the app lifecycle through `/api/orbit/…` (`pkg/orbit`, OD23) |
 | **L5 ACL** | `orbit/upstream/` | Small, stable functions and hooks named after what we need | Anti-Corruption Layer (facade); one contract test per function | Grafana internals | The HTTP and API shapes consumed here |
-| **L6 Seams** | SM01-SM15 in section 6; `.orbit/seams.json` | The only points where the overlay meets Grafana | Hook registration (Grafana's own `extraRoutes`, `addEnterpriseProviders`, ...); seam registry with drift guard; patch stack | n/a | SM08-SM12 are existing server features used as they are; SM13 and SM15 register and start `pkg/orbit` |
-| **L7 Grafana** | `public/app/**`, `pkg/**` | Everything else | Unchanged. We follow it, we do not edit it. | n/a | Nav tree, Preferences, plugin loader; unchanged except the SM13 and SM15 lines |
+| **L6 Seams** | SM01-SM16 in section 6; `.orbit/seams.json` | The only points where the overlay meets Grafana | Hook registration (Grafana's own `extraRoutes`, `addEnterpriseProviders`, ...); seam registry with drift guard; patch stack | n/a | SM08-SM12 are existing server features used as they are; SM13 and SM15 register and start `pkg/orbit`; SM16 adds its command |
+| **L7 Grafana** | `public/app/**`, `pkg/**` | Everything else | Unchanged. We follow it, we do not edit it. | n/a | Nav tree, Preferences, plugin loader; unchanged except the SM13, SM15 and SM16 lines |
 
 Rules that keep the layers honest (checked by `.orbit/scripts/check-boundaries.mjs`, section 8):
 
@@ -376,14 +376,14 @@ flowchart TB
 
 ## 6. Seam registry
 
-A seam is any point where the overlay touches Grafana. There are fourteen (SM14 was withdrawn on 2026-12-16). Three are required edits of upstream files: SM01 (frontend, one line) and SM13 and SM15 (the `pkg/orbit` backend module, OD23; an import and one line each). SM06 is an optional one-line edit. The rest use hooks or APIs that Grafana already exposes.
+A seam is any point where the overlay touches Grafana. There are fifteen (SM14 was withdrawn on 2026-12-16). Four are required edits of upstream files: SM01 (frontend, one line) and SM13, SM15 and SM16 (the `pkg/orbit` backend module, OD23; an import and one line each). SM06 is an optional one-line edit. The rest use hooks or APIs that Grafana already exposes.
 
 Columns: **churn** is the number of commits that touched that file on `main` (last year / last 90 days).
 
-| ID | Seam | Location in v13.4.0 | Kind | Churn | Status |
+| ID | Seam | Location in v13.4.1 | Kind | Churn | Status |
 | --- | --- | --- | --- | --- | --- |
 | SM01 | Replace `AppChrome` | `public/app/routes/RoutesWrapper.tsx:9` (import), `:36` and `:49` (JSX) | **edit**, one line | 4 / 1 | Verified |
-| SM02 | State contract between pages and shell | `AppChromeService.tsx:116,124` (`update`); `public/app/core/components/Page/Page.tsx:53` | internal API, no edit | 13 / 4 | Verified |
+| SM02 | State contract between pages and shell | `AppChromeService.tsx:117,125` (`update`); `public/app/core/components/Page/Page.tsx:53` | internal API, no edit | 13 / 4 | Verified |
 | SM03 | `extraRoutes` | `public/app/routes/routes.tsx:48` (array), `:679` (spread); read at render in `AppWrapper.tsx:111` | official hook | 33 / 9 | Verified |
 | SM04 | `addEnterpriseProviders`, `addBodyRenderHook`, `addPageBanner` | `AppWrapper.tsx:52,56,60` | official hook | 15 / 3 | Verified |
 | SM05 | `Branding` | `core/components/Branding/Branding.tsx:145` | official hook | 8 / 1 | Verified that the class exists; fields not reviewed |
@@ -397,6 +397,7 @@ Columns: **churn** is the number of commits that touched that file on `main` (la
 | SM13 | Register the `pkg/orbit` service | an import and one provider line, `orbit.ProvideService,`, in `pkg/server/bootstrap/wire/sets.go`, the OSS provider set (the list where `queryhistory.ProvideService` sits at `:261`). `pkg/server/wire_core.go` is Enterprise's copy (`//go:build wireinject && (enterprise \|\| pro)`) and is not edited. `pkg/server/bootstrap/wire/wire_gen.go` is regenerated with `make gen-go`, never edited by hand | **edit**, import plus one line | not measured | Verified 2026-12-16 (FEA-65) |
 | SM14 | Withdrawn 2026-12-16 (FEA-65) | was: one line in `pkg/services/sqlstore/migrations/migrations.go`. Grafana's `TestOSSMigrationIDsGolden` pins every OSS migration ID in `testdata/migration_ids.txt`, so Orbit's IDs there would be a Grafana file to edit at every update. Orbit runs its own migrator instead (below, and section 12) | none | none | Withdrawn |
 | SM15 | Start the `pkg/orbit` service with Grafana | an import and one parameter, `_ *orbit.Service,`, in `ProvideBackgroundServiceRegistry` in `pkg/registry/backgroundsvcs/background_services.go`, under Grafana's own comment `// Need to make sure these are initialized` (`:103-109`). Wire builds only what an injector needs, so a provider listed in SM13 alone is never called | **edit**, import plus one line | not measured | Verified 2026-12-16 (FEA-65) |
+| SM16 | List Orbit's commands in `grafana cli` | an import and one line, `orbitcli.Command(runDbCommand),`, at the end of `Commands` in `pkg/cmd/grafana-cli/commands/commands.go` (`:248`). `runDbCommand` (`:39`) is Grafana's own wrapper for commands that use the database. No hook adds a command to `grafana cli` | **edit**, import plus one line | not measured | Verified 2026-12-28 (FEA-117) |
 
 Notes:
 
@@ -405,7 +406,8 @@ Notes:
 - **SM04 must not be called while `orbit/entry` loads** (Verified by reading v13.4.0, not run). `AppWrapper` imports `RoutesWrapper`, which imports `orbit/entry` (SM01). So `orbit/entry` runs before `AppWrapper.tsx` has created the arrays the hooks push into (`:48-50`), and a call throws a `ReferenceError` that stops the page. `AppShell` wraps its own providers instead; a hook may be called later, for example in an effect.
 - **SM06 is optional but recommended.** `eslint.config.js:457-476` (pattern `public/app/!(plugins)/**`) makes `@grafana/i18n/no-untranslated-strings` an error for files in `public/app/orbit/`. Whether the `basePaths` option narrows that rule was not reviewed (Inferred). Using `t()` is therefore required, and without the ignore line `make i18n-extract` copies our keys into `public/locales/en-US/grafana.json`, a file with 1,085 commits in a year.
 - **SM13 and SM15 follow Grafana's own pattern** (Verified on query history and FEA-65): a service takes `routing.RouteRegister` in its `ProvideService` and registers its own API endpoints (`pkg/services/queryhistory/queryhistory.go:17-35`, `pkg/services/queryhistory/api.go:17`), so no route file is edited; its provider is listed once in the OSS set, and it is listed as `_` in `ProvideBackgroundServiceRegistry` like `ofrep` and `tokenexchange`, so Grafana builds it at start-up.
-- **Orbit's tables need no seam.** `ProvideService` runs Orbit's own migrator, `migrator.NewScopedMigrator(engine, cfg, "orbit")`, with its own log table `orbit_migration_log`, the way unified storage runs its own (`pkg/storage/unified/sql/db/migrations/migrator.go:13`). Grafana's `migration_log` and its golden ID list never contain Orbit's migrations. It honours Grafana's `[database] migration_locking` settings, and Grafana does not start if an Orbit migration fails. Only `pkg/orbit/migrations/engine.go` calls Grafana's migration engine; the migration list talks to an Orbit interface (`Steps`), so a change in Grafana's engine changes that one file (contract in `.orbit/contracts.json`, test `engine_test.go`). Downgrades (decided 2026-12-16): Orbit's migrations stay add-only with a version gate (#116), so the previous Orbit release still starts on the newer database and anything older stops with a message to restore the backup; before a new migration Orbit copies only its own `orbit_` tables and keeps only the newest copy, with a restore command (#117). There are no undo migrations. Rules in `.claude/rules/orbit-structure.md`.
+- **Orbit's tables need no seam.** `ProvideService` runs Orbit's own migrator, `migrator.NewScopedMigrator(engine, cfg, "orbit")`, with its own log table `orbit_migration_log`, the way unified storage runs its own (`pkg/storage/unified/sql/db/migrations/migrator.go:13`). Grafana's `migration_log` and its golden ID list never contain Orbit's migrations. It honours Grafana's `[database] migration_locking` settings, and Grafana does not start if an Orbit migration fails. Only `pkg/orbit/migrations/engine.go` calls Grafana's migration engine; the migration list talks to an Orbit interface (`Steps`), so a change in Grafana's engine changes that one file (contract in `.orbit/contracts.json`, test `engine_test.go`). Downgrades (decided 2026-12-16): Orbit's migrations stay add-only with a version gate (#116), so the previous Orbit release still starts on the newer database and anything older stops with a message to restore the backup; before a new migration Orbit copies only its own `orbit_` tables inside the same database and keeps only the newest copy, and `grafana cli orbit restore` puts them back (#117, SM16). There are no undo migrations. Rules in `.claude/rules/orbit-data.md`.
+- **SM16 adds one command, `grafana cli orbit restore`** (Verified on FEA-117). Without `--yes` it only shows the copy and what would change; with `--yes` it puts Orbit's tables back and loses what Orbit stored after the copy. Grafana's own tables do not change. The code is in `pkg/orbit/cli/` and `pkg/orbit/migrations/` (`copy.go`, `restore.go`). `InitializeForCLI` must not build `orbit.Service`, or the version gate would stop the restore too. Steps for the operator: `MIGRATIONS.md`, section 8.
 - Every edit row is recorded in the allow-list `.orbit/seams.json`, and CI rejects any other modified upstream file (section 13).
 
 ## 7. Dry run against `main`
@@ -517,7 +519,7 @@ The top bar has more parts than `actions` and `breadcrumbActions`; section 9.2.1
 
 ### 9.2 Parity checklist
 
-The stock `AppChrome.tsx` does more than draw a frame. A custom shell must mirror each behaviour or consciously drop it. Decisions are **proposed** and are confirmed in v0.2 by re-reading `AppChrome.tsx` at the then-current tag. Line numbers are v13.4.0.
+The stock `AppChrome.tsx` does more than draw a frame. A custom shell must mirror each behaviour or consciously drop it. Decisions are **proposed** and are confirmed in v0.2 by re-reading `AppChrome.tsx` at the then-current tag. Line numbers are v13.4.1.
 
 | Stock behaviour | Location | Proposed v1 decision |
 | --- | --- | --- |
@@ -997,7 +999,7 @@ Consequences to document for admins:
 
 ## 12. Backend
 
-**v1 adds one isolated backend module, `pkg/orbit`** (decided 2026-11-17, OD23; trigger T6). It owns the app lifecycle state (`orbit_app_lifecycle`), the update check and the lifecycle gates, with its own API in Grafana's resource format `/apis/apps.orbit-lab.dev/…` (see **API format** below; the first wiring test in PR #108 still answers `GET /api/orbit`). It is registered with two small seams, an import and one line each (SM13 provider, SM15 start-up), runs its own migrations with its own log table `orbit_migration_log` (section 6), registers its own routes like Grafana's own services do, and can be removed by deleting `pkg/orbit` and reverting those two seams (left-over `orbit_*` tables are ignored). Everything else uses what exists: How Orbit's data and migrations work, and the rules for them, are in `MIGRATIONS.md`.
+**v1 adds one isolated backend module, `pkg/orbit`** (decided 2026-11-17, OD23; trigger T6). It owns the app lifecycle state (`orbit_app_lifecycle`), the update check and the lifecycle gates, with its own API in Grafana's resource format `/apis/apps.orbit-lab.dev/…` (see **API format** below; the first wiring test in PR #108 still answers `GET /api/orbit`). It is registered with three small seams, an import and one line each (SM13 provider, SM15 start-up, SM16 commands), runs its own migrations with its own log table `orbit_migration_log` (section 6), registers its own routes like Grafana's own services do, and can be removed by deleting `pkg/orbit` and reverting those three seams (left-over `orbit_*` tables are ignored). Everything else uses what exists: How Orbit's data and migrations work, and the rules for them, are in `MIGRATIONS.md`.
 
 - Apps and pages: plugin system and nav tree.
 - App backends: Go plugin SDK in the plugin's own repository.
@@ -1056,7 +1058,9 @@ Version stages, as Grafana's policy in `apis.md` defines them. Each move to the 
 
 The Orbit release version (`.orbit/VERSION`, SemVer, section 13) is separate and stays as it is.
 
-Modular and easy to update: all logic stays in `pkg/orbit` (service, storage, migrations). `apps/orbit/` (CUE kinds, App SDK generated code) and `pkg/registry/apps/orbit/` (installer) only adapt it, as playlist and shorturl do. Cost: three more registration points in Grafana files become seams, `go.work` (one line), `pkg/registry/apps/wireset.go` (one line) and `pkg/registry/apps/apps.go` (`ProvideAppInstallers`, a parameter and an append), and the seam guard needs a rule for them. To check while building (Inferred): which dual-writer mode Grafana picks for a resource with legacy storage and no unified-storage setting (it must keep data only in `orbit_app_lifecycle`), and how the alpha version is switched on (Orbit's `[orbit]` section or the manifest's `served` flag).
+Modular and easy to update: all logic stays in `pkg/orbit` (service, storage, migrations). `apps/orbit/` (CUE kinds, App SDK generated code) and `pkg/registry/apps/orbit/` (installer) only adapt it, as playlist and shorturl do. Cost: three more registration points in Grafana files become seams, `go.work` (one line), `pkg/registry/apps/wireset.go` (one line) and `pkg/registry/apps/apps.go` (`ProvideAppInstallers`, a parameter and an append), and the seam guard needs a rule for them.
+
+Switch and storage (owner, 2026-12-28; OD38): `v0alpha1` is `served: false` in the manifest, and Grafana's own setting `[grafana-apiserver] runtime_config = apps.orbit-lab.dev/v0alpha1=true` switches it on. The data stays only in `orbit_app_lifecycle`, in Grafana's legacy storage mode (`Mode0`). Details and rules: OD38 in section 20.
 
 ### 12.1 Audit log reference (input for OD30)
 
@@ -1068,7 +1072,7 @@ Read in the Grafana v13.3.0 source and its bundled docs on 2026-11-17, to design
 | --- | --- | --- |
 | Audit package | `pkg/apiserver/auditing/` (`event.go`, `logger.go`, `policy.go`, `noop.go`, `middleware.go`) | Types and interfaces only. Every implementation that OSS wires is a no-op |
 | Kubernetes audit backend | `pkg/registry/apis/wireset.go:51-52` wires `ProvideNoopBackend` and `ProvideNoopPolicyRuleProvider`; `pkg/services/apiserver/service.go:462-463` passes them to the API server config | Events of the Kubernetes-style APIs (`/apis/...`) go to a backend whose `ProcessEvents` drops them |
-| Policy per API group | `APIGroupAuditor.GetPolicyRuleEvaluator()` (`pkg/services/apiserver/builder/common.go:67-72`), collected by `EvaluatorPolicyRuleFromBuilders` (`builder/helper.go:469`) | An API group must opt in. Only dashboards (`pkg/registry/apis/dashboard/register.go:1711`) and provisioning (`pkg/registry/apis/provisioning/register.go:1752`) do, with the default evaluator |
+| Policy per API group | `APIGroupAuditor.GetPolicyRuleEvaluator()` (`pkg/services/apiserver/builder/common.go:67-72`), collected by `EvaluatorPolicyRuleFromBuilders` (`builder/helper.go:469`) | An API group must opt in. Only dashboards (`pkg/registry/apis/dashboard/register.go:1726`) and provisioning (`pkg/registry/apis/provisioning/register.go:1752`) do, with the default evaluator |
 | Default policy | `NewDefaultGrafanaPolicyRuleEvaluator` (`policy.go`) | Skips non-resource and `watch` requests, and requests from the privileged loopback group (to avoid duplicates from `/api` calls). Level Metadata; RequestResponse for `create` (to get the new object's name). Logs only at stage ResponseComplete |
 | Event shape | `auditing.Event` (`event.go`) | `namespace`, `observedAt` (RFC3339Nano, UTC), `subjectUID`, `verb`, `object`, `apiGroup`, `apiVersion`, `resource`, `subResource`, `outcome` (`success`, `failure_unauthorized`, `failure_not_found`, `failure_generic`, `unknown`), `extra` (map). It can be written as JSON (`MarshalJSON`) or as key-value pairs (`KVPairs`, with `audit=true`) |
 | Logger interface | `auditing.Logger` (`logger.go`): `Log(Sinkable)`, `Close()`, `Type()`; `FromContext(ctx)` | `DefaultLogger = &NoopLogger{}`. A real logger can be put in the request context or set as the default |
@@ -1146,7 +1150,7 @@ For a patch release, steps 7 and 10 can be short: the diff is small. For a minor
 | Import boundaries (`.orbit/scripts/check-boundaries.mjs`) | Rules in section 8 | Leaking Grafana internals into the overlay |
 | Grafana contracts (`.orbit/scripts/check-grafana.mjs`) | Everything in `.orbit/contracts.json` is still in Grafana's files at the base tag: frontend, backend and infrastructure | An update that silently removes what Orbit relies on |
 | Contract tests | One per `upstream/` function | Silent breakage on upgrade |
-| Deletable check | Remove `public/app/orbit/`, `pkg/orbit/`, `.orbit/` and our AI files (section 13.6), revert the seam commits (SM01, SM06, SM13, SM15) and regenerate `wire_gen.go`; `git diff --quiet <base tag>` must pass | Hidden coupling to upstream files |
+| Deletable check | Remove `public/app/orbit/`, `pkg/orbit/`, `.orbit/` and our AI files (section 13.6), revert the seam commits (SM01, SM06, SM13, SM15, SM16) and regenerate `wire_gen.go`; `git diff --quiet <base tag>` must pass | Hidden coupling to upstream files |
 | Namespace check (`check-namespace.mjs`) | No upstream path, `.ini` section, table, route or skill named `orbit` (section 13.4) | A future upstream collision with our name |
 | AI files check (in `.orbit/scripts/check-seams.mjs`) | Grafana's `CLAUDE.md`, `AGENTS.md`, `.claude/skills/*` (theirs), `AI_POLICY.md` and `.gitignore` unchanged (section 13.6) | Conflicts in agent configuration |
 | Lint, typecheck, Jest | Existing repository commands | Regressions |
@@ -1155,12 +1159,13 @@ For a patch release, steps 7 and 10 can be short: the diff is small. For a minor
 
 ```json
 {
-  "base": "v13.3.1",
+  "base": "v13.4.1",
   "edits": [
     { "id": "SM01", "file": "public/app/routes/RoutesWrapper.tsx", "maxChangedLines": 2 },
     { "id": "SM06", "file": "i18next.config.ts", "maxChangedLines": 1 },
     { "id": "SM13", "file": "pkg/server/bootstrap/wire/sets.go", "maxChangedLines": 2 },
-    { "id": "SM15", "file": "pkg/registry/backgroundsvcs/background_services.go", "maxChangedLines": 2 }
+    { "id": "SM15", "file": "pkg/registry/backgroundsvcs/background_services.go", "maxChangedLines": 2 },
+    { "id": "SM16", "file": "pkg/cmd/grafana-cli/commands/commands.go", "maxChangedLines": 2 }
   ],
   "generated": ["pkg/server/bootstrap/wire/wire_gen.go", "pkg/server/wire_gen.go"]
 }
@@ -1191,7 +1196,7 @@ Everything the fork adds uses one short name, **`orbit`**. One search finds all 
 | --- | --- |
 | Fork tooling, version, compatibility table, changelog, docs, CI guards | `.orbit/` at the repository root (hidden, like Grafana's own `.citools`) |
 | Frontend | `public/app/orbit/` (section 8; inside `public/app` so Grafana's build compiles it) |
-| Backend module | `pkg/orbit/` (inside Grafana's Go module); wired with seams SM13 and SM15 (an import and one line each); own migrator with `orbit_migration_log` |
+| Backend module | `pkg/orbit/` (inside Grafana's Go module); wired with seams SM13, SM15 and SM16 (an import and one line each); own migrator with `orbit_migration_log` |
 | Branches | `orbit` (the product, default branch), `hotfix/<version>` only when needed; work branches `orbit-<type>/<issue>-<topic>` |
 | Git tags and Docker tags | `v13.3.1+orbit.<n>` and `13.3.1-orbit.<n>`; release candidates `v13.3.1+orbit.<n>.rc.<m>` and `13.3.1-orbit.<n>-rc.<m>` (section 13.5) |
 | Settings in `grafana.ini` | `[orbit]`, `[orbit.apps]` (`auto_migrate`), `[orbit.audit]` (later, OD30). Our own settings instead of entries in Grafana's feature-toggle registry, which is an upstream file |
@@ -1449,6 +1454,8 @@ Revision 4 (2026-11-04):
 127. 2026-12-26: this document brought in line with the rules cleanup (AI-182, #182). Corrected: the status and RK01 (the first shell and the backend module exist), the file tree and the place of the contract tests (sections 8 and 13.2), branch names, which always carry an issue number (13.1, 13.2), the agent files that exist (13.6), and the board count in sections 21 and 23. The rules for a Grafana update are now `RULES.md` in the `orbit-upstream-update` skill, no longer `.claude/rules/orbit-update.md`; older notes keep the old name. No decision changed.
 128. 2026-12-26: Grafana's Administration side panel drawn in Orbit's frame, off by default (OD39, #168): S30 (wide), S31 (below 769px), S32 (the menu with Administration as a single row) and C29 SectionNav are new; S23 gets a second switch; C06, C26, P05, R01, R03, R06 and R12 change. The canvas has 76 boards. The boards are in review. How the Administration pages are organised and what people without full admin rights see stay open. `lc_fit.py` now measures every board with Inter and at its own width: R05, R07, R08, R09, R11, C14 and C17 were cut at the bottom on the live canvas and are taller. Changed: the ID table and section 8.
 129. 2026-12-28: the owner approved the Administration side panel boards of note 128 (OD39, #168), with one change: the small-screen button on C29, S23, S30 and S31 says "Administration" instead of Grafana's "Menu", because the top bar already has a Menu button. Also decided: the dock stays centred while the panel is open, and Orbit's own Apps pages do not show the panel. How the Administration pages are organised and what people without full admin rights see stay open. The live canvas (version 1798486574-0dd5, with the renamed button) and map (version 1798316780-ec93) are recorded in `artifacts.json`. Changed: OD39 in section 20; boards C29, R03, R06 and R12.
+130. 2026-12-28: this document moved to Grafana v13.4.1 (DOC-195, #195; the update itself is UPD-184), checked by comparing every `file:line` reference and every contract in the two versions. The base, the seam table and the line references name v13.4.1; the references that moved are `AppChromeService.tsx:117,125` and `dashboard/register.go:1726`. Dated notes keep v13.4.0. New in sections 1, 5, 6, 12, 13, 19 and 22: seam SM16 and the command `grafana cli orbit restore` (FEA-117, #117). `docsCheckedAt` in `contracts.json` is v13.4.1.
+131. 2026-12-28: two decisions by the owner. OD38 (#128): Orbit's `v0alpha1` API is switched on with Grafana's own `runtime_config`, and its data stays only in `orbit_app_lifecycle`. OD39 (#168): the Administration pages keep Grafana's groups and order, and people see only the pages they can open, as in Grafana. Both have no open point left. Changed: sections 12 and 20. The architecture map shows notes 130 and 131, approved by the owner (live version 1798488947-7bdd).
 
 ## 18. Security and performance
 
@@ -1499,7 +1506,7 @@ Nothing below has been measured (RK15). No budget number is claimed; v0.6 sets b
 **Rollback ladder** (fastest first):
 
 1. A user turns the new shell off in their browser (kill switch option A, section 9.4).
-2. An operator redeploys the previous `<upstream>-orbit.N` image.
+2. An operator redeploys the previous `<upstream>-orbit.N` image. If it refuses to start on the newer database, `grafana cli orbit restore --yes` puts Orbit's tables back first (`MIGRATIONS.md`, section 8).
 3. An operator deploys the stock image of the same upstream tag. This works because the overlay is deletable (section 4). Bookmarks in Preferences stay valid for the stock menu, because the stock customise flow writes the same `bookmarkUrls` (Inferred, section 11). The `orbit_*` tables and their rows in `migration_log` stay and are ignored: Grafana's migrator loops over its own migrations only and looks each one up in the log (`pkg/services/sqlstore/migrator/migrator.go:349-350`, Verified).
 
 ## 20. Open decisions
@@ -1832,23 +1839,23 @@ When a decision is settled, record it clearly. No filler: extra text makes agent
 - **Implementation and tests:** None.
 - **Open points:** The owner's design decision.
 
-### OD38 · How the `v0alpha1` API is switched on, and its dual-writer mode (section 12; #128, blocks #121) · needed by v0.4
+### OD38 · How the `v0alpha1` API is switched on, and its dual-writer mode (section 12; #128, #121) · needed by v0.4
 
-- **Decision:** **Open**. To decide: the switch (an `[orbit]` setting or the manifest's `served` flag), and which dual-writer mode keeps data only in `orbit_app_lifecycle` (the legacy-only mode). Recommended: what Grafana does for its own resources.
-- **Reason:** None.
-- **Values and rules:** None.
-- **Modularity notes:** None.
-- **Implementation and tests:** None.
-- **Open points:** The owner's decision.
+- **Decision:** **Decided 2026-12-28 (owner)**: option A, Grafana's way. Grafana's own `runtime_config` setting switches the API on, and the data stays only in `orbit_app_lifecycle`.
+- **Reason:** Grafana's example app is switched on the same way. It needs the least change in Grafana's files, and the data stays in one place.
+- **Values and rules:** Switch: `v0alpha1` has `served: false` in the app manifest, and is turned on in the config file with `runtime_config = apps.orbit-lab.dev/v0alpha1=true` in `[grafana-apiserver]`, or with `GF_GRAFANA_APISERVER_RUNTIME_CONFIG`. Several APIs are separated by commas. There is no `[orbit]` setting for it. Storage: legacy storage only (`Mode0`), which Grafana uses for a resource without a `[unified_storage.applifecycles.apps.orbit-lab.dev]` section. Never add that section.
+- **Modularity notes:** The switch needs no seam, and the `orbit_app_lifecycle` table does not change. The app installer gives Grafana the table through `GetLegacyStorage`, as shorturl does.
+- **Implementation and tests:** To build in #121. `GetLegacyStorage` must return a storage for every version of `applifecycles`: where it returns nothing, Grafana uses its shared storage instead (`pkg/services/apiserver/appinstaller/server.go:126-137`). A test fails if the data is written anywhere but `orbit_app_lifecycle`. Read in v13.4.1 (Verified, not run): `apps/example/README.md`, `apps/example/kinds/manifest.cue:40`, `pkg/services/apiserver/appinstaller/resourceconfig.go:21`, `pkg/services/apiserver/config.go:41`, `pkg/setting/setting_unified_storage.go:690`, `pkg/storage/unified/migrations/status_reader.go:115`, `pkg/apiserver/rest/dualwriter.go:43-45`.
+- **Open points:** None.
 
 ### OD39 · Administration navigation and layout (S10, P05; #168) · needed by v0.2
 
-- **Decision:** **Decided 2026-12-26 (owner)**: Grafana's new admin side panel stays off by default and is not part of the current Orbit version.
-- **Reason:** It is experimental in Grafana.
-- **Values and rules:** `grafana.navigationAdminSubNav` keeps its default, off. When the panel is on (owner, 2026-12-28): the dock stays centred in the container, Orbit's own Apps pages do not show the panel, and the button that replaces it below 769px says "Administration".
-- **Modularity notes:** Grafana's own component, `SectionSidePanel`. The text of its small-screen button is fixed to "Menu" (`SectionNavMenu.tsx:49`, Verified in v13.4.1), so "Administration" needs Orbit's own button text.
+- **Decision:** **Decided 2026-12-26 (owner)**: Grafana's new admin side panel stays off by default and is not part of the current Orbit version. **Decided 2026-12-28 (owner)**: the Administration pages follow Grafana, in their groups and order and in who sees them.
+- **Reason:** The panel is experimental in Grafana. The boards already use Grafana's groups, and Grafana updates stay easy.
+- **Values and rules:** Groups, in this order: General, Plugins and data, Users and access, then Authentication on its own. People see only the pages they can open; an empty group is hidden, and so is Administration when nothing is left. `grafana.navigationAdminSubNav` keeps its default, off. When the panel is on (owner, 2026-12-28): the dock stays centred in the container, Orbit's own Apps pages do not show the panel, and the button that replaces it below 769px says "Administration".
+- **Modularity notes:** The pages, their order and who sees them come from Grafana's nav tree, which the server builds for each user (`getAdminNode` in `pkg/services/navtree/navtreeimpl/admin.go`, `RemoveEmptyAdminSections` in `pkg/services/navtree/models.go`; Verified in v13.4.1). Orbit keeps no list and no permission check of its own. The panel is Grafana's own component, `SectionSidePanel`. The text of its small-screen button is fixed to "Menu" (`SectionNavMenu.tsx:49`, Verified in v13.4.1), so "Administration" needs Orbit's own button text.
 - **Implementation and tests:** Design only: the canvas and the Prototype show the panel inside Orbit's frame, off by default. Boards: C29, S23, S30, S31 and S32. No app code.
-- **Open points:** Not covered by this decision: how the Administration pages are organised, their layout, and what people without full admin rights see.
+- **Open points:** None.
 
 ### OD40 · Orbit's own assistant service (#171) · version not set
 
@@ -1910,7 +1917,7 @@ Source: the design canvas (its board IDs: top of the document). Board IDs are th
 | --- | --- |
 | **Overlay** | The new files in `public/app/orbit/`. Delete them and revert the seam commits and you have stock Grafana. |
 | **View-swap** | Replacing the component that draws the chrome while keeping the state it reads (`AppChromeService`). |
-| **Seam** | A point where the overlay meets Grafana (SM01-S14, section 6). |
+| **Seam** | A point where the overlay meets Grafana (SM01-SM16, section 6). |
 | **ACL** | Anti-Corruption Layer: `orbit/upstream/`, the only importer of Grafana internals. |
 | **Drift guard** | CI check that no upstream file is modified except the seams listed in `.orbit/seams.json`. |
 | **Patch stack** | Our commits on top of an upstream tag, rebased onto each new tag. |
@@ -1934,7 +1941,7 @@ Source: the design canvas (its board IDs: top of the document). Board IDs are th
 
 Sources:
 
-- Grafana v13.3.0 source tree (checkout of the tag), and v13.4.0 since revision note 96, for every `file:line` reference.
+- Grafana v13.3.0 source tree (checkout of the tag), v13.4.0 since revision note 96 and v13.4.1 since revision note 130, for every `file:line` reference.
 - Upstream `main` at `578a5dbc8` (2026-11-03), from a blobless clone limited to history since 2025-11-03, for churn and the dry run.
 - `git ls-remote` for branch and tag names (`main`, `release-13.0.x`, tags up to `v13.3.0`).
 - Grafana UI Storybook (https://developers.grafana.com/ui/latest/index.html?path=/docs/docs-overview-intro--docs), the reference for components and design language (section 4.1).
@@ -1944,7 +1951,7 @@ Method:
 
 - **Churn**: number of commits that touched each path in that clone over one year and over the last 90 days. The clone is shallow, so counts can be off by one at the boundary.
 - **Dry run**: `git show main:<path>` compared with the v13.3.0 file using `diff`, counting changed lines.
-- **Line numbers**: read from the v13.3.0 files at the time of writing, moved to v13.4.0 in revision note 96.
+- **Line numbers**: read from the v13.3.0 files at the time of writing, moved to v13.4.0 in revision note 96 and to v13.4.1 in revision note 130.
 - **Completeness audit (revision 2)**: the document was checked against the design boards R01, R02, R03, S13 and P01 (and parts of R06, R07, S11), and against the top-bar code. The gaps found are listed in section 17.
 
 Files opened for this document (non-exhaustive): `RoutesWrapper.tsx`, `AppWrapper.tsx`, `routes.tsx`, `app.ts`, `AppChrome.tsx`, `TopBar/SingleTopBar.tsx`, `AppChromeService.tsx`, `AppChromeExtensionPoint.tsx`, `MegaMenu/hooks.ts`, `Branding.tsx`, `i18next.config.ts`, `eslint.config.js`, `navtree.go`, `navtree/models.go`, `applinks.go`, `hooks.go`, `plugins.go`, `api.go`, `pref.go`, `xorm_store.go`, `model.go`, `dtos/prefs.go`, `preferences.cue`, `preferences_merged.go`, `utils/names.go`, `featuremgmt/service.go`, `manager.go`, `bootdata.go`, `config.ts`, `legacyFeatureToggles.ts`, `internal/openFeature/index.ts`, `pluginMeta/apps.ts`, `userStorage.tsx`, `no-restricted-syntax.cjs`, `Dockerfile`, `Makefile`, `conf/defaults.ini`, `AGENTS.md`, `LICENSING.md`.
