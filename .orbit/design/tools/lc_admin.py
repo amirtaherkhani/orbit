@@ -73,7 +73,7 @@ SN = (f'.sn{{font:400 14px/22px {FONT};color:#ccccdc}}.sn ul{{list-style:none;ma
 FULL = ('<nav class="sn-n" aria-label="Administration">' + each('groups', 'g', '<div class="sn-g"><h2 class="sn-h">{{ g.n }}</h2><ul>'
         + each('g.items', 'it', '<li><button type="button" class="sn-l" aria-current="{{ it.cur }}" onClick="{{ it.go }}">' + ic('{{ it.ic }}') + '<span class="sn-t">{{ it.n }}</span></button></li>', 4)
         + '</ul></div>') + '</nav>')
-COMPACT = ('<div class="sn-c" onKeyDown="{{ key }}"><button type="button" id="sn-btn" class="sn-b" aria-haspopup="menu" aria-expanded="{{ openStr }}" onClick="{{ toggle }}"><b>Menu</b><span class="sn-t">{{ curName }}</span>'
+COMPACT = ('<div class="sn-c" onKeyDown="{{ key }}"><button type="button" id="sn-btn" class="sn-b" aria-haspopup="menu" aria-expanded="{{ openStr }}" onClick="{{ toggle }}"><b>Administration</b><span class="sn-t">{{ curName }}</span>'
            + when('open', ic('angle-up')) + when('shut', ic('angle-down'), 'true') + '</button>'
            + when('open', when('floats', '<div class="sn-bk" aria-hidden="true" onClick="{{ close }}"></div>') + '<div class="{{ menuCls }}" role="menu" aria-label="Administration">'
                   + each('groups', 'g', '<div class="sn-mg" role="group" aria-label="{{ g.n }}"><div class="sn-mh">{{ g.n }}</div>'
@@ -224,8 +224,8 @@ json.dump(cj, open(P + 'canvas.json', 'w'), indent=1)
 r = open(P + 'RefFrame.dc.html').read(); ROW = '<tr><td>Administration side panel</td>'
 if ROW not in r:
     a = r.index('<tr><td>Page tabs of the assistant</td>'); b = r.index('</tr>', a) + 5
-    r = r[:b] + (ROW + '<td>Left edge of the page, below the breadcrumb row, 240px, with its own scroll; the assistant’s page tabs start to its right (S30, C29). Below 769px: a Menu button above the page (S31)</td>'
+    r = r[:b] + (ROW + '<td>Left edge of the page, below the breadcrumb row, 240px, with its own scroll; the assistant’s page tabs start to its right (S30, C29). Below 769px: an Administration button above the page (S31)</td>'
                  '<td><code>SectionSidePanel, SectionNav, SectionNavMenu</code></td><td><span class="rtg tv">Verified in v13.4.0</span></td>'
-                 '<td><span class="rtg td">Decision needed</span> Off by default, as in Grafana. Proposed: the dock stays centred in the container. Open: how the pages are organised, and what people without full admin rights see (OD39)</td></tr>') + r[b:]
+                 '<td><span class="rtg td">Decision needed</span> Off by default, as in Grafana. Decided (owner, 2026-12-28): the dock stays centred in the container. Open: how the pages are organised, and what people without full admin rights see (OD39)</td></tr>') + r[b:]
     open(P + 'RefFrame.dc.html', 'w').write(r)
 print('admin ok')

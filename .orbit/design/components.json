@@ -422,7 +422,7 @@
    "name": "SectionNav",
    "group": "Shell",
    "status": "Specified",
-   "summary": "Grafana's Administration navigation in Orbit's frame (C29): a panel at the left edge of the page, or a Menu button above it below 769px. Off by default, as in Grafana.",
+   "summary": "Grafana's Administration navigation in Orbit's frame (C29): a panel at the left edge of the page, or an Administration button above it below 769px. Off by default, as in Grafana.",
    "code": "<code>upstream/</code>, wrapping Grafana's <code>SectionSidePanel</code>, <code>SectionNav</code> and <code>SectionNavMenu</code>",
    "spec": "R06, C29",
    "screens": "S23 (switch), S30, S31, S32",
@@ -430,30 +430,30 @@
    "parts": [
     "Panel 240px, below the breadcrumb row, with a right border and its own scroll; bottom space for the dock",
     "Groups with a heading (plain text) and links with icon and text; an empty group is left out",
-    "Menu button: Menu, the current page's name, an arrow; opens the same groups with a line between them",
+    "Small-screen button: Administration, the current page's name, an arrow; opens the same groups with a line between them",
     "The assistant's page tabs start to the right of the panel"
    ],
    "props": [
-    "part: 'full' (panel) | 'compact' (Menu button)",
+    "part: 'full' (panel) | 'compact' (small-screen button)",
     "active: the current page's name, from the URL"
    ],
    "states": [
     "Off (default): no panel, and the menu lists Administration's groups (S10)",
     "On: every page under Administration shows it, a plugin's page with Plugins marked; other pages do not",
     "Current page: aria-current=\"page\"",
-    "Below 769px: the Menu button takes its place (S31)",
+    "Below 769px: the Administration button takes its place (S31)",
     "Hidden in chromeless mode (kiosk, embedded), as in Grafana; not drawn"
    ],
    "events": [
     "Link → opens the page; the panel stays",
-    "Menu button → opens the menu; a page, Esc or a click outside closes it"
+    "Small-screen button → opens the menu; a page, Esc or a click outside closes it"
    ],
    "open": [
     "Decision needed (OD39): how the Administration pages are organised. The boards use Grafana's order, groups and names",
     "Decision needed (OD39): what people without full admin rights see",
-    "Proposed: the dock stays centred in the container, so it does not move between pages",
-    "Open: whether Orbit's own Apps pages show the panel. They do not on these boards",
-    "Grafana's Menu also moves with the arrow keys; not drawn"
+    "Decided (owner, 2026-12-28): the dock stays centred in the container, so it does not move between pages",
+    "Decided (owner, 2026-12-28): Orbit's own Apps pages do not show the panel",
+    "Decided (owner, 2026-12-28): the button says Administration; Grafana's says Menu, like the top bar's button. Grafana's list also moves with the arrow keys; not drawn"
    ],
    "board": "CmpSectionNav.dc.html"
   },
