@@ -108,7 +108,7 @@ func ProvideBackgroundServiceRegistry(
 	_ *ldapapi.Service, _ *apiregistry.Service, _ auth.IDService, _ *teamapi.TeamAPI, _ ssosettings.Service,
 	_ cloudmigration.Service, _ authnimpl.Registration, _ *ofrep.APIBuilder,
 	_ *tokenexchange.Service,
-	_ *orbit.Service,
+	orbitService *orbit.Service,
 ) *BackgroundServiceRegistry {
 	r := NewBackgroundServiceRegistry(
 		httpServer,
@@ -163,6 +163,7 @@ func ProvideBackgroundServiceRegistry(
 		ssoSettingsBackfill,
 		provisioningBootstrap,
 		provisioningUsageStats,
+		orbitService,
 	)
 	r.Services = append(r.Services, inprocessOperators...)
 	return r
