@@ -515,7 +515,7 @@
     },
     "RefFrame.dc.html": {
       "expand": "fill",
-      "h": 5260,
+      "h": 5280,
       "page": "components",
       "title": "R06 · AppShell: frame, TopBar, AppBreadcrumb, UserAvatar",
       "w": 1440,
