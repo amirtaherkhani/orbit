@@ -10,10 +10,12 @@
 //     Grafana's unified storage does, so Orbit's migrations never enter
 //     Grafana's migration list or its golden file (OD23).
 //
-// Rules (.claude/rules/orbit-structure.md, Database migrations): Grafana's
-// migration rules plus Orbit's own. Only add migrations at the end, never edit,
-// reorder or delete one that has run (TestMigrationIDsAreAppendOnly), and keep
-// schema changes additive.
+// Rules (.claude/rules/orbit-data.md, Migrations): Grafana's migration rules
+// plus Orbit's own. Only add migrations at the end, never edit, reorder or
+// delete one that has run (TestMigrationIDsAreAppendOnly), and keep schema
+// changes additive. A change that an older Orbit cannot run with needs a
+// NewOldestVersionMigration step directly before it
+// (TestBreakingMigrationsRaiseTheOldestVersion).
 package migrations
 
 import (
@@ -41,6 +43,18 @@ var AppLifecycleTable = migrator.Table{
 	},
 }
 
+// SchemaCompatTable records the oldest Orbit version that can still run on this
+// database, for the version gate in engine.go. Rows are only added, one for each
+// change that shuts out older versions, and the highest version counts.
+var SchemaCompatTable = migrator.Table{
+	Name: "orbit_schema_compat",
+	Columns: []*migrator.Column{
+		{Name: "id", Type: migrator.DB_BigInt, IsPrimaryKey: true, IsAutoIncrement: true},
+		{Name: "oldest_version", Type: migrator.DB_NVarchar, Length: 50, Nullable: false},
+		{Name: "created", Type: migrator.DB_DateTime, Nullable: false},
+	},
+}
+
 // GrafanaColumn is a column of a Grafana table that Orbit's data refers to.
 type GrafanaColumn struct {
 	Table, Column string
@@ -62,4 +76,6 @@ func AddMigrations(s Steps) {
 	s.AddMigration("create orbit_app_lifecycle table", migrator.NewAddTableMigration(AppLifecycleTable))
 	s.AddMigration("add unique index orbit_app_lifecycle.org_id_plugin_id",
 		migrator.NewAddIndexMigration(AppLifecycleTable, AppLifecycleTable.Indices[0]))
+	s.AddMigration("create orbit_schema_compat table", migrator.NewAddTableMigration(SchemaCompatTable))
+	s.AddMigration("set oldest orbit version to 0.1.0", NewOldestVersionMigration("0.1.0"))
 }
