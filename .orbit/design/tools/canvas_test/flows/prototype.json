@@ -1,6 +1,6 @@
 {
   "board": "Prototype.dc.html",
-  "note": "DES-131 paths: every way away from Home, then the TopBar logo (C21 onHome) must bring back the same first screen. BUG-143 paths: the breadcrumb caret menu and crumb targets.",
+  "note": "DES-131 paths: every way away from Home, then the TopBar logo (C21 onHome) must bring back the same first screen. BUG-143 paths: the breadcrumb caret menu and crumb targets. DES-168 paths: the Administration side panel, off at the start; its switch is .asn.",
   "paths": [
     {
       "name": "Logo returns Home from Dashboards",
@@ -763,6 +763,107 @@
         "Exit Workspace",
         {
           "css": "[role=\"switch\"].asw"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Admin panel: the menu's single row, every group, the page's tabs, then off (DES-168)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asn"
+        },
+        "Menu",
+        "Administration",
+        {
+          "expect": "changed"
+        },
+        {
+          "css": ".snp .sn-g:nth-of-type(1) li:nth-of-type(5) .sn-l"
+        },
+        {
+          "css": ".snp .sn-g:nth-of-type(2) li:nth-of-type(1) .sn-l"
+        },
+        {
+          "css": ".snp .sn-g:nth-of-type(3) li:nth-of-type(1) .sn-l"
+        },
+        {
+          "css": ".snx [role=\"tab\"]:nth-of-type(2)"
+        },
+        {
+          "css": ".snp .sn-g:nth-of-type(3) li:nth-of-type(2) .sn-l"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "css": "[role=\"switch\"].asn"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Admin panel: the small-screen menu opens a page and closes (DES-168)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asn"
+        },
+        "Menu",
+        "Administration",
+        {
+          "css": ".snk .sn-b"
+        },
+        {
+          "css": ".snk .sn-mg:nth-of-type(3) .sn-mi"
+        },
+        {
+          "expect": "changed"
+        },
+        {
+          "css": ".snk .sn-b"
+        },
+        {
+          "css": ".snk .sn-bk"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "css": "[role=\"switch\"].asn"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Admin panel switched on an open Administration page, and off again (DES-168)",
+      "do": [
+        "Menu",
+        {
+          "css": ".rn:last-of-type"
+        },
+        {
+          "css": "#ms-t1"
+        },
+        {
+          "css": "[role=\"switch\"].asn"
+        },
+        {
+          "css": ".snp .sn-l[aria-current=\"page\"]"
+        },
+        {
+          "css": "[role=\"switch\"].asn"
+        },
+        {
+          "expect": "changed"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
         },
         {
           "expect": "start"

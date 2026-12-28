@@ -1,6 +1,6 @@
 """C26 Icon: one shared board that draws every icon of the design, as Grafana's <Icon name size type> does.
 
-The paths are read from Grafana's own files (public/img/icons/<unicons|solid|mono>/<name>.svg), so no board
+The paths are read from Grafana's own files (public/img/icons/<unicons|solid|mono|custom>/<name>.svg), so no board
 keeps a copy that can drift. Names are Grafana's IconName, written grafana:<name> in the docs (ARCHITECTURE 10.12);
 sizes are Grafana's IconSize. The thin-line Lucide icons some boards drew were replaced by their Grafana
 equivalents (owner, 2026-12-17); 'circle' stands for the "Not initialized" status.
@@ -12,22 +12,25 @@ P = os.path.join(os.path.dirname(__file__), '..', 'project') + '/'
 G = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'public', 'img', 'icons') + '/'
 
 # every icon the design uses, by Grafana name
-ICONS = sorted(set('''adjust-circle ai-sparkle archive at angle-double-left angle-double-right angle-down angle-right apps arrow-circle-up arrow-to-right
+ICONS = sorted(set('''gf-glue gf-service-account heart key-skeleton-alt unlock user users-alt angle-up adjust-circle ai-sparkle archive at angle-double-left angle-double-right angle-down angle-right apps arrow-circle-up arrow-to-right
 arrow-up bars bell bolt bookmark building camera chart-line check check-circle circle clock-nine cloud-upload code-branch cog
 comment-alt compass compress-alt cube database download-alt drilldown ellipsis-v exchange-alt exclamation exclamation-triangle external-link-alt eye file-alt filter graph-bar
 heart-rate home-alt import layer-group library-panel link list-ui-alt list-ul lock message message-sparkles monitor palette paperclip pause-circle pen plug plus power
 presentation-play question-circle rss search search-minus share-alt shield signout sliders-v-alt spinner star sync times trash-alt web-section web-section-alt window wrench'''.split()))
 SOLID = ['bookmark', 'star']  # also drawn filled: bookmark on, starred
 GRADIENT = ['ai-sparkle', 'message-sparkles']  # the assistant's Chat and Workspace icons, orange to purple (AssistantToolbarButtons.tsx, AssistantIconGradientDefs)
-MONO = ['library-panel']  # Grafana's alwaysMonoIcons (packages/grafana-ui/src/components/Icon/utils.ts)
+MONO = ['heart', 'library-panel']  # Grafana's alwaysMonoIcons (packages/grafana-ui/src/components/Icon/utils.ts)
 SIZES = {'xs': 12, 'sm': 14, 'md': 16, 'lg': 18, 'xl': 24, 'xxl': 36, 'xxxl': 48}  # getSvgSize, same file
 
 
 def key(name, typ): return re.sub(r'\W', '_', name) + ('' if typ == 'default' else '__' + typ)
 
 
+def path(name, typ): return G + (typ if typ in ('mono', 'solid') else 'custom' if name.startswith('gf-') else 'unicons') + f'/{name}.svg'
+
+
 def svg(name, typ):
-    t = open(G + ('mono' if typ == 'mono' else typ if typ == 'solid' else 'unicons') + f'/{name}.svg').read()
+    t = open(path(name, typ)).read()
     vb = (re.search(r'viewBox="([^"]+)"', t) or [None, '0 0 16 16' if typ == 'mono' else '0 0 24 24'])[1]
     inner = re.sub(r'\s+', ' ', re.search(r'<svg[^>]*>(.*)</svg>', t, re.S).group(1)).strip()
     if typ == 'gradient':
@@ -109,7 +112,7 @@ ICON = re.compile(r'<svg\b[^>]*viewBox="(?:0 0 16 16|0 0 48 49|-?[\d.]+ -?[\d.]+
 norm = lambda d: re.sub(r'\s+', ' ', d.strip())
 PATHS = {}
 for n, t in ALL:
-    for d in re.findall(r'\sd="([^"]+)"', open(G + ('unicons' if t in ('default', 'gradient') else t) + f'/{n}.svg').read()):
+    for d in re.findall(r'\sd="([^"]+)"', open(path(n, t)).read()):
         PATHS.setdefault(norm(d), (n, t))
 
 
@@ -187,7 +190,7 @@ print('lc_icon: mounted C26 on', len(todo), 'boards')
 # ---- 3. R05 Foundations: the Icons section names C26 and the icons the Lucide ones became --------------
 f = P + 'RefFoundations.dc.html'; s = open(f).read()
 a = s.index('<h2>Icons</h2><p class="lead" style="margin:0 0 10px">') + len('<h2>Icons</h2><p class="lead" style="margin:0 0 10px">')
-s = s[:a] + ('Every icon is drawn by C26 · Icon, which reads Grafana’s own files in <code>public/img/icons</code> (unicons, solid, mono): '
+s = s[:a] + ('Every icon is drawn by C26 · Icon, which reads Grafana’s own files in <code>public/img/icons</code> (unicons, solid, mono, custom): '
              'no board keeps its own copy. Names are Grafana’s <code>IconName</code>, written <code>grafana:&lt;name&gt;</code>; sizes are '
              'Grafana’s <code>IconSize</code> (xs 12, sm 14, md 16, lg 18, xl 24, xxl 36, xxxl 48). Only the Grafana logo is separate. '
              'For sections and pages the design uses the same icon the nav tree sends, so the fork can render <code>navItem.icon</code> '

@@ -21,7 +21,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 
 | Kind | IDs | Where |
 | --- | --- | --- |
-| Design boards | `R01`-`R14` reference, `C01`-`C28` components (`C24`, `C25`, `C27` reserved), `S01`-`S29` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
+| Design boards | `R01`-`R14` reference, `C01`-`C29` components (`C24`, `C25`, `C27` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
 | Seams | `SM01`-`SM15` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
 | Open decisions | `OD1`-`OD40` (some withdrawn) | section 20 |
@@ -476,7 +476,7 @@ public/app/orbit/
   scripts/                  agent-guard.mjs (Claude Code hook) and its test, session-start.mjs,
                             check-seams.mjs, check-boundaries.mjs, check-namespace.mjs, check-title.mjs
   docs/                     ARCHITECTURE.md (this file), README.md, HANDOFF.md, MIGRATIONS.md, FEATURES.md, TASKS.md, GITHUB-SETUP.md, updates/
-  design/                   project/ (72 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
+  design/                   project/ (76 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
   map/                      architecture map builder and page
   published/                exact copies of the live claude.ai artifacts; artifacts.json indexes them
 .claude/rules/orbit-*.md     rules every agent session loads; .claude/skills/orbit-*/ procedures; .claude/settings.json hooks
@@ -1447,6 +1447,7 @@ Revision 4 (2026-11-04):
 125. 2026-12-26: the Assistant boards (DES-63, #63): S24 to S29 and C28 are new; S23, C01, C02, C06, C26, R03, R06 and R12 change. The five differences of note 124 are fixed: the Workspace button, no investigations, the mode selector, the home and Settings pages, and the state "Assistant not configured". The assistant is off by default. The owner also chose the dock position (2026-12-26 09:37 UTC): centred in the page area, beside the chat. Changed: OD5 in section 20. Approved by the owner after a review on the live canvas (version 1798300012-36d2).
 126. 2026-12-26: no board is taller than the 8000px the live canvas shows (BUG-175, #175). The component catalog is on R12 and the new R13, the second half of R10 is on the new R14, and R03 is tighter. The canvas has 72 boards. The build stops and names any board over the limit. R01, R02, R07, R08, R09 and P01 change only in their references. Approved by the owner on the live canvas: R03, R10, R12, R13 and R14 (version 1798309939-c37a, 18:48 UTC). After that approval, R12 changed in one text (version 1798311561-9078): the Assistant's dock position is "Decided", no longer "Proposed", as in OD5 (part of #63).
 127. 2026-12-26: this document brought in line with the rules cleanup (AI-182, #182). Corrected: the status and RK01 (the first shell and the backend module exist), the file tree and the place of the contract tests (sections 8 and 13.2), branch names, which always carry an issue number (13.1, 13.2), the agent files that exist (13.6), and the board count in sections 21 and 23. The rules for a Grafana update are now `RULES.md` in the `orbit-upstream-update` skill, no longer `.claude/rules/orbit-update.md`; older notes keep the old name. No decision changed.
+128. 2026-12-26: Grafana's Administration side panel drawn in Orbit's frame, off by default (OD39, #168): S30 (wide), S31 (below 769px), S32 (the menu with Administration as a single row) and C29 SectionNav are new; S23 gets a second switch; C06, C26, P05, R01, R03, R06 and R12 change. The canvas has 76 boards. The boards are in review. How the Administration pages are organised and what people without full admin rights see stay open. `lc_fit.py` now measures every board with Inter and at its own width: R05, R07, R08, R09, R11, C14 and C17 were cut at the bottom on the live canvas and are taller. Changed: the ID table and section 8.
 
 ## 18. Security and performance
 

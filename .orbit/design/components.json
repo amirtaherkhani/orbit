@@ -54,6 +54,7 @@
   "UserAvatar",
   "AppBreadcrumb",
   "Assistant",
+  "SectionNav",
   "Dock",
   "MenuSheet",
   "AppSwitcher",
@@ -95,7 +96,8 @@
    "Clock",
    "UserAvatar",
    "AppBreadcrumb",
-   "Assistant"
+   "Assistant",
+   "SectionNav"
   ],
   "R07": [
    "Dock",
@@ -152,7 +154,7 @@
    "summary": "The frame of every screen (C21): a warm colour banner behind the TopBar and one container for the breadcrumb, the page content and the Dock, and the layer where overlays open.",
    "code": "<code>shell/AppShell.tsx</code>",
    "spec": "R06",
-   "screens": "S01–S04, S06–S08, S10–S16, S18–S25, P03–P07",
+   "screens": "S01–S04, S06–S08, S10–S16, S18–S25, S30, S31, P03–P07",
    "replaces": "AppChrome layout",
    "parts": [
     "Frame .a (1440x900, no padding, #0a0b0e)",
@@ -160,6 +162,7 @@
     "Shell .s (padding 12/16/16, transparent)",
     "Container .r (Grafana radius lg 10px, border rgba(204,204,220,.12), shadow; the page scrolls inside it)",
     "Page tabs of the assistant: a reserved place directly below the breadcrumb row (Grafana's PageCanvasFrame, OD5); empty while the assistant is off",
+    "Administration side panel: left edge of the page, below the breadcrumb row (SectionNav); empty while it is off",
     "App accent marker (3x36 bar beside the breadcrumb)",
     "Overlay layer"
    ],
@@ -313,7 +316,7 @@
    "summary": "Chevron breadcrumb row (C22): the app chip, then up to four crumbs; the last is the current page, with a caret for its sibling pages. Trails follow Grafana: Home is the first crumb, app management sits under Administration › Plugins and data.",
    "code": "<code>shell/AppBreadcrumb.tsx</code>",
    "spec": "R06, R11",
-   "screens": "S01–S04, S06–S08, S10–S12, S14–S16, S18–S23, P03–P07",
+   "screens": "S01–S04, S06–S08, S10–S12, S14–S16, S18–S23, P03–P07, S30, S31",
    "replaces": "Breadcrumbs, BreadcrumbItem",
    "parts": [
     "App chip (Monitoring icon, Administration cog, or the app letter tile in its accent)",
@@ -341,7 +344,8 @@
     "Wide: every level stays, long names shrink with an ellipsis and a tooltip",
     "Narrow: the middle levels fold into \"...\"; the app chip and the current page stay",
     "Hidden levels menu open",
-    "Sibling menu open"
+    "Sibling menu open",
+    "Side panel on: General is left out of the trail, and Administration and the group are plain text, as in Grafana (S30)"
    ],
    "events": [
     "Crumb → navigates",
@@ -415,6 +419,45 @@
    "board": "CmpAssistant.dc.html"
   },
   {
+   "name": "SectionNav",
+   "group": "Shell",
+   "status": "Specified",
+   "summary": "Grafana's Administration navigation in Orbit's frame (C29): a panel at the left edge of the page, or a Menu button above it below 769px. Off by default, as in Grafana.",
+   "code": "<code>upstream/</code>, wrapping Grafana's <code>SectionSidePanel</code>, <code>SectionNav</code> and <code>SectionNavMenu</code>",
+   "spec": "R06, C29",
+   "screens": "S23 (switch), S30, S31, S32",
+   "replaces": "Nothing (Grafana's side panel, restyled)",
+   "parts": [
+    "Panel 240px, below the breadcrumb row, with a right border and its own scroll; bottom space for the dock",
+    "Groups with a heading (plain text) and links with icon and text; an empty group is left out",
+    "Menu button: Menu, the current page's name, an arrow; opens the same groups with a line between them",
+    "The assistant's page tabs start to the right of the panel"
+   ],
+   "props": [
+    "part: 'full' (panel) | 'compact' (Menu button)",
+    "active: the current page's name, from the URL"
+   ],
+   "states": [
+    "Off (default): no panel, and the menu lists Administration's groups (S10)",
+    "On: every page under Administration shows it, a plugin's page with Plugins marked; other pages do not",
+    "Current page: aria-current=\"page\"",
+    "Below 769px: the Menu button takes its place (S31)",
+    "Hidden in chromeless mode (kiosk, embedded), as in Grafana; not drawn"
+   ],
+   "events": [
+    "Link → opens the page; the panel stays",
+    "Menu button → opens the menu; a page, Esc or a click outside closes it"
+   ],
+   "open": [
+    "Decision needed (OD39): how the Administration pages are organised. The boards use Grafana's order, groups and names",
+    "Decision needed (OD39): what people without full admin rights see",
+    "Proposed: the dock stays centred in the container, so it does not move between pages",
+    "Open: whether Orbit's own Apps pages show the panel. They do not on these boards",
+    "Grafana's Menu also moves with the arrow keys; not drawn"
+   ],
+   "board": "CmpSectionNav.dc.html"
+  },
+  {
    "name": "Dock",
    "group": "Shell",
    "status": "Specified",
@@ -480,7 +523,7 @@
    "summary": "Sheet above the dock: a rail with the active app's pages, the current page's sub pages as tiles, a header and a footer with key hints. Six screen boards each drew one state of it; this entry merges them.",
    "code": "<code>shell/menu-sheet/</code>",
    "spec": "R08, R09",
-   "screens": "S02, S07, S10, S14, S19, S22, S26",
+   "screens": "S02, S07, S10, S14, S19, S22, S26, S32",
    "replaces": "MegaMenu, AppChromeMenu",
    "parts": [
     "Rail with the app button (opens AppSwitcher in the sheet)",
@@ -498,7 +541,8 @@
     "focus: index of the focused tile",
     "loading: boolean",
     "canSetup: boolean, the user may continue the app's setup",
-    "assistant: 'off' | 'plain' | 'full' (default 'off'): no Assistant section, one without sub pages, or one with them"
+    "assistant: 'off' | 'plain' | 'full' (default 'off'): no Assistant section, one without sub pages, or one with them",
+    "adminPanel: 'off' | 'on' (default 'off'): on shows Administration as a single row"
    ],
    "states": [
     "Section with sub pages (S07)",
@@ -508,7 +552,8 @@
     "App dropdown open (S14)",
     "Another app selected, loading skeleton (S19)",
     "App with no pages: 'No pages yet' and Continue setup, the button only for users who may set it up (N10)",
-    "Sub pages not available"
+    "Sub pages not available",
+    "Side panel on (S32): Administration is a plain row that opens its first page"
    ],
    "events": [
     "Rail row → shows its sub pages",
