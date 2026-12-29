@@ -287,17 +287,18 @@ def becards():
     return f"""
 <div class="bepair">
 <div class="codecard">
-  <div class="path"><span>pkg/server/wire_core.go</span><span>SM13</span></div>
-<pre aria-label="Seam SM13: an import and one provider line"><span class="ln ctx">	"github.com/grafana/grafana/pkg/services/queryhistory"</span><span class="ln add">	"github.com/grafana/grafana/pkg/orbit"</span><span class="ln ctx"> </span><span class="ln ctx">	queryhistory.ProvideService,</span><span class="ln add">	orbit.ProvideService,</span></pre>
-  <div class="cap">Same pattern as query history (lines 152 and 260). <code>wire_gen.go</code> is regenerated with <code>make gen-go</code>, never edited by hand.</div>
+  <div class="path"><span>pkg/server/bootstrap/wire/sets.go</span><span>SM13</span></div>
+<pre aria-label="Seam SM13: an import and one provider line"><span class="ln ctx">	"github.com/grafana/grafana/pkg/middleware/loggermw"</span><span class="ln add">	"github.com/grafana/grafana/pkg/orbit"</span><span class="ln ctx"> </span><span class="ln ctx">	queryhistory.ProvideService,</span><span class="ln ctx">	wire.Bind(new(queryhistory.Service), …),</span><span class="ln add">	orbit.ProvideService,</span></pre>
+  <div class="cap">Tells Grafana how to make the <code>pkg/orbit</code> service. Same pattern as query history (lines 153 and 261). <code>wire_gen.go</code> is regenerated with <code>make gen-go</code>, never edited by hand.</div>
 </div>
 <div class="codecard">
-  <div class="path"><span>pkg/services/sqlstore/migrations/migrations.go</span><span>SM14</span></div>
-<pre aria-label="Seam SM14: an import and one migration line"><span class="ln ctx">	"github.com/grafana/grafana/pkg/services/sqlstore/migrations/anonservice"</span><span class="ln add">	orbitmigrations "github.com/grafana/grafana/pkg/orbit/migrations"</span><span class="ln ctx"> </span><span class="ln ctx">	anonservice.AddMigration(mg)</span><span class="ln add">	orbitmigrations.AddMigration(mg)</span></pre>
-  <div class="cap">A leaf package that imports only <code>migrator</code>, like <code>anonservice</code>. Anything more would be an import cycle, because <code>sqlstore</code> imports <code>migrations</code>.</div>
+  <div class="path"><span>pkg/registry/backgroundsvcs/background_services.go</span><span>SM15</span></div>
+<pre aria-label="Seam SM15: an import and two start-up lines"><span class="ln ctx">	"github.com/grafana/grafana/pkg/infra/usagestats/statscollector"</span><span class="ln add">	"github.com/grafana/grafana/pkg/orbit"</span><span class="ln ctx"> </span><span class="ln ctx">	_ *tokenexchange.Service,</span><span class="ln add">	orbitService *orbit.Service,</span><span class="ln ctx"> </span><span class="ln ctx">	provisioningUsageStats,</span><span class="ln add">	orbitService,</span></pre>
+  <div class="cap">The first line makes Grafana build the service at start-up, under its own comment <code>Need to make sure these are initialized</code> (line 103); without it, the provider in SM13 is never called. The second line makes Grafana run it, for the hourly clean-up of rows that belong to deleted organizations.</div>
 </div>
 </div>
-<p class="cap">Pattern {ev("V")} read in v13.4.1. Our lines {ev("P")}: not built yet (RK24). Where the lines sit in each list is illustrative.</p>
+<p class="cap">Both seams {ev("V")}: built, with tests on SQLite, MySQL and PostgreSQL (FEA-65, APP-118).</p>
+<p class="cap"><b>Orbit's tables need no seam.</b> At start-up the service runs Orbit's own migrator, on Grafana's migration engine, with its own log table <code>orbit_migration_log</code>. Grafana's own list of migrations and its log are not changed.</p>
 <div class="codecard" style="margin-top:12px">
   <div class="path"><span>pkg/cmd/grafana-cli/commands/commands.go</span><span>SM16</span></div>
 <pre aria-label="Seam SM16: an import and one command line"><span class="ln ctx">	"github.com/grafana/grafana/pkg/infra/db"</span><span class="ln add">	orbitcli "github.com/grafana/grafana/pkg/orbit/cli"</span><span class="ln ctx"> </span><span class="ln ctx">var Commands = []*cli.Command{{ … }}</span><span class="ln add">	orbitcli.Command(runDbCommand),</span></pre>
@@ -341,12 +342,12 @@ LAYERS = [
   pats=[("Seam registry and drift guard", "CI rejects any upstream edit that is not on the list"),
         ("One branch, merge each release", "a Grafana tag comes in through one update/<tag> pull request: Grafana files taken from the tag, seam lines re-applied")],
   imp="n/a",
-  be=("has", "SM08 to SM12 are existing server features used as they are. SM13 and SM14 register pkg/orbit. SM16 adds its command.")),
+  be=("has", "SM08 to SM12 are existing server features used as they are. SM13 registers pkg/orbit, SM15 starts it with Grafana, and SM16 adds its command.")),
  dict(cls="L-up", id="L7", name="Grafana", where="public/app/**, pkg/**",
   resp="Everything else, as shipped. We follow it and do not edit it.",
   pats=[("Followed, not forked", "every Grafana release is merged into the orbit branch; nothing is rebased")],
   imp="n/a",
-  be=("has", "Nav tree, Preferences, plugin loader. Unchanged except the SM13, SM14 and SM16 lines.")),
+  be=("has", "Nav tree, Preferences, plugin loader. Unchanged except the SM13, SM15 and SM16 lines.")),
 ]
 
 def layer_stack():
@@ -361,7 +362,7 @@ def layer_stack():
  <p class="imp"><span class="k">May import</span>{esc(L["imp"])}</p></div>
  <div class="{beclass}"><span class="k">Backend</span><br>{esc(L["be"][1])}</div></article>''')
     out.append('''<article class="layer" role="listitem"><div></div>
- <div class="be mod"><span class="k">Backend module, in v1</span><br><code>pkg/orbit</code> (OD23, trigger T6): tables <code>orbit_*</code>, API <code>/api/orbit/…</code>, settings <code>[orbit.apps]</code>. It registers its own routes like Grafana's own services, and is wired by SM13 and SM14. Its command, <code>grafana cli orbit restore</code>, comes in through SM16.</div></article>''')
+ <div class="be mod"><span class="k">Backend module, in v1</span><br><code>pkg/orbit</code> (OD23, trigger T6): tables <code>orbit_*</code>, API <code>/api/orbit/…</code>, settings <code>[orbit.apps]</code>. It registers its own routes like Grafana's own services. SM13 registers the module and SM15 starts it. Its command, <code>grafana cli orbit restore</code>, comes in through SM16.</div></article>''')
     out.append('''<article class="layer" role="listitem"><div></div>
  <div class="be alt"><span class="k">Backend, only when triggered</span><br>An in-tree App SDK app under <code>apps/</code>, on triggers T1 to T5. It costs registration edits, a Wire regeneration and a separate pull request.</div></article>''')
     out.append("</div>")
@@ -392,8 +393,8 @@ SEAMS = [
  ("SM07", "Kill-switch input", "config", False), ("SM08", "Preferences bookmarkUrls", "existing API", False),
  ("SM09", "Nav tree and app metas", "read only", False), ("SM10", "Plugin static files, ui.json", "existing route", False),
  ("SM11", "userstorage, orbit-bookmarks", "existing API", False), ("SM12", "AddIndexDataHook", "reserved, unused in v1", False),
- ("SM13", "pkg/orbit provider, wire_core.go", "edit, required, import and one line", True),
- ("SM14", "orbit_* migrations, migrations.go", "edit, required, import and one line", True),
+ ("SM13", "pkg/orbit provider, sets.go", "edit, required, import and one line", True),
+ ("SM15", "pkg/orbit start-up, background_services.go", "edit, required, import and two lines", True),
  ("SM16", "grafana cli orbit, commands.go", "edit, required, import and one line", True),
 ]
 def seam_list():
@@ -490,7 +491,7 @@ OUTCOMES = {
          ("Upstream edits", "None"), ("Backend change", "None"), ("Example", "Dock position, a keyboard-hint overlay")]),
  "r6": dict(title="Table or route in pkg/orbit", lit=["BE", "L5", "L4"],
    rows=[("Lives in", "The pkg/orbit module, read through a function in orbit/upstream"), ("Data", "An orbit_* table with a Grafana-style migration; a route under /api/orbit/"),
-         ("Upstream edits", "None. SM13 and SM14 already wire the module."),
+         ("Upstream edits", "None. SM13 and SM15 already register and start the module."),
          ("Backend change", "Yes, in our module, in a separate pull request"), ("Example", "The review acceptance and the last accepted version of an app")]),
  "r5": dict(title="In-tree App SDK app", lit=["BE", "L5", "L4", "L3"],
    rows=[("Lives in", "A new apps/&lt;name&gt; backend app, read through an ACL adapter"), ("Data", "A new resource"),
@@ -535,7 +536,7 @@ GUARDS = [
  ("Seam allow-list", "Upstream changes only on the SM list, within maxChangedLines; wire_gen.go equals make gen-go", "accidental upstream edits"),
  ("Import boundaries", "The layer rules above", "Grafana internals leaking into the overlay"),
  ("Contract tests", "One per upstream/ function", "silent breakage on upgrade"),
- ("Deletable check", "Remove the orbit paths, revert SM01, SM06, SM13, SM14, SM16, regenerate Wire: stock Grafana", "hidden coupling"),
+ ("Deletable check", "Remove the orbit paths, revert SM01, SM06, SM13, SM15, SM16, regenerate Wire: stock Grafana", "hidden coupling"),
  ("Namespace check", "No upstream path, ini section, table, route or skill named orbit", "a future collision with our name"),
  ("AI files check", "Grafana's CLAUDE.md, AGENTS.md, skills, AI_POLICY.md, .gitignore unchanged", "agent configuration conflicts"),
  ("Lint, typecheck, Jest", "The repository's own commands", "regressions"),
@@ -585,7 +586,7 @@ BODY = f"""
 <header class="hero">
  <div><h1>One import line decides who draws Grafana's frame</h1>
  <p class="lead">The new UI lives in new files under one name, <code>orbit</code>, and stock Grafana stays as shipped. The fork swaps the shell at a single import, and every page keeps working because pages talk to the shell through the state they already write. On the server, one isolated module keeps the app lifecycle.</p>
- <p class="facts"><b>Required upstream edits:</b> 4, all in the seam list: SM01 (frontend, one line), SM13, SM14 and SM16 (backend module, an import and one line each). <b>Optional:</b> SM06, one line. <b>Backend:</b> one module, <code>pkg/orbit</code>. Based on Grafana v13.4.1.</p></div>
+ <p class="facts"><b>Required upstream edits:</b> 4, all in the seam list: SM01 (frontend, one line), SM13, SM15 and SM16 (backend module, an import and one line each, two for SM15). <b>Optional:</b> SM06, one line. <b>Backend:</b> one module, <code>pkg/orbit</code>. Based on Grafana v13.4.1.</p></div>
  {codecard()}
 </header>
 <div class="ask3">
@@ -609,7 +610,7 @@ BODY = f"""
 <p class="cap">Checked in CI by <code>.orbit/check-boundaries.mjs</code> {ev("P")}. The repository's <code>eslint.config.js</code> is an upstream file, so the rules are not added there.</p></div>
 <div class="sub2"><h3>Seams: four required edits, one optional, ten existing hooks and APIs</h3>{seam_list()}
 {becards()}
-<div class="callout"><p><b>Deletable.</b> Remove <code>public/app/orbit/</code>, <code>pkg/orbit/</code>, <code>.orbit/</code> and our AI files, revert SM01, SM06, SM13, SM14 and SM16, regenerate <code>wire_gen.go</code>, and you have stock Grafana again. CI runs that check on every pull request. Left-over <code>orbit_*</code> tables are ignored: Grafana's migrator only looks up its own migrations ({ev("V")} <code>migrator.go:349-350</code>).</p></div></div>
+<div class="callout"><p><b>Deletable.</b> Remove <code>public/app/orbit/</code>, <code>pkg/orbit/</code>, <code>.orbit/</code> and our AI files, revert SM01, SM06, SM13, SM15 and SM16, regenerate <code>wire_gen.go</code>, and you have stock Grafana again. CI runs that check on every pull request. Left-over <code>orbit_*</code> tables are ignored: Grafana's migrator only looks up its own migrations ({ev("V")} <code>migrator.go:349-350</code>).</p></div></div>
 </section>
 
 <section id="runtime"><h2>How it runs</h2>
@@ -687,7 +688,7 @@ BODY = f"""
 </div>
 <div class="sub2"><h3>Still unverified</h3><ul class="plain">{''.join(f"<li>{esc(u)}</li>" for u in UNVERIFIED)}</ul></div>
 </section>
-<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. The section "Where things stand" is up to revision note 131 (2026-12-28), and so are seam SM16 and the restore command. Grafana v13.4.1; file and line references point at that tag.</p>
+<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. The section "Where things stand" is up to revision note 131 (2026-12-28), and so is the restore command. The seams are up to note 132 (2026-12-28). Grafana v13.4.1; file and line references point at that tag.</p>
 </div>
 """
 

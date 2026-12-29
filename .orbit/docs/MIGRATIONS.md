@@ -191,6 +191,6 @@ The command takes the same `--config` and `--homepath` as Grafana's other comman
 | Version gate and `orbit_schema_compat` | Built, #116 |
 | Copy and restore of `orbit_` tables, `orbit_copy` | Built, #117 |
 | Orphan cleanup job | Built, #118 |
-| Remove stale SM14 mentions (map, HANDOFF) | Planned, #119 |
+| Remove stale SM14 mentions (map, HANDOFF) | Done, #119 |
 | Tests on the oldest supported database versions | Built, #120 |
 | Big data moves as a job, one database per branch | Rule, section 3 |
