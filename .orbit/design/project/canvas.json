@@ -488,7 +488,7 @@
     },
     "RefComponents.dc.html": {
       "expand": "fill",
-      "h": 7530,
+      "h": 7590,
       "page": "components",
       "title": "R12 · Component catalog",
       "w": 1440,
@@ -542,7 +542,7 @@
     },
     "RefScope.dc.html": {
       "expand": "fill",
-      "h": 7520,
+      "h": 7570,
       "page": "overview",
       "title": "R03 · Scope map and naming",
       "w": 1440,
@@ -551,7 +551,7 @@
     },
     "RefSheet.dc.html": {
       "expand": "fill",
-      "h": 3990,
+      "h": 4010,
       "page": "components",
       "title": "R08 · MenuSheet anatomy",
       "w": 1440,
@@ -639,7 +639,7 @@
       "page": "components"
     },
     "RefComponents2.dc.html": {
-      "h": 6910,
+      "h": 7270,
       "title": "R13 · Component catalog: parts, views, state, templates",
       "w": 1440,
       "x": 12160,
@@ -688,6 +688,14 @@
       "title": "C32 · Tag: component",
       "w": 1120,
       "x": 11720,
+      "y": 12240
+    },
+    "CmpIconTile.dc.html": {
+      "h": 720,
+      "page": "components",
+      "title": "C25 · IconTile: component",
+      "w": 1120,
+      "x": 12920,
       "y": 12240
     }
   },
@@ -878,7 +886,8 @@
     "AdminPanel.dc.html",
     "AdminPanelNarrow.dc.html",
     "AdminMenu.dc.html",
-    "CmpTag.dc.html"
+    "CmpTag.dc.html",
+    "CmpIconTile.dc.html"
   ],
   "pages": [
     {
