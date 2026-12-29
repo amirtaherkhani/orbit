@@ -293,11 +293,11 @@ def becards():
 </div>
 <div class="codecard">
   <div class="path"><span>pkg/registry/backgroundsvcs/background_services.go</span><span>SM15</span></div>
-<pre aria-label="Seam SM15: an import and one start-up line"><span class="ln ctx">	"github.com/grafana/grafana/pkg/infra/usagestats/statscollector"</span><span class="ln add">	"github.com/grafana/grafana/pkg/orbit"</span><span class="ln ctx"> </span><span class="ln ctx">	_ *tokenexchange.Service,</span><span class="ln add">	_ *orbit.Service,</span></pre>
-  <div class="cap">Makes Grafana build the service at start-up, under its own comment <code>Need to make sure these are initialized</code> (line 103). Without this line, the provider in SM13 is never called.</div>
+<pre aria-label="Seam SM15: an import and two start-up lines"><span class="ln ctx">	"github.com/grafana/grafana/pkg/infra/usagestats/statscollector"</span><span class="ln add">	"github.com/grafana/grafana/pkg/orbit"</span><span class="ln ctx"> </span><span class="ln ctx">	_ *tokenexchange.Service,</span><span class="ln add">	orbitService *orbit.Service,</span><span class="ln ctx"> </span><span class="ln ctx">	provisioningUsageStats,</span><span class="ln add">	orbitService,</span></pre>
+  <div class="cap">The first line makes Grafana build the service at start-up, under its own comment <code>Need to make sure these are initialized</code> (line 103); without it, the provider in SM13 is never called. The second line makes Grafana run it, for the hourly clean-up of rows that belong to deleted organizations.</div>
 </div>
 </div>
-<p class="cap">Both seams {ev("V")}: built, with tests on SQLite, MySQL and PostgreSQL (FEA-65).</p>
+<p class="cap">Both seams {ev("V")}: built, with tests on SQLite, MySQL and PostgreSQL (FEA-65, APP-118).</p>
 <p class="cap"><b>Orbit's tables need no seam.</b> At start-up the service runs Orbit's own migrator, on Grafana's migration engine, with its own log table <code>orbit_migration_log</code>. Grafana's own list of migrations and its log are not changed.</p>
 <div class="codecard" style="margin-top:12px">
   <div class="path"><span>pkg/cmd/grafana-cli/commands/commands.go</span><span>SM16</span></div>
@@ -394,7 +394,7 @@ SEAMS = [
  ("SM09", "Nav tree and app metas", "read only", False), ("SM10", "Plugin static files, ui.json", "existing route", False),
  ("SM11", "userstorage, orbit-bookmarks", "existing API", False), ("SM12", "AddIndexDataHook", "reserved, unused in v1", False),
  ("SM13", "pkg/orbit provider, sets.go", "edit, required, import and one line", True),
- ("SM15", "pkg/orbit start-up, background_services.go", "edit, required, import and one line", True),
+ ("SM15", "pkg/orbit start-up, background_services.go", "edit, required, import and two lines", True),
  ("SM16", "grafana cli orbit, commands.go", "edit, required, import and one line", True),
 ]
 def seam_list():
@@ -586,7 +586,7 @@ BODY = f"""
 <header class="hero">
  <div><h1>One import line decides who draws Grafana's frame</h1>
  <p class="lead">The new UI lives in new files under one name, <code>orbit</code>, and stock Grafana stays as shipped. The fork swaps the shell at a single import, and every page keeps working because pages talk to the shell through the state they already write. On the server, one isolated module keeps the app lifecycle.</p>
- <p class="facts"><b>Required upstream edits:</b> 4, all in the seam list: SM01 (frontend, one line), SM13, SM15 and SM16 (backend module, an import and one line each). <b>Optional:</b> SM06, one line. <b>Backend:</b> one module, <code>pkg/orbit</code>. Based on Grafana v13.4.1.</p></div>
+ <p class="facts"><b>Required upstream edits:</b> 4, all in the seam list: SM01 (frontend, one line), SM13, SM15 and SM16 (backend module, an import and one line each, two for SM15). <b>Optional:</b> SM06, one line. <b>Backend:</b> one module, <code>pkg/orbit</code>. Based on Grafana v13.4.1.</p></div>
  {codecard()}
 </header>
 <div class="ask3">
