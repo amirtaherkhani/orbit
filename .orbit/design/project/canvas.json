@@ -524,7 +524,7 @@
     },
     "RefNew.dc.html": {
       "expand": "fill",
-      "h": 7090,
+      "h": 7110,
       "page": "overview",
       "title": "R02 · New features (not in Grafana)",
       "w": 1440,
@@ -542,7 +542,7 @@
     },
     "RefScope.dc.html": {
       "expand": "fill",
-      "h": 7910,
+      "h": 7520,
       "page": "overview",
       "title": "R03 · Scope map and naming",
       "w": 1440,
@@ -683,7 +683,7 @@
       "y": 7400
     },
     "CmpTag.dc.html": {
-      "h": 720,
+      "h": 930,
       "page": "components",
       "title": "C32 · Tag: component",
       "w": 1120,
