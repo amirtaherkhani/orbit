@@ -36,7 +36,7 @@ swap_card(d,'Add app view',card('Apps view','Lists every app plugin installed in
  'New route (proposal: <code>/apps</code>), opened from the app switcher “Apps” row',
  [f'Plugin catalog and plugin settings pages exist; app plugins can be enabled per org {V}',f'<code>grafana-cli plugins install</code> from the catalog or a ZIP URL; no checksum comparison in the CLI path {V}'],
  ['Filter All / Enabled / Needs action, search, one card grid','Card: status icon at the top right (not a button), status name in the meta row, buttons per status, “Step n of 6” until the app is enabled','Preview panel: status chip, lifecycle strip, details, tree of registered pages','“Check for updates” only reports whether a newer version exists'],
- ['Where the lifecycle status is stored, and how it relates to Grafana’s own <code>enabled</code> flag (OD23)','Which roles may take each action','Whether every transitional state gets its own card status'],
+ ['Which roles may take each action','Whether every transitional state gets its own card status'],
  'R10, S12 · AppsView: all apps, S17 · AppSwitcher: Apps row'))
 swap_card(d,'App manage view',card('App manage view','One enabled or disabled app: status and health, where it appears, pages, access, data sources, and the actions on it.',
  'New route (proposal: <code>/apps/&lt;id&gt;</code>), opened from Manage on the app card',

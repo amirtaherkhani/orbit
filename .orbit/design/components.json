@@ -67,6 +67,7 @@
   "FilterTabs",
   "StatusChip",
   "Icon",
+  "Tag",
   "AppsView",
   "AppCard",
   "AppStatus",
@@ -449,8 +450,8 @@
     "Small-screen button → opens the menu; a page, Esc or a click outside closes it"
    ],
    "open": [
-    "Decision needed (OD39): how the Administration pages are organised. The boards use Grafana's order, groups and names",
-    "Decision needed (OD39): what people without full admin rights see",
+    "Decided (owner, 2026-12-28, OD39): the pages keep Grafana's groups and order: General, Plugins and data, Users and access",
+    "Decided (owner, 2026-12-28, OD39): people see only the pages they can open; an empty group is left out, and so is Administration when nothing is left",
     "Decided (owner, 2026-12-28): the dock stays centred in the container, so it does not move between pages",
     "Decided (owner, 2026-12-28): Orbit's own Apps pages do not show the panel",
     "Decided (owner, 2026-12-28): the button says Administration; Grafana's says Menu, like the top bar's button. Grafana's list also moves with the arrow keys; not drawn"
@@ -942,6 +943,32 @@
     "Colour from the parent (currentColor): default, hover, selected and disabled come from the control around it"
    ],
    "board": "CmpIcon.dc.html"
+  },
+  {
+   "name": "Tag",
+   "group": "Shared parts",
+   "status": "Specified",
+   "summary": "The tag that marks a claim on the reference boards and page templates (C32): Verified, Inferred, Custom, Grafana and so on. Mounted, never drawn again; the kind decides the colour.",
+   "code": "None: only on the design boards. In the product, a tag is Grafana's <code>Tag</code> or <code>Badge</code> from <code>@grafana/ui</code>",
+   "spec": "R03, C32",
+   "screens": "R01-R14 and P01-P07; no product screen",
+   "replaces": "Nothing (Grafana has no such tag)",
+   "parts": [
+    "One line of text on a tonal background: 12/18 500, padding 1 by 8, radius 4",
+    "'Decision needed' and 'To define' also have a thin ring"
+   ],
+   "props": [
+    "kind: 'verified' | 'decided' | 'inferred' | 'proposal' | 'decision' | 'custom' | 'specified' | 'built' | 'grafana' | 'experimental' | 'off' | 'later' | 'reference' | 'unverified'",
+    "label: string (default: the kind's own name, for example Not verified)"
+   ],
+   "states": [
+    "One look per kind, in six colours; text contrast is at least 4.9:1",
+    "No hover, focus, selected or disabled state: it is a label, as Grafana's Tag is without onClick"
+   ],
+   "data": [
+    "What each kind means is on C32; the board and every tag come from one list (tools/tag_kit.py)"
+   ],
+   "board": "CmpTag.dc.html"
   },
   {
    "name": "AppCard",

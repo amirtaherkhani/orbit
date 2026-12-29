@@ -16,7 +16,7 @@ Grafana stays as shipped. Everything we add lives in our own folders, under one 
 | Seam allow-list | `.orbit/seams.json` |
 | Version, changelog, compatibility | `.orbit/VERSION`, `.orbit/CHANGELOG.md`, `.orbit/COMPAT.md` |
 | Docs | `.orbit/docs/` (`ARCHITECTURE.md`, `HANDOFF.md`, runbooks). Never Grafana's `docs/` |
-| Design boards (source of the claude.ai design canvas) | `.orbit/design/project/` (76 `*.dc.html` on six canvas pages + `canvas.json`), builders in `.orbit/design/tools/`, base files in `.orbit/design/pre_lifecycle/` |
+| Design boards (source of the claude.ai design canvas) | `.orbit/design/project/` (77 `*.dc.html` on six canvas pages + `canvas.json`), builders in `.orbit/design/tools/`, base files in `.orbit/design/pre_lifecycle/` |
 | Architecture map (source of its artifact) | `.orbit/map/` |
 | Exact copies of the live artifacts | `.orbit/published/`, indexed in `.orbit/artifacts.json` |
 | Agent files of ours | `.claude/rules/orbit-*.md`, `.claude/skills/orbit-*/`, `.claude/settings.json`, `.claude/launch.json`, `.orbit/AGENTS.md` and `.orbit/CLAUDE.md` (`@AGENTS.md`) |
@@ -47,7 +47,7 @@ Data comes first: a migration must never lose or break data in production or sta
 
 ## IDs used in docs, boards and commits
 
-Each ID is unique. Boards: `R01`-`R14` reference, `C01`-`C29` components (`C24`, `C25`, `C27` reserved), `S01`-`S32` screens, `P01`-`P07` page templates. Seams `SM01`-`SM16` (`SM14` withdrawn), risks `RK01`-`RK24`, decisions `OD1`-`OD40`, triggers `T1`-`T6`, layers `L1`-`L7`. Tasks: `BUG-09`, `DES-15` and so on (`.claude/rules/orbit-tasks.md`). `S11` is always a board, `SM11` always a seam. Board R03 explains every ID and tag.
+Each ID is unique. Boards: `R01`-`R14` reference, `C01`-`C32` components (`C24`, `C25`, `C27`, `C30`, `C31` reserved), `S01`-`S32` screens, `P01`-`P07` page templates. Seams `SM01`-`SM16` (`SM14` withdrawn), risks `RK01`-`RK24`, decisions `OD1`-`OD40`, triggers `T1`-`T6`, layers `L1`-`L7`. Tasks: `BUG-09`, `DES-15` and so on (`.claude/rules/orbit-tasks.md`). `S11` is always a board, `SM11` always a seam. Board R03 explains every ID and tag.
 
 ## Layers (frontend)
 

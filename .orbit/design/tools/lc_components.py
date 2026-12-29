@@ -17,7 +17,7 @@ def chip(c): return f'<span class="rtg {TAG[c["status"]]}">{c["status"]}</span>'
 
 def card(c):
     o=(f'<div class="cd2" id="c-{c["name"]}"><div class="hd2"><h3 style="margin:0">{c["name"]}</h3>{chip(c)}</div><p>{c["summary"]}</p>'
-       f'{L6}<small>Code</small> public/app/orbit/{c["code"]} <small>Spec</small> {c["spec"]} <small>Screens</small> {c["screens"]} <small>Replaces</small> {c["replaces"]}</p>')
+       f'{L6}<small>Code</small> {"" if c["code"].startswith("None") else "public/app/orbit/"}{c["code"]} <small>Spec</small> {c["spec"]} <small>Screens</small> {c["screens"]} <small>Replaces</small> {c["replaces"]}</p>')
     for k,lab in FIELDS:
         if k not in c: continue
         o+=f'{L6}<small>Events and keys</small></p><ul>'+''.join(f'<li>{e}</li>' for e in c[k])+'</ul>' if k=='events' else f'{L6}<small>{lab}</small> '+' · '.join(c[k])+'</p>'

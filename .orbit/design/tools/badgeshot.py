@@ -13,7 +13,7 @@ async def main():
             pg=await b.new_page(viewport={"width":1440,"height":h},device_scale_factor=3)
             await pg.route("**/*", lambda q: q.abort() if not q.request.url.startswith("file:") else q.continue_())
             await pg.goto("file://"+ROOT+r); await pg.wait_for_timeout(400)
-            sel='.lsc,.nw2,.upc,.chp,.pill,.gcnt,.mr,.apst,.acf .k,.rtg,.cs,.ckc,.uvr b,.hm'
+            sel='.lsc,.nw2,.upc,.chp,.pill,.gcnt,.mr,.apst,.acf .k,.otg,.cs,.ckc,.uvr b,.hm'
             rects=await pg.evaluate(f"""()=>{{const seen=new Set();return [...document.querySelectorAll('{sel}')].map(e=>{{const r=e.getBoundingClientRect();return {{x:r.x,y:r.y,w:r.width,h:r.height,c:String(e.className)+'|'+e.textContent.trim().slice(0,20)}}}}).filter(o=>{{if(seen.has(o.c)||o.w<4||o.w>600)return false;seen.add(o.c);return true}})}}""")
             png=await pg.screenshot(); im=Image.open(io.BytesIO(png))
             for r in rects[:14]:

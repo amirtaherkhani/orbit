@@ -21,14 +21,14 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 
 | Kind | IDs | Where |
 | --- | --- | --- |
-| Design boards | `R01`-`R14` reference, `C01`-`C29` components (`C24`, `C25`, `C27` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
+| Design boards | `R01`-`R14` reference, `C01`-`C32` components (`C24`, `C25`, `C27`, `C30`, `C31` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
 | Seams | `SM01`-`SM16` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
 | Open decisions | `OD1`-`OD40` (some withdrawn) | section 20 |
 | Escalation triggers | `T1`-`T6` | section 12 |
 | Layers | `L1`-`L7` | section 5.2 |
 
-So `S11` is always the board DockPagesView, `SM11` is always the userstorage seam, `R10` is always the lifecycle reference board, and `RK10` is always the StrictMode risk. Until 2026-11-17 seams were `S1`-`S14` and risks `R1`-`R24` (revision note 80). Board R03 (section "IDs and tags") shows the same table on the canvas, together with the meaning of every tag chip used on the boards.
+So `S11` is always the board DockPagesView, `SM11` is always the userstorage seam, `R10` is always the lifecycle reference board, and `RK10` is always the StrictMode risk. Until 2026-11-17 seams were `S1`-`S14` and risks `R1`-`R24` (revision note 80). Board R03 (section "IDs and tags") shows the same table on the canvas. What each tag chip on the boards means is on C32.
 
 The first shell (`public/app/orbit/`) and the backend module (`pkg/orbit/`) are built and tested in CI. Nothing else here is: every other "will work" below is a claim to confirm in the v0.1 spike (section 16).
 
@@ -478,7 +478,7 @@ public/app/orbit/
   scripts/                  agent-guard.mjs (Claude Code hook) and its test, session-start.mjs,
                             check-seams.mjs, check-boundaries.mjs, check-namespace.mjs, check-title.mjs
   docs/                     ARCHITECTURE.md (this file), README.md, HANDOFF.md, MIGRATIONS.md, FEATURES.md, TASKS.md, GITHUB-SETUP.md, updates/
-  design/                   project/ (76 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
+  design/                   project/ (77 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
   map/                      architecture map builder and page
   published/                exact copies of the live claude.ai artifacts; artifacts.json indexes them
 .claude/rules/orbit-*.md     rules every agent session loads; .claude/skills/orbit-*/ procedures; .claude/settings.json hooks
@@ -1457,6 +1457,7 @@ Revision 4 (2026-11-04):
 130. 2026-12-28: this document moved to Grafana v13.4.1 (DOC-195, #195; the update itself is UPD-184), checked by comparing every `file:line` reference and every contract in the two versions. The base, the seam table and the line references name v13.4.1; the references that moved are `AppChromeService.tsx:117,125` and `dashboard/register.go:1726`. Dated notes keep v13.4.0. New in sections 1, 5, 6, 12, 13, 19 and 22: seam SM16 and the command `grafana cli orbit restore` (FEA-117, #117). `docsCheckedAt` in `contracts.json` is v13.4.1.
 131. 2026-12-28: two decisions by the owner. OD38 (#128): Orbit's `v0alpha1` API is switched on with Grafana's own `runtime_config`, and its data stays only in `orbit_app_lifecycle`. OD39 (#168): the Administration pages keep Grafana's groups and order, and people see only the pages they can open, as in Grafana. Both have no open point left. Changed: sections 12 and 20. The architecture map shows notes 130 and 131, approved by the owner (live version 1798488947-7bdd).
 132. 2026-12-28: the architecture map shows the backend seams as in section 6 (DOC-119, #119). SM15 (start-up, `background_services.go`) takes the place of the withdrawn SM14, SM13 names `pkg/server/bootstrap/wire/sets.go`, both are marked as built, and the map says that Orbit's tables need no seam. SM15 is an import and two lines since the orphan cleanup (APP-118, #118): sections 1, 5, 6, 12 and 13. `lc_ids.py` gives the seam range as `SM01–SM16 (SM14 withdrawn)`; board R03 shows it after the next board build. The map was approved by the owner on 2026-12-29 (live version 1798524743-7538).
+133. 2026-12-29: the tags that mark a claim on the boards (Verified, Inferred, Custom, Grafana and so on) are one shared component, C32 Tag (DES-30, #51), mounted by the 21 boards that drew their own copy (595 tags). The label decides the kind and so the colour, from one list, `tools/tag_kit.py`. Four tags are new (owner, 2026-12-29): Experimental, Off by default, Later (it names no version) and Built; they replace plain text. C32 lists every tag, so R03 points to it. Five tags change colour: "Decided" on P04 and P05 is green and "Proposal" on R14 is amber, as on every other board. C30 and C31 are reserved for #49 and #50. R01, R06 and the `SectionNav` contract on R12 now show OD39 as decided, and R03 shows the seam range of note 132 and `OD1`-`OD40`. R02 no longer lists OD23 as open: it was decided on 2026-11-17. The canvas has 77 boards. The owner approved all fourteen tags on 2026-12-29. The live canvas (version 1798573499-df49) and map (version 1798572386-814d, with the new board count) are recorded in `artifacts.json`. Changed: the ID table and section 8.
 
 ## 18. Security and performance
 
