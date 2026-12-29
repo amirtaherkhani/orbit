@@ -44,7 +44,7 @@ LOGIC = (LOGIC.replace('KINDS_JSON', json.dumps([dict(zip(('kind', 'tone', 'ring
          .replace('TONES_JSON', json.dumps(TONES)))
 
 cj = json.load(open(P + 'canvas.json')); B = cj['boards']
-nav = B['CmpSectionNav.dc.html']  # right of C29; lc_fit makes the height fit
+nav = B['CmpSectionNav.dc.html']  # right of C29. lc_fit fits the height here and in the board, where it looks for "height":400 without a space
 me = B.setdefault('CmpTag.dc.html', {'h': 400, 'page': 'components', 'title': 'C32 · Tag: component', 'w': 1120, 'x': nav['x'] + nav['w'] + 80, 'y': nav['y']})
 if 'CmpTag.dc.html' not in cj['order']: cj['order'].append('CmpTag.dc.html')
 json.dump(cj, open(P + 'canvas.json', 'w'), indent=1)
@@ -54,7 +54,7 @@ open(P + 'CmpTag.dc.html', 'w').write(
     '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Tag</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n'
     '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">'
     '<style>body{margin:0}html,body{background:#050609}*{box-sizing:border-box}</style>\n</helmet>\n' + BODY + '\n</x-dc>\n'
-    f"<script type=\"text/x-dc\" data-dc-script data-props='{json.dumps(PROPS)}'>\n{LOGIC}\n</script>\n</body>\n</html>\n")
+    f"<script type=\"text/x-dc\" data-dc-script data-props='{json.dumps(PROPS, separators=(',', ':'))}'>\n{LOGIC}\n</script>\n</body>\n</html>\n")
 
 # ---- 2. every board mounts it, and no board keeps the tag's styles ------------------------------------------
 SPAN = re.compile(r'<span class="rtg (t\w)">([^<]*)</span>')
