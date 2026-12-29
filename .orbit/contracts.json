@@ -128,6 +128,21 @@
       "docs": "6 (SM15), 12", "boards": "map", "code": "pkg/orbit/orbit.go"
     },
     {
+      "area": "backend", "concept": "Orbit's API in Grafana's API server (OD38)",
+      "needs": {
+        "pkg/services/apiserver/builder/common.go": ["type APIRegistrar interface {", "RegisterAppInstaller(installer appsdkapiserver.AppInstaller)"],
+        "pkg/services/apiserver/service.go": ["groupVersions = append(groupVersions, additionalGroupVersions...)", "apiResourceConfig.EnableVersions(groupVersions...)"],
+        "pkg/services/apiserver/config.go": ["runtimeConfig := apiserverCfg.Key(\"runtime_config\").String()"],
+        "pkg/services/apiserver/appinstaller/installer.go": ["GetLegacyStorage(schema.GroupVersionResource) grafanarest.Storage", "GetLegacyStatus(schema.GroupVersionResource, *appsdkapiserver.StatusREST) rest.Storage", "GetAuthorizer() authorizer.Authorizer"],
+        "pkg/apiserver/appsdk/installer.go": ["func NewDefaultAppInstaller(appProvider app.Provider, appConfig app.Config, resolver GoTypeResolver)"],
+        "pkg/services/accesscontrol/accesscontrol.go": ["Evaluate(ctx context.Context, user identity.Requester, evaluator Evaluator) (bool, error)", "DeclareFixedRoles(registrations ...RoleRegistration) error"],
+        "pkg/services/pluginsintegration/pluginstore/store.go": ["Plugin(ctx context.Context, pluginID string) (Plugin, bool)"]
+      },
+      "watch": ["pkg/services/apiserver/appinstaller/", "pkg/storage/legacysql/dualwrite/", "pkg/services/authz/rbac/k8s_native_mapping.go", "pkg/apimachinery/identity/context.go"],
+      "do": "Run make -C pkg/orbit generate with the App SDK version in apps/sdk.mk, then TestIntegrationAPI and TestIntegrationAPIIsOffByDefault on SQLite, MySQL and PostgreSQL: they check who may do what, that the API is off by default, and that no data leaves orbit_app_lifecycle. If the needs text in service.go is gone, Grafana may respect served: false for a registered app: check it, then apiSwitchedOn in grafana_api.go can go.",
+      "docs": "12, 20 (OD38), FEATURES.md", "boards": "map", "code": "pkg/orbit/kinds/, apis/, grafana_api.go, grafana_api_storage.go, grafana_access.go, grafana_plugin.go"
+    },
+    {
       "area": "backend", "concept": "Orphan cleanup",
       "needs": {
         "pkg/services/org/org.go": ["Search(context.Context, *SearchOrgsQuery) ([]*OrgDTO, error)", "GetByID(context.Context, *GetOrgByIDQuery) (*Org, error)"],
