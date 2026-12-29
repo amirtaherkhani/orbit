@@ -688,7 +688,7 @@ BODY = f"""
 </div>
 <div class="sub2"><h3>Still unverified</h3><ul class="plain">{''.join(f"<li>{esc(u)}</li>" for u in UNVERIFIED)}</ul></div>
 </section>
-<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. The section "Where things stand" and the API of the backend module are up to revision note 134 (2026-12-29), and the restore command up to note 131. The seams are up to note 132 (2026-12-28). Grafana v13.4.1; file and line references point at that tag.</p>
+<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. The section "Where things stand" and the API of the backend module are up to revision note 135 (2026-12-29), and the restore command up to note 131. The seams are up to note 132 (2026-12-28). Grafana v13.4.1; file and line references point at that tag.</p>
 </div>
 """
 
