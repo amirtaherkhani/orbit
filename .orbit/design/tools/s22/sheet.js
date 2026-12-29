@@ -21,8 +21,7 @@ this.state.page = ix < 0 ? 0 : ix; this.state.group = 0; this.state.focus = p.fo
 }
 const { page, group, focus } = this.state;
 const ICONS = ['chart', 'doc', 'cube', 'list', 'clock', 'bell', 'r0', 'r1', 'r2', 'r3', 'r4', 'r5', 't0', 't1', 't2', 't3', 't4', 'a0', 'a1', 'a2', 'a3', 'a4', 'a5'];
-const icon = (o, ic) => { ICONS.forEach((k) => { o['i_' + k] = ic === k; }); return o; };
-const withIcon = (o, a) => { o.hasIcon = !!a.icon; o.noIcon = !a.icon; ['mon', 'mgmt', 'mnt'].forEach((k) => { o['i_' + k] = a.icon === k; }); return o; };
+const icon = (o, ic) => { ICONS.forEach((k) => { o['i_' + k] = ic === k; }); o.tic = this.tileIcon(ic); return o; };  // i_*: the rail; tic: C25 IconTile
 const pg = shown[page];
 const cnt = (x) => (x.subs ? x.subs.length : x.count);
 const total = (x) => (x.groups ? x.groups.reduce((n, g) => n + cnt(g), 0) : cnt(x));
@@ -40,9 +39,8 @@ const tiles = subs.map(({ n: label, ic, d: desc }, i) => { const k = pageKey + '
 return icon({ id: 'ms-t' + i, label, desc, vars, canBk: true, cls: i === focus ? 'mzt on acx' : 'mzt', cur: i === focus ? 'page' : 'false',
 bk: on, notBk: !on, bkCls: on ? 'mzbk on' : 'mzbk', bkPressed: on ? 'true' : 'false', bkLabel: (on ? 'Remove ' : 'Add ') + label + (on ? ' from bookmarks' : ' to bookmarks'),
 focus: () => { if (focus !== i) this.setState({ focus: i }); }, open: () => open(label), toggleBk: () => flip(k) }, ic); });
-const piFlags = {}; if (pg) ICONS.forEach((k) => { piFlags['pi_' + k] = pg.ic === k; });
-const appList = Object.keys(A).filter((id) => A[id].inSelector !== false && !(p.appOff || {})['menu/' + id]).map((id) => withIcon({ name: A[id].name, sub: A[id].sub, initial: A[id].name[0], isNew: !!A[id].isNew, isSel: id === app,
-cls: id === app ? 'mzo cur' : 'mzo', vars: '--bg:' + A[id].bg + ';--ac:' + A[id].ac, tileStyle: 'background:' + A[id].bg + ';color:' + A[id].ac, ckStyle: 'color:' + A[id].ac, pick: () => pickApp(id) }, A[id]));
+const appList = Object.keys(A).filter((id) => A[id].inSelector !== false && !(p.appOff || {})['menu/' + id]).map((id) => ({ name: A[id].name, sub: A[id].sub, tic: this.tileIcon(A[id].icon), tac: A[id].ac, tbg: A[id].bg, isNew: !!A[id].isNew, isSel: id === app,
+cls: id === app ? 'mzo cur' : 'mzo', vars: '--bg:' + A[id].bg + ';--ac:' + A[id].ac, ckStyle: 'color:' + A[id].ac, pick: () => pickApp(id) }));
 const ft = subs[focus];
 const hasPages = cur.pages.length > 0;
 const note = src && src.subs === null ? cnt(src) + ' sub pages. They are not drawn on this board.' : '';
@@ -50,7 +48,7 @@ const keyOf = (e) => (e && e.key) || '';
 const stop = (e) => { if (e && e.preventDefault) e.preventDefault(); };
 const groups = pg && pg.groups ? pg.groups.map((g, i) => ({ id: 'ms-g' + i, label: g.n, count: cnt(g), cls: i === group ? 'mzb on' : 'mzb',
 sel: i === group ? 'true' : 'false', pick: () => this.setState({ group: i, focus: 0 }) })) : [];
-return Object.assign(withIcon(piFlags, cur), {
+return {
 pos: p.anchored ? '' : 'position:relative;left:auto;bottom:auto;transform:none;margin:16px',
 hasGroups: groups.length > 0, groups, selCount: appList.length, noticePage: isPage, apps: appList, pages, tiles, loading, ready: !loading,
 open: appsOpen, openStr: appsOpen ? 'true' : 'false', toggle: () => { if (p.onToggleApps) p.onToggleApps(); else this.setState({ apps: !appsOpen }); },
@@ -66,13 +64,13 @@ stop(e); this.setState({ focus: f }); this.focusEl('ms-t' + f); },
 tabKey: (e) => { const k = keyOf(e); const n = groups.length; if (!n || (k !== 'ArrowRight' && k !== 'ArrowLeft')) return;
 stop(e); const g = (group + (k === 'ArrowRight' ? 1 : n - 1)) % n; this.setState({ group: g, focus: 0 }); this.focusEl('ms-g' + g); },
 canSetup: !viewer, cantSetup: viewer, tilesNote: note,
-empty: !hasPages, hasPages, appName: cur.name, initial: cur.name[0], tileStyle: 'background:' + cur.bg + ';color:' + cur.ac,
+empty: !hasPages, hasPages, appName: cur.name, tic: this.tileIcon(cur.icon), tac: cur.ac, tbg: cur.bg, pgTic: pg ? this.tileIcon(pg.ic) : '',
 pgBk: pgOn, pgNotBk: !pgOn, pgBkCls: pgOn ? 'mzpb on' : 'mzpb', pgBkStr: pgOn ? 'true' : 'false', pgBkText: pgOn ? 'Page bookmarked' : 'Bookmark page',
 pgBkAria: pg ? (pgOn ? 'Remove the bookmark of ' + pg.n : 'Bookmark the page ' + pg.n) : '', togglePg: () => { if (pg) flip(pageKey); },
 openPg: () => open(null),
 pageName: pg ? pg.n : cur.name, subLabel: !pg ? 'no pages yet' : total(pg) ? 'sub pages' : 'no sub pages', subCount: pg ? (total(pg) || '') : '',
 bmCount: Object.keys(bm).filter((k) => bm[k] && k.indexOf(app + '/') === 0).length,
 footName: ft ? ft.n : (pg ? pg.n : cur.name), footDesc: ft ? ft.d : (pg ? (isPage ? (pg.d || 'It opens straight away') : note) : 'Its pages show here once setup is done'), footHere: ft ? 'You are here' : ''
-});
+};
 }
 }

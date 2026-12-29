@@ -8,6 +8,18 @@
 // lc.manage: what the manage page shows (S15): status and health, version history, checks { st: ok | warn | fail, t, d, src, fix }.
 // lc.review, lc.setup, lc.update: the check rows of the lifecycle view (S18, S16, S21) with the summary line and run button.
 // A page may carry who (Who can open), check (its check result) and checks (the rows of its page check).
+// the Grafana icon each key stands for on a tile (C25 IconTile): apps by icon key and by id, then pages by ic and bi. No icon: the tile
+// shows the letter. Valid JSON, because tools/tile_kit.py reads it too.
+tileIcon(k) { return ({
+"mon": "heart-rate", "mgmt": "layer-group", "mnt": "wrench",
+"management": "layer-group", "maintenance": "wrench", "quality": "check-circle", "energy": "bolt", "safety": "apps",
+"r0": "apps", "r1": "compass", "r2": "drilldown", "r3": "bell", "r4": "adjust-circle", "r5": "cog", "as": "ai-sparkle",
+"t0": "presentation-play", "t1": "camera", "t2": "library-panel", "t3": "library-panel", "t4": "trash-alt",
+"a0": "sliders-v-alt", "a1": "graph-bar", "a2": "sliders-v-alt", "a3": "building", "a4": "cloud-upload", "a5": "code-branch",
+"dash": "apps", "alert": "bell", "explore": "compass", "admin": "cog", "overview": "chart-line", "reports": "file-alt", "cube": "cube", "pl": "presentation-play",
+"lp": "library-panel", "list": "list-ul", "clock": "clock-nine", "check": "check-circle", "drill": "drilldown", "conn": "adjust-circle", "doc": "file-alt",
+"chart": "chart-line", "bell": "bell"
+})[k] || ''; }
 apps() {
 const P = (id, n, ic, bi, dk, d, route, more) => Object.assign({ id, n, ic, bi, dk, d, route, iconName: n }, more);
 return {

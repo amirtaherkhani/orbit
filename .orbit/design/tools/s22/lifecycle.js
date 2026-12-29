@@ -42,7 +42,7 @@ p0: pick('p0', 'Who can open Usage by site', WHO[0], WHO), p1: pick('p1', 'Who c
 tm: pick('tm', 'Teams', '', ['Operators', 'Maintenance crew'], ''), tmLabel: val.tm ? 'Change the added team' : 'Add a team or user', teamRow: val.tm ? '' : 'display:none',
 ds, dsBad: !has, dsOk: has, dsPill: has ? PILL.done : PILL.fail, dsTxt: has ? 'Done' : '1 problem', connBusy: s.conn === 'busy' ? 'true' : 'false', connTxt: { busy: 'Testing…', ok: 'Connected.' }[s.conn] || 'Not tested yet.',
 testConn: () => { this.setState({ conn: 'busy' }); clearTimeout(this.connTimer); this.connTimer = setTimeout(() => this.setState({ conn: 'ok' }), 900); },
-tileStyle: 'display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:' + bg + ';color:' + ac, lookIcon: ICON[ii][0], iconTxt: s.icon === undefined ? '' : ICON[ii][1], nextIcon: () => this.setState({ icon: (ii + 1) % ICON.length, saved: false }),
+lookIcon: ICON[ii][0], iconTxt: s.icon === undefined ? '' : ICON[ii][1], nextIcon: () => this.setState({ icon: (ii + 1) % ICON.length, saved: false }),
 showCfg: !past, save: () => this.setState({ saved: true }), savedTxt: (s.saved ? 'Saved. ' : '') + (has ? '6 of 6 sections are complete.' : '5 of 6 sections are complete.'),
 valLabel: busy ? 'Validating…' : 'Save and validate', validate: () => { if (busy) return; this.setState({ stage: 'validating', saved: true, open: '' }); this.later({ stage: has ? 'ready' : 'failed' }); },
 enOff: stage !== 'ready', enable: () => { if (stage !== 'ready') return; this.setState({ stage: 'migrating' }); this.later({ stage: 'done' }, () => { if (p.onEnable) p.onEnable('energy', { ac, bg }); }); },

@@ -67,6 +67,7 @@
   "FilterTabs",
   "StatusChip",
   "Icon",
+  "IconTile",
   "Tag",
   "AppsView",
   "AppCard",
@@ -320,7 +321,7 @@
    "screens": "S01–S04, S06–S08, S10–S12, S14–S16, S18–S23, P03–P07, S30, S31",
    "replaces": "Breadcrumbs, BreadcrumbItem",
    "parts": [
-    "App chip (Monitoring icon, Administration cog, or the app letter tile in its accent)",
+    "App chip (Monitoring icon, Administration cog, or IconTile xs with the app letter in its accent)",
     "Crumb (36 high, chevron shape, a button or a link)",
     "Current crumb (light fill, aria-current=\"page\")",
     "Caret button on the current crumb (sibling menu)",
@@ -361,7 +362,8 @@
     "buildBreadcrumbs(sectionNav, pageNav, homeNav) via upstream/"
    ],
    "uses": [
-    "OverlaySurface"
+    "OverlaySurface",
+    "IconTile"
    ],
    "board": "CmpBreadcrumb.dc.html"
   },
@@ -468,7 +470,7 @@
    "screens": "S01, S19, S20, S22, S26",
    "replaces": "MegaMenu (docked)",
    "parts": [
-    "Workspace button (app tile, 'App', app name, caret)",
+    "Workspace button (IconTile lg, 'App', app name, caret)",
     "Fixed items: Home, Dashboards, Bookmarks, Starred, Alerting; while the assistant is on, Assistant just before Alerting",
     "Bookmarks group of the active app (accent tokens --mac --mbg --mbd --mhv)",
     "Add-bookmark slot (dashed '+')",
@@ -490,7 +492,7 @@
     "Add slot hover",
     "Add slot open ('+' turns into a close mark)",
     "Menu open (Menu item selected)",
-    "App without a logo: its initial in the tile instead of the icon"
+    "App without an icon: its first letter in the tile"
    ],
    "events": [
     "Workspace button → toggles AppSwitcher",
@@ -509,7 +511,8 @@
    "uses": [
     "AppSwitcher",
     "DockBookmarkAdd",
-    "MenuSheet"
+    "MenuSheet",
+    "IconTile"
    ],
    "open": [
     "Which item is selected on a page that is not bookmarked (R07)",
@@ -579,7 +582,8 @@
     "AppSwitcher",
     "PageTile",
     "CardToggle",
-    "FilterTabs"
+    "FilterTabs",
+    "IconTile"
    ],
    "open": [
     "Tab order: rail first or tiles first (R08)",
@@ -599,7 +603,7 @@
    "parts": [
     "Caption 'Apps",
     "Pick one to see its pages'",
-    "App row: tile in the app accent, name, subtitle, 'New' on the most recently enabled app, check on the active app",
+    "App row: IconTile md in the app accent, name, subtitle, 'New' on the most recently enabled app, check on the active app",
     "Apps row: link to the Apps page (/apps)"
    ],
    "props": [
@@ -627,7 +631,8 @@
     "useActiveApp"
    ],
    "uses": [
-    "OverlaySurface"
+    "OverlaySurface",
+    "IconTile"
    ],
    "open": [
     "Limit of apps in the selector (R10)"
@@ -754,7 +759,8 @@
    ],
    "uses": [
     "OverlaySurface",
-    "CardToggle"
+    "CardToggle",
+    "IconTile"
    ],
    "open": [
     "Bookmark limit per app is a proposal (R10)"
@@ -808,7 +814,7 @@
    "replaces": "MegaMenuItem",
    "parts": [
     "Tile 131x116",
-    "Icon 38x38",
+    "IconTile xl (40), neutral; in the app accent when focused",
     "Name",
     "CardToggle 24x24 at the top left"
    ],
@@ -836,7 +842,8 @@
     "Nav item text and icon"
    ],
    "uses": [
-    "CardToggle"
+    "CardToggle",
+    "IconTile"
    ]
   },
   {
@@ -945,6 +952,46 @@
    "board": "CmpIcon.dc.html"
   },
   {
+   "name": "IconTile",
+   "group": "Shared parts",
+   "status": "Specified",
+   "summary": "The square tile in an app's colour (C25): the icon of an app or a page, or the first letter of its name when it has no icon. Mounted, never drawn again; five sizes, each named after the Grafana icon size it holds.",
+   "code": "<code>apps/IconTile.tsx</code> <span class=\"rtg ti\">Proposal</span>",
+   "spec": "R05, C25",
+   "screens": "Every screen with the dock, the menu, app cards or page lists",
+   "replaces": "none (new)",
+   "parts": [
+    "Tile: xs 20 · sm 24 · md 28 · lg 32 · xl 40; radius 4 (xs), 6, 10 (xl), from theme.shape.radius",
+    "Grafana's Icon of the same size name: 12 · 14 · 16 · 18 · 24",
+    "Letter: weight 500, 11 · 12 · 13 · 14 · 18"
+   ],
+   "props": [
+    "icon: IconName | undefined",
+    "name: string; its first letter shows when there is no icon (board: letter)",
+    "size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' (default md)",
+    "accent: the app's accent and its dark tint (board: ac, bg); without it the tile is neutral"
+   ],
+   "states": [
+    "App colour",
+    "Neutral, for a sub page or an app without a colour",
+    "Hover, focus and selected: the control around a neutral tile sets --tile-ac and --tile-bg",
+    "Letter instead of an icon"
+   ],
+   "events": [
+    "None: it is decoration (aria-hidden), its name stands beside it, and a click belongs to the control around it"
+   ],
+   "data": [
+    "useApps: icon and accent"
+   ],
+   "uses": [
+    "Icon"
+   ],
+   "open": [
+    "Decision needed (OD9): the icon format of an app, and which contrast standard its accent must meet. The sample colours pass 4.5:1"
+   ],
+   "board": "CmpIconTile.dc.html"
+  },
+  {
    "name": "Tag",
    "group": "Shared parts",
    "status": "Specified",
@@ -980,7 +1027,7 @@
    "screens": "S12",
    "replaces": "none (new)",
    "parts": [
-    "Tile 40 in the app accent",
+    "IconTile xl (40) in the app accent",
     "Name and version",
     "AppStatus icon at the top right (not a button)",
     "Description",
@@ -1005,7 +1052,8 @@
    "uses": [
     "AppStatus",
     "LifecycleActionButton",
-    "StatusChip"
+    "StatusChip",
+    "IconTile"
    ],
    "board": "CmpAppCard.dc.html"
   },
@@ -1107,7 +1155,8 @@
     "useApps"
    ],
    "uses": [
-    "StatusChip"
+    "StatusChip",
+    "IconTile"
    ],
    "board": "CmpAppPreview.dc.html"
   },
@@ -1216,7 +1265,7 @@
    "screens": "S11",
    "replaces": "none (new)",
    "parts": [
-    "Tile 32, name, route",
+    "IconTile lg (32), name, route",
     "Description and status icons (In dock, In the menu)",
     "Icon row: Open, pen, CardToggle",
     "Expander 'n sub pages",
@@ -1242,7 +1291,8 @@
     "useBookmarks"
    ],
    "uses": [
-    "CardToggle"
+    "CardToggle",
+    "IconTile"
    ],
    "board": "CmpPageCard.dc.html"
   },
@@ -1279,6 +1329,9 @@
     "navbar.bookmarkUrls",
     "user storage orbit-bookmarks"
    ],
+   "uses": [
+    "IconTile"
+   ],
    "board": "CmpPagePanel.dc.html"
   },
   {
@@ -1303,6 +1356,9 @@
    ],
    "data": [
     "useBookmarks"
+   ],
+   "uses": [
+    "IconTile"
    ],
    "board": "CmpDockPreview.dc.html"
   },
@@ -1391,7 +1447,8 @@
     "LifecycleActionButton",
     "StatusChip",
     "PageTemplate",
-    "PageHeader"
+    "PageHeader",
+    "IconTile"
    ],
    "open": [
     "Server-side gates (R10)"
@@ -1436,7 +1493,8 @@
     "LifecycleActionButton",
     "StatusChip",
     "PageTemplate",
-    "PageHeader"
+    "PageHeader",
+    "IconTile"
    ],
    "open": [
     "Who may disable or uninstall (R02)"
@@ -1486,7 +1544,8 @@
     "DockPreview",
     "CardToggle",
     "PageTemplate",
-    "PageHeader"
+    "PageHeader",
+    "IconTile"
    ],
    "open": [
     "Per user or per organisation (R10, decision needed)"
@@ -1653,7 +1712,7 @@
    "screens": "S11, S12, S15, S16, S18, S21, S23, P03, P05, P06, P07",
    "replaces": "Nothing (Grafana's PageHeader and PageTabs, used as they are)",
    "parts": [
-    "Logo or icon (navItem.img or navItem.icon; board: the app icon, or a letter tile)",
+    "Logo or icon (navItem.img or navItem.icon; board: IconTile lg)",
     "Title (h1, navItem.text)",
     "Info items next to the title: label over value, split by a thin line (PageInfo)",
     "Subtitle (subTitle or navItem.subTitle; board: text, StatusChip, update note, text)",
@@ -1684,7 +1743,8 @@
    ],
    "uses": [
     "StatusChip",
-    "LifecycleActionButton"
+    "LifecycleActionButton",
+    "IconTile"
    ],
    "open": [],
    "board": "CmpPageHeader.dc.html"

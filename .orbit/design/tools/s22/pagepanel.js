@@ -10,8 +10,6 @@ const bm = (p.onToggle ? p.bm : st.bm || p.bm) || this.mockBookmarks();
 const hidden = (p.onToggleDock ? p.hidden : st.hidden || p.hidden) || this.mockHidden();
 const showName = (p.onToggleName ? p.showName : st.showName || p.showName) || {};
 const tab = p.onTab ? p.tab : (st.tab || p.tab || 'details');
-const ICONS = ['dash', 'alert', 'explore', 'admin', 'overview', 'reports', 'cube', 'pl', 'lp', 'list', 'clock', 'check', 'drill', 'conn', 'doc'];
-const icon = (o, k) => { ICONS.forEach((x) => { o['i_' + x] = k === x; }); return o; };
 const own = (name, map, k) => this.setState({ [name]: Object.assign({}, map, { [k]: !map[k] }) });
 const flip = (k) => (p.onToggle ? p.onToggle(k) : own('bm', bm, k));
 const flipDock = (k) => (p.onToggleDock ? p.onToggleDock(k) : own('hidden', hidden, k));
@@ -20,9 +18,9 @@ const setTab = (t) => (p.onTab ? p.onTab(t) : this.setState({ tab: t }));
 const on = (k) => !!bm[k]; const dockOf = (k) => on(k) && !hidden[k];
 const it = IT.find((x) => x.key === p.sel) || IT.find((x) => x.key === 'monitoring/Explore'); const ap = A[it.app]; const b = on(it.key); const d = dockOf(it.key);
 const dockKeys = IT.filter((x) => x.app === it.app && dockOf(x.key)).map((x) => x.key); const full = !d && dockKeys.length >= 6; const pos = dockKeys.indexOf(it.key);
-const tileS = (sz, r) => 'display:grid;place-items:center;flex:none;width:' + sz + 'px;height:' + sz + 'px;border-radius:' + r + 'px;background:' + ap.bg + ';color:' + ap.ac;
+const icon = (o, k) => Object.assign(o, { tic: this.tileIcon(k), tac: ap.ac, tbg: ap.bg });  // C25 IconTile: icon, colour, background
 const core = it.app === 'monitoring'; const isExplore = it.key === 'monitoring/Explore';
-const pp = icon({ name: it.n, app: ap.name, route: it.route, desc: it.d, id: it.id, dot: 'background:' + ap.ac, tile: tileS(40, 10), tileS: tileS(22, 6),
+const pp = icon({ name: it.n, app: ap.name, route: it.route, desc: it.d, id: it.id, dot: 'background:' + ap.ac,
 style: '--ac:' + ap.ac + ';--bg:' + ap.bg + (p.embedded ? '' : ';width:400px;margin:16px;color:#eceef1;font:400 14px/22px \'Inter\',\'Helvetica\',\'Arial\',sans-serif'),
 isNew: isExplore, bkChip: b ? 'Bookmarked' : 'Not bookmarked', dock: d, bkWhen: b ? (isExplore ? 'Today' : 'Earlier') : 'Not yet',
 type: it.parent ? 'Sub page of ' + it.parent + (it.grp ? ', group ' + it.grp : '') : 'Page',

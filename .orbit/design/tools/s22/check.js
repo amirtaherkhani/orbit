@@ -49,7 +49,7 @@ s = new Sheet({}); s.renderVals().pages[1].pick(); v = s.renderVals();
 assert.ok(v.noticePage && v.tiles.length === 0, 'Explore shows a notice'); assert.equal(v.footDesc, 'Query and inspect your data without a dashboard');
 v.togglePg(); assert.ok(!s.state.bm['monitoring/Explore'], 'the page bookmark still works');
 assert.deepEqual(v.apps.map((a) => a.name), ['Monitoring', 'Management', 'Maintenance']); assert.equal(v.selCount, 3);
-assert.ok(v.hasIcon && v.i_mon && v.apps.every((a) => a.hasIcon), 'apps with a logo show it');
+assert.ok(v.tic === 'heart-rate' && v.apps.every((a) => a.tic), 'apps with an icon show it');
 v = new Sheet({ page: 'Drilldown' }).renderVals(); assert.ok(v.tiles.length === 4 && !v.tilesNote, 'a static screen can name the page; every sub page is drawn');
 assert.ok(new Sheet({ appsOpen: true }).renderVals().open, 'a static screen can open the app list');
 
@@ -58,7 +58,7 @@ assert.ok(new Sheet({ appsOpen: true }).renderVals().open, 'a static screen can 
 { const q = page(); const names = () => new Sheet({ appsOpen: true, appOff: q.v().appOff }).renderVals().apps.map((x) => x.name);
   assert.ok(names().includes('Management')); q.v().toggleAppOff('menu/management'); assert.ok(!names().includes('Management'));
   q.v().toggleAppOff('menu/management'); assert.ok(names().includes('Management')); }
-v = new Sheet({ app: 'energy' }).renderVals(); assert.ok(v.empty && !v.hasPages && v.canSetup && v.noIcon, 'Energy: no pages yet, letter tile');
+v = new Sheet({ app: 'energy' }).renderVals(); assert.ok(v.empty && !v.hasPages && v.canSetup && v.tic === '' && v.appName === 'Energy', 'Energy: no pages yet, letter tile');
 v = new Sheet({ app: 'energy', viewer: true }).renderVals(); assert.ok(v.cantSetup && !v.canSetup, 'Viewer: no Continue setup');
 v = new Sheet({ viewer: true }).renderVals(); assert.ok(!v.pages.some((x) => x.label === 'Administration'), 'Viewer: Administration is hidden');
 // S10: Administration's group tabs; tiles come from the open group, a group not drawn shows the note
