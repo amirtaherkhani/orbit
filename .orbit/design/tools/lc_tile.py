@@ -80,7 +80,7 @@ renderVals() {
 const p = this.props; const Z = SIZES_JSON;
 const make = (size, icon, name, ac, bg) => { const z = Z[size] || Z.md; const letter = icon ? '' : String(name || '').trim().charAt(0).toUpperCase();
   return { icon: icon || '', isize: z[1], hasIcon: !!icon, hasLetter: !!letter, letter,
-    style: 'display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:' + z[0] + 'px;height:' + z[0] + 'px;border-radius:' + z[3] + 'px;font:500 ' + z[2] + 'px/1 FONT;color:' +
+    style: 'display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:' + z[0] + 'px;height:' + z[0] + 'px;border-radius:' + z[3] + 'px;font:500 ' + z[2] + 'px/' + (icon ? 0 : 1) + ' FONT;color:' +  // 0: the runtime wraps the icon in a line of text, which would lift it by 1px
       (ac || 'var(--tile-ac,NEUTRAL_AC)') + ';background:' + (bg || 'var(--tile-bg,NEUTRAL_BG)') }; };
 if (p.size) return Object.assign({ one: true, all: false, sizes: [], colours: [], states: [] }, make(p.size, p.icon, p.letter, p.ac, p.bg));
 const A = APPS_JSON; const m = A[0];
