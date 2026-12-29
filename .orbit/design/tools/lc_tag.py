@@ -7,7 +7,7 @@ It behaves like Grafana's <Tag> without onClick (packages/grafana-ui/src/compone
 Runs after lc_admin, on finished boards, and before lc_fit. lc_tag_short.py undoes the mounts at the start of a build.
 """
 import json, os, re
-from tag_kit import DEFAULT, KINDS, OLD, RING, TONES, kind_of, mount
+from tag_kit import DEFAULT, KINDS, OLD, RING, TONES, kind_of, mount, short
 
 P = os.path.join(os.path.dirname(__file__), '..', 'project') + '/'
 F = "'Inter','Helvetica','Arial',sans-serif"
@@ -22,7 +22,7 @@ BODY = (
     f'<div style="padding:16px 24px 24px;background:#111217;color:#ccccdc;font:400 14px/22px {F}">'
     '<div style="display:grid;grid-template-columns:150px 110px minmax(0,1fr) minmax(0,1.1fr)">'
     + ''.join(f'<div style="{HEAD}">{h}</div>' for h in ('Tag', 'Kind', 'Means', 'Other labels of this kind'))
-    + '<sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">'
+    + '<sc-for list="{{ rows }}" as="r" hint-placeholder-count="' + str(len(KINDS)) + '">'
     f'<div style="{CELL}">' + TAG % ('r.style', 'r.label') + f'</div><div style="{CELL};color:#9fa7b3">{{{{ r.kind }}}}</div><div style="{CELL}">{{{{ r.means }}}}</div>'
     f'<div style="{CELL}"><sc-for list="{{{{ r.more }}}}" as="m" hint-placeholder-count="1"><span style="display:inline-flex;align-items:center;gap:8px;flex-basis:100%">'
     + TAG % ('r.style', 'm.label') + '<span style="color:#9fa7b3">{{ m.when }}</span></span></sc-for></div></sc-for></div>'
@@ -56,7 +56,28 @@ open(P + 'CmpTag.dc.html', 'w').write(
     '<style>body{margin:0}html,body{background:#050609}*{box-sizing:border-box}</style>\n</helmet>\n' + BODY + '\n</x-dc>\n'
     f"<script type=\"text/x-dc\" data-dc-script data-props='{json.dumps(PROPS, separators=(',', ':'))}'>\n{LOGIC}\n</script>\n</body>\n</html>\n")
 
-# ---- 2. every board mounts it, and no board keeps the tag's styles ------------------------------------------
+# ---- 2. status said in plain text becomes a tag -------------------------------------------------------------
+EXP, OFF, LATER, BUILT = (short(x) for x in ('Experimental', 'Off by default', 'Later', 'Built'))
+NEST = '<code>grafana.pluginPathNesting</code>'
+SAY = [  # (text a builder writes, the same with tags, how many places say it with tags in the end)
+    (' Off by default, as in Grafana.', f' {EXP} {OFF} As in Grafana.', 4),
+    (' beside it. Off by default. Only what', f' beside it. {OFF} Only what', 3),
+    ('(<code>SectionSidePanel</code>, off by default).', f'(<code>SectionSidePanel</code>). {EXP} {OFF}', 1),
+    ('Kept by the rule; off by default. Left', f'Kept by the rule. {EXP} {OFF} Left', 1),
+    (f'({NEST}, experimental, off by default)', f'({NEST}) {EXP} {OFF}', 2),
+    (f'{NEST} (experimental, off by default; ', f'{NEST} {EXP} {OFF} (', 1),
+    (f'({NEST}, experimental)', f'({NEST}) {EXP} {OFF}', 2),
+    ('; a global audit feature comes later (OD30)', f'. A global audit feature (OD30): {LATER}', 2),
+    ('The lifecycle status of an app (13 statuses, R10) and where it is stored; it is separate from Grafana’s <code>enabled</code> plugin setting',
+     'The lifecycle status of an app (13 statuses, R10); it is separate from Grafana’s <code>enabled</code> plugin setting. '
+     f'Its table and API in <code>pkg/orbit</code>: {BUILT} {EXP} {OFF}', 1),
+]
+docs = {f: open(P + f).read() for f in sorted(os.listdir(P)) if f.endswith('.dc.html') and re.match('Ref|Page', f)}
+for plain, tagged, _ in SAY: docs = {f: s.replace(plain, tagged) for f, s in docs.items()}
+for plain, tagged, places in SAY: assert sum(s.count(tagged) for s in docs.values()) == places, ('lc_tag: the text changed', plain)
+for f, s in docs.items(): open(P + f, 'w').write(s)
+
+# ---- 3. every board mounts it, and no board keeps the tag's styles ------------------------------------------
 SPAN = re.compile(r'<span class="rtg (t\w)">([^<]*)</span>')
 RULE = re.compile(r'\.rtg[^{}]*\{[^{}]*\}\n?')
 TONE = {k[0]: k[1] for k in KINDS}

@@ -958,7 +958,7 @@
     "'Decision needed' and 'To define' also have a thin ring"
    ],
    "props": [
-    "kind: 'verified' | 'decided' | 'inferred' | 'proposal' | 'decision' | 'custom' | 'specified' | 'grafana' | 'reference' | 'unverified'",
+    "kind: 'verified' | 'decided' | 'inferred' | 'proposal' | 'decision' | 'custom' | 'specified' | 'built' | 'grafana' | 'experimental' | 'off' | 'later' | 'reference' | 'unverified'",
     "label: string (default: the kind's own name, for example Not verified)"
    ],
    "states": [
@@ -966,7 +966,7 @@
     "No hover, focus, selected or disabled state: it is a label, as Grafana's Tag is without onClick"
    ],
    "data": [
-    "What each kind means is on R03 · IDs and tags and on C32; one list feeds both (tools/tag_kit.py)"
+    "What each kind means is on C32; the board and every tag come from one list (tools/tag_kit.py)"
    ],
    "board": "CmpTag.dc.html"
   },

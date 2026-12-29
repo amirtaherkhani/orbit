@@ -1,8 +1,8 @@
 """The tags that mark a claim on the reference boards: Verified, Inferred, Custom, Grafana and so on (C32, DES-30).
 
 One source for the kinds, their colours and what they mean. lc_tag.py draws C32 · Tag from it and mounts it on every
-board; lc_ids.py prints the same meanings on R03. Builders keep writing the short form
-<span class="rtg tv">Verified in v13.4.1</span>; lc_tag.py turns it into a mount, and the label decides the kind.
+board; R03 points to C32. Builders keep writing the short form <span class="rtg tv">Verified in v13.4.1</span>; lc_tag.py
+turns it into a mount, and the label decides the kind.
 """
 import html, re
 
@@ -22,7 +22,11 @@ KINDS = [
     ('decision', 'amber', True, 'Decision needed', 'Open. The decision has an OD number.', [('To define', 'a detail still to be written')]),
     ('custom', 'cyan', False, 'Custom', 'Ours: new in the fork.', [('In the design', 'on R01, drawn on the boards')]),
     ('specified', 'cyan', False, 'Specified', 'The contract is written, not built yet.', []),
+    ('built', 'green', False, 'Built', 'In the app and tested. The step after Specified.', []),
     ('grafana', 'grey', False, 'Grafana', 'Grafana as shipped.', [('Grafana sample', 'a stock page, shown only to check the shell around it')]),
+    ('experimental', 'amber', False, 'Experimental', 'It may still change or go away. Grafana’s own word for this stage.', []),
+    ('off', 'grey', False, 'Off by default', 'It exists, but someone has to switch it on.', []),
+    ('later', 'purple', False, 'Later', 'Planned, not part of the current version. It promises no version and no date.', []),
     ('reference', 'purple', False, 'Reference page', 'A reference board (R), not a screen.', []),
     ('unverified', 'pink', False, 'Not verified', 'Unknown. A risk (RK) names the check that settles it.', []),
 ]
