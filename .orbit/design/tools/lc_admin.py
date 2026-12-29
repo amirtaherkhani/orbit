@@ -5,8 +5,8 @@ C06 MenuSheet      with the panel on, Administration is one row that opens its f
 S23 Prototype      a second switch turns the panel on; it is off by default, and off is the board as before
 S30, S31           the Prototype started on Administration, Users: wide, and below 769px
 S32                the menu with Administration as a single row
-Order, groups, names and icons are Grafana's own (pkg/services/navtree, navTweaks.ts) and only sample content:
-how Orbit organises these pages, and what people without full admin rights see, is open in OD39.
+Order, groups, names and icons are Grafana's own (pkg/services/navtree, navTweaks.ts). OD39: they stay as Grafana has them,
+and people see only the pages they can open; the boards show an admin who can open all of them.
 """
 import json, os
 
@@ -222,10 +222,11 @@ json.dump(cj, open(P + 'canvas.json', 'w'), indent=1)
 
 # ---- 7. R06: the place of the panel ---------------------------------------------------------------------------
 r = open(P + 'RefFrame.dc.html').read(); ROW = '<tr><td>Administration side panel</td>'
-if ROW not in r:
-    a = r.index('<tr><td>Page tabs of the assistant</td>'); b = r.index('</tr>', a) + 5
-    r = r[:b] + (ROW + '<td>Left edge of the page, below the breadcrumb row, 240px, with its own scroll; the assistant’s page tabs start to its right (S30, C29). Below 769px: an Administration button above the page (S31)</td>'
-                 '<td><code>SectionSidePanel, SectionNav, SectionNavMenu</code></td><td><span class="rtg tv">Verified in v13.4.0</span></td>'
-                 '<td><span class="rtg td">Decision needed</span> Off by default, as in Grafana. Decided (owner, 2026-12-28): the dock stays centred in the container. Open: how the pages are organised, and what people without full admin rights see (OD39)</td></tr>') + r[b:]
-    open(P + 'RefFrame.dc.html', 'w').write(r)
+if ROW in r:  # no builder rewrites R06, so this step replaces its own row
+    a = r.index(ROW); r = r[:a] + r[r.index('</tr>', a) + 5:]
+a = r.index('<tr><td>Page tabs of the assistant</td>'); b = r.index('</tr>', a) + 5
+r = r[:b] + (ROW + '<td>Left edge of the page, below the breadcrumb row, 240px, with its own scroll; the assistant’s page tabs start to its right (S30, C29). Below 769px: an Administration button above the page (S31)</td>'
+             '<td><code>SectionSidePanel, SectionNav, SectionNavMenu</code></td><td><span class="rtg tv">Verified in v13.4.0</span></td>'
+             '<td><span class="rtg tv">Decided</span> Off by default, as in Grafana. The dock stays centred in the container. The pages keep Grafana’s groups and order, and people see only the pages they can open (owner, 2026-12-28, OD39)</td></tr>') + r[b:]
+open(P + 'RefFrame.dc.html', 'w').write(r)
 print('admin ok')
