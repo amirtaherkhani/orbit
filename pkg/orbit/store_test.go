@@ -7,15 +7,18 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/grafana/grafana/pkg/api/routing"
+	appsdkapiserver "github.com/grafana/grafana/pkg/apiserver/appsdk"
 	"github.com/grafana/grafana/pkg/infra/db"
 	"github.com/grafana/grafana/pkg/infra/serverlock"
 	"github.com/grafana/grafana/pkg/infra/tracing"
 	"github.com/grafana/grafana/pkg/orbit/migrations"
 	"github.com/grafana/grafana/pkg/registry"
+	"github.com/grafana/grafana/pkg/services/accesscontrol/actest"
+	"github.com/grafana/grafana/pkg/services/apiserver/builder"
 	"github.com/grafana/grafana/pkg/services/featuremgmt"
 	"github.com/grafana/grafana/pkg/services/org"
 	"github.com/grafana/grafana/pkg/services/org/orgimpl"
+	"github.com/grafana/grafana/pkg/services/pluginsintegration/pluginstore"
 	"github.com/grafana/grafana/pkg/services/quota/quotatest"
 	"github.com/grafana/grafana/pkg/services/sqlstore"
 	grafanamigrations "github.com/grafana/grafana/pkg/services/sqlstore/migrations"
@@ -42,6 +45,16 @@ func newOrbitStore(t *testing.T) (*sqlstore.SQLStore, *setting.Cfg) {
 	return sqlStore, cfg
 }
 
+// fakeRegistrar keeps the installers that Grafana's API server would get.
+type fakeRegistrar struct {
+	installers []appsdkapiserver.AppInstaller
+}
+
+func (r *fakeRegistrar) RegisterAPI(builder.APIGroupBuilder) {}
+func (r *fakeRegistrar) RegisterAppInstaller(i appsdkapiserver.AppInstaller) {
+	r.installers = append(r.installers, i)
+}
+
 // provideOrbit is one Grafana server starting Orbit on the database, with
 // Grafana's own organisation service and server lock.
 func provideOrbit(t *testing.T, sqlStore *sqlstore.SQLStore, cfg *setting.Cfg) (*Service, org.Service) {
@@ -50,8 +63,11 @@ func provideOrbit(t *testing.T, sqlStore *sqlstore.SQLStore, cfg *setting.Cfg) (
 	orgService, err := orgimpl.ProvideService(legacyDB, cfg, quotatest.New(false, nil))
 	require.NoError(t, err)
 	lock := serverlock.ProvideService(legacyDB, tracing.InitializeTracerForTest())
-	s, err := ProvideService(cfg, sqlStore, grafanaMigrations(), routing.NewRouteRegister(), orgService, lock)
+	registrar := &fakeRegistrar{}
+	s, err := ProvideService(cfg, sqlStore, grafanaMigrations(), orgService, lock,
+		registrar, actest.FakeService{}, actest.FakeAccessControl{}, pluginstore.NewFakePluginStore())
 	require.NoError(t, err)
+	require.Empty(t, registrar.installers, "Orbit's API is off by default")
 	return s, orgService
 }
 

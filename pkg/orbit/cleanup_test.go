@@ -296,7 +296,7 @@ func TestIntegrationOrphanCleanup(t *testing.T) {
 		return o.ID
 	}
 	countRows := func(orgID int64) int {
-		rows, err := first.store.listAppLifecycles(t.Context(), orgID)
+		rows, err := (&sqlStoreImpl{db: sqlStore}).listAppLifecycles(t.Context(), orgID)
 		require.NoError(t, err)
 		return len(rows)
 	}
