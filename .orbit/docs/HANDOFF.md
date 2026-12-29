@@ -12,7 +12,7 @@ A fork of Grafana OSS (`github.com/amirtaherkhani/orbit`, public) for a producti
 | --- | --- |
 | Grafana | v13.4.1 (`base` in `.orbit/seams.json`). What that update changed: `updates/v13.4.1.md` |
 | Frontend (`public/app/orbit/`) | ◐ A first shell, an empty frame behind a kill switch, off by default (FEA-64, PR #107). None of the design is built yet |
-| Backend (`pkg/orbit/`) | ◐ `GET /api/orbit`, the `orbit_app_lifecycle` table and Orbit's own migrations, tested on SQLite, MySQL and PostgreSQL (FEA-65, PR #108) |
+| Backend (`pkg/orbit/`) | ◐ The API `/apis/apps.orbit-lab.dev/v0alpha1` (off by default, APP-121), the `orbit_app_lifecycle` table and Orbit's own migrations, tested on SQLite, MySQL and PostgreSQL (FEA-65, PR #108) |
 | Design canvas and architecture map (claude.ai) | ◐ In work. Sources in `.orbit/design/` and `.orbit/map/`, live versions in `.orbit/artifacts.json` |
 | Rules, skills, hooks, CI | ✔ In use. One product branch, `orbit` |
 | GitHub settings | ✔ As in `GITHUB-SETUP.md` |
