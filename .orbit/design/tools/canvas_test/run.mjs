@@ -151,9 +151,22 @@ async function type(el, dom, text) {
   await wait(150);
 }
 
+// jsdom cannot open another page, so a followed link is checked instead: its board must exist. Returns the target, or null.
 async function click(el, dom) {
+  let target = null;
+  const follow = (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || a.href.split('#')[0] === dom.window.location.href.split('#')[0]) return;
+    e.preventDefault();
+    target = a.getAttribute('href');
+    if (a.protocol === 'file:' && !localFile(a.href)) errors.push(`Link to a missing file: ${target}`);
+  };
+  // added last on the window, so the board's own handlers run first
+  dom.window.addEventListener('click', follow);
   el.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+  dom.window.removeEventListener('click', follow);
   await wait(150);
+  return target;
 }
 
 async function sweep() {
@@ -163,18 +176,21 @@ async function sweep() {
   d0.window.close();
   const works = [];
   const dead = [];
+  const links = [];
   for (const name of names) {
     const dom = await boot();
     const doc = dom.window.document;
     const before = snapshot(doc);
     const el = controls(doc).find((c) => c.name === name)?.el;
     // a search field works when text that matches nothing changes the screen
-    if (el) await (el.matches('input[type=search]') ? type(el, dom, 'zzzz') : click(el, dom));
-    (el && snapshot(doc) !== before ? works : dead).push(name);
+    const target = el && (await (el.matches('input[type=search]') ? type(el, dom, 'zzzz') : click(el, dom)));
+    if (target) links.push(`${name} → ${target}`);
+    else (el && snapshot(doc) !== before ? works : dead).push(name);
     dom.window.close();
   }
   console.log(`${basename(boardPath)}: ${names.length} controls on the first screen (${((Date.now() - start) / 1000).toFixed(1)} s)`);
   console.log(`✔ Works (${works.length}): ${works.join(' | ') || 'none'}`);
+  if (links.length) console.log(`→ Links (${links.length}): ${links.join(' | ')}`);
   console.log(`? Does nothing (${dead.length}): ${dead.join(' | ') || 'none'}`);
   reportErrors();
 }
