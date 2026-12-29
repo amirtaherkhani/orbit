@@ -23,6 +23,7 @@ d.rep('No pages yet. Finish setup to add its pages.','Not enabled yet. Its pages
 d.rep('Energy has no pages yet. <a href="AppSetup.dc.html">Finish setup</a> to add them.','Energy is not enabled yet. <a href="AppSetup.dc.html">Continue setup</a> to enable it; its pages show here after that.')
 d.save()
 d=Doc('RefSheet.dc.html')
+d.rep('Icon tile 38×38 radius 6, name','C25 IconTile <code>xl</code> (40×40, radius 10), name')
 d.rep('“Finish setup” when the app needs setup. See S19','“Not enabled yet” with a link to its setup when the app is not enabled (shown to people who may set it up). See S19')
 d.rep('min-height:3550px','min-height:3570px'); d.rep('"height":3550','"height":3570')
 d.save()
