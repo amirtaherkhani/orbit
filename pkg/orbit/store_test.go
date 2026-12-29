@@ -9,12 +9,18 @@ import (
 
 	"github.com/grafana/grafana/pkg/api/routing"
 	"github.com/grafana/grafana/pkg/infra/db"
+	"github.com/grafana/grafana/pkg/infra/serverlock"
+	"github.com/grafana/grafana/pkg/infra/tracing"
 	"github.com/grafana/grafana/pkg/orbit/migrations"
 	"github.com/grafana/grafana/pkg/registry"
 	"github.com/grafana/grafana/pkg/services/featuremgmt"
+	"github.com/grafana/grafana/pkg/services/org"
+	"github.com/grafana/grafana/pkg/services/org/orgimpl"
+	"github.com/grafana/grafana/pkg/services/quota/quotatest"
 	"github.com/grafana/grafana/pkg/services/sqlstore"
 	grafanamigrations "github.com/grafana/grafana/pkg/services/sqlstore/migrations"
 	"github.com/grafana/grafana/pkg/setting"
+	"github.com/grafana/grafana/pkg/storage/legacysql"
 	"github.com/grafana/grafana/pkg/util/testutil"
 )
 
@@ -32,9 +38,21 @@ func newOrbitStore(t *testing.T) (*sqlstore.SQLStore, *setting.Cfg) {
 	t.Helper()
 	cfg := setting.NewCfg()
 	sqlStore := db.NewTestStore(t, db.WithCfg(cfg))
-	_, err := ProvideService(cfg, sqlStore, grafanaMigrations(), routing.NewRouteRegister())
-	require.NoError(t, err)
+	provideOrbit(t, sqlStore, cfg)
 	return sqlStore, cfg
+}
+
+// provideOrbit is one Grafana server starting Orbit on the database, with
+// Grafana's own organisation service and server lock.
+func provideOrbit(t *testing.T, sqlStore *sqlstore.SQLStore, cfg *setting.Cfg) (*Service, org.Service) {
+	t.Helper()
+	legacyDB := legacysql.NewDatabaseProvider(sqlStore)
+	orgService, err := orgimpl.ProvideService(legacyDB, cfg, quotatest.New(false, nil))
+	require.NoError(t, err)
+	lock := serverlock.ProvideService(legacyDB, tracing.InitializeTracerForTest())
+	s, err := ProvideService(cfg, sqlStore, grafanaMigrations(), routing.NewRouteRegister(), orgService, lock)
+	require.NoError(t, err)
+	return s, orgService
 }
 
 func TestIntegrationMigrations(t *testing.T) {
