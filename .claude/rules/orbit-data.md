@@ -23,7 +23,8 @@ For every Claude agent that designs or changes Orbit's tables or the code that r
 ## Missing data
 
 - A Grafana entity that an Orbit row points to may be gone (deleted user, dashboard or app). That is normal: treat it as not found, never crash or fail the request.
-- Orphan rows are removed by a cleanup job, never by a trigger or a cascade on Grafana's tables.
+- Rows of a deleted organization are removed by the orphan cleanup (`pkg/orbit/cleanup.go`), never by a trigger or a cascade on Grafana's tables. A new Orbit table with an `org_id` goes into `OrgTables` in `pkg/orbit/migrations/migrations.go` (tested by `TestIntegrationOrgTables`).
+- Rows of an uninstalled plugin stay (owner, 2026-12-28), as Grafana's `plugin_setting` rows do. A plugin that is missing on one server is no proof that it was uninstalled.
 
 ## Timing
 

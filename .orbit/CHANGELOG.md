@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release names:
 ## [Unreleased]
 
 ### Added
+- Orphan cleanup: every hour, one server removes the rows that Orbit kept for a deleted Grafana organization, only after Grafana confirms that it is gone; rows of an uninstalled plugin stay. Switch it off with `[orbit] orphan_cleanup_enabled = false` (APP-118, seam SM15 now 3 lines).
 - Copy of Orbit's own tables before every Orbit migration, in the same database, newest only, and `grafana cli orbit restore` to put them back after an upgrade that went wrong; an upgrade or a restore that stops half-way never replaces the copy (FEA-117, seam SM16).
 - Version gate for Orbit downgrades: the new table `orbit_schema_compat` records the oldest Orbit version that can still run on the database; that version and newer ones start, an older one stops before it writes anything and asks for the backup (IMP-116).
 - Design canvas: Grafana's Assistant in Orbit's frame, off by default: workspace, home and Settings pages, chat beside the page, page tabs, and its place in the dock and menu (DES-63).
