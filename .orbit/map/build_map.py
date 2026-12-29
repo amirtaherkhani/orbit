@@ -330,13 +330,13 @@ LAYERS = [
         ("Null object, fail soft", "a missing or invalid manifest yields defaults and one warning"),
         ("Parse, do not cast", "lint bans as and any, so inputs are parsed by hand")],
   imp="orbit/upstream/* only.",
-  be=("has", "Reads the nav tree (SM09), Preferences (SM08), userstorage (SM11) and plugin files (SM10). Reads and writes the lifecycle through /api/orbit, by way of L5.")),
+  be=("has", "Reads the nav tree (SM09), Preferences (SM08), userstorage (SM11) and plugin files (SM10). Reads and writes the lifecycle through /apis/apps.orbit-lab.dev, by way of L5.")),
  dict(cls="L-ours", id="L5", name="ACL", where="orbit/upstream/",
   resp="Small, stable functions named after what we need, not after how Grafana builds it.",
   pats=[("Anti-Corruption Layer", "an upstream rename changes one file here, not many"),
         ("Contract tests", "one per function, run on real upstream modules, so they fail when upstream shifts")],
   imp="Grafana internals. The only layer that may.",
-  be=("has", "The API and JSON shapes consumed here, /api/orbit included.")),
+  be=("has", "The API and JSON shapes consumed here, /apis/apps.orbit-lab.dev included.")),
  dict(cls="L-seam", id="L6", name="Seams", where="SM01 to SM16, .orbit/seams.json",
   resp="The only points where the overlay meets Grafana.",
   pats=[("Seam registry and drift guard", "CI rejects any upstream edit that is not on the list"),
@@ -362,7 +362,7 @@ def layer_stack():
  <p class="imp"><span class="k">May import</span>{esc(L["imp"])}</p></div>
  <div class="{beclass}"><span class="k">Backend</span><br>{esc(L["be"][1])}</div></article>''')
     out.append('''<article class="layer" role="listitem"><div></div>
- <div class="be mod"><span class="k">Backend module, in v1</span><br><code>pkg/orbit</code> (OD23, trigger T6): tables <code>orbit_*</code>, API <code>/api/orbit/…</code>, settings <code>[orbit.apps]</code>. It registers its own routes like Grafana's own services. SM13 registers the module and SM15 starts it. Its command, <code>grafana cli orbit restore</code>, comes in through SM16.</div></article>''')
+ <div class="be mod"><span class="k">Backend module, in v1</span><br><code>pkg/orbit</code> (OD23, trigger T6): tables <code>orbit_*</code>, API <code>/apis/apps.orbit-lab.dev/…</code> in Grafana's resource format, settings <code>[orbit.apps]</code>. The API is built as <code>v0alpha1</code> and off by default (OD38). The module registers it through Grafana's own API registrar, so it needs no seam. SM13 registers the module and SM15 starts it. Its command, <code>grafana cli orbit restore</code>, comes in through SM16.</div></article>''')
     out.append('''<article class="layer" role="listitem"><div></div>
  <div class="be alt"><span class="k">Backend, only when triggered</span><br>An in-tree App SDK app under <code>apps/</code>, on triggers T1 to T5. It costs registration edits, a Wire regeneration and a separate pull request.</div></article>''')
     out.append("</div>")
@@ -490,7 +490,7 @@ OUTCOMES = {
    rows=[("Lives in", "A hook in L4 and a view in L3 or L2"), ("Data", "Memory, userstorage (SM11), or a Preferences key"),
          ("Upstream edits", "None"), ("Backend change", "None"), ("Example", "Dock position, a keyboard-hint overlay")]),
  "r6": dict(title="Table or route in pkg/orbit", lit=["BE", "L5", "L4"],
-   rows=[("Lives in", "The pkg/orbit module, read through a function in orbit/upstream"), ("Data", "An orbit_* table with a Grafana-style migration; a route under /api/orbit/"),
+   rows=[("Lives in", "The pkg/orbit module, read through a function in orbit/upstream"), ("Data", "An orbit_* table with a Grafana-style migration; a resource or a route under /apis/apps.orbit-lab.dev/"),
          ("Upstream edits", "None. SM13 and SM15 already register and start the module."),
          ("Backend change", "Yes, in our module, in a separate pull request"), ("Example", "The review acceptance and the last accepted version of an app")]),
  "r5": dict(title="In-tree App SDK app", lit=["BE", "L5", "L4", "L3"],
@@ -504,7 +504,7 @@ QUESTIONS = {
  "q3": dict(t="Does it need data that no existing API holds?", h="Existing stores: the nav tree, Preferences, userstorage, plugin files.", yes="q5", no="q4"),
  "q4": dict(t="Is the data per app?", h="Per-app data belongs in the manifest. Everything else lives in an overlay module.", yes="r3", no="r4"),
  "q5": dict(t="Can Preferences or userstorage hold it?", h="Preferences holds the bookmark list. userstorage is a per-user store; orbit-bookmarks lives there.", yes="r4", no="q6"),
- "q6": dict(t="Is it app lifecycle state, or other state that Orbit owns?", h="pkg/orbit already owns orbit_* tables and /api/orbit. Adding to it needs no new seam.", yes="r6", no="r5"),
+ "q6": dict(t="Is it app lifecycle state, or other state that Orbit owns?", h="pkg/orbit already owns orbit_* tables and the API /apis/apps.orbit-lab.dev. Adding to it needs no new seam.", yes="r6", no="r5"),
 }
 
 def example(title, sub, lit, steps, foot):
@@ -520,7 +520,7 @@ NS = [
  ("v13.3.0+orbit.4", "git tag; Docker 13.3.0-orbit.4"),
  ("[orbit] [orbit.apps] [orbit.audit]", "grafana.ini sections; auto_migrate"),
  ("orbit_app_lifecycle", "tables, prefix orbit_"),
- ("/api/orbit/…", "HTTP API of the backend module"),
+ ("/apis/apps.orbit-lab.dev/…", "HTTP API of the backend module, off by default"),
  ("orbit-bookmarks", "user storage service"),
  ("requires.orbit", "app manifest field in ui.json"),
  (".claude/skills/orbit-*", "our agent skills"),
@@ -558,7 +558,7 @@ DECIDED = [
  ("OD33", "One namespace, <code>orbit</code>"),
  ("OD34", "Grafana's version stays upstream; fork releases <code>+orbit.&lt;n&gt;</code>; Orbit API in SemVer"),
  ("OD35", "Grafana's AI files are never edited; ours are directory-scoped"),
- ("OD38", "The first <code>/apis/</code> version, <code>v0alpha1</code>, is off until Grafana's own setting <code>runtime_config</code> switches it on; its data stays only in <code>orbit_app_lifecycle</code>"),
+ ("OD38", "The first <code>/apis/</code> version, <code>v0alpha1</code>, is off until Grafana's own setting <code>runtime_config</code> switches it on; its data stays only in <code>orbit_app_lifecycle</code>. Built (APP-121)"),
  ("OD39", "Administration follows Grafana: its groups and order, and people see only the pages they can open. Grafana's new admin side panel stays off: it is experimental and not part of the current version"),
 ]
 OPEN = [
@@ -688,7 +688,7 @@ BODY = f"""
 </div>
 <div class="sub2"><h3>Still unverified</h3><ul class="plain">{''.join(f"<li>{esc(u)}</li>" for u in UNVERIFIED)}</ul></div>
 </section>
-<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. The section "Where things stand" is up to revision note 133 (2026-12-29), and the restore command up to note 131. The seams are up to note 132 (2026-12-28). Grafana v13.4.1; file and line references point at that tag.</p>
+<p class="foot">Source: ARCHITECTURE.md up to revision note 96 (2026-12-11): sections 4 to 6, 10.9 to 10.12, 11 to 13, 15, 19 and 20, and the design canvas. The section "Where things stand" and the API of the backend module are up to revision note 134 (2026-12-29), and the restore command up to note 131. The seams are up to note 132 (2026-12-28). Grafana v13.4.1; file and line references point at that tag.</p>
 </div>
 """
 

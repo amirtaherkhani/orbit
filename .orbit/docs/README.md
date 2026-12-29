@@ -50,7 +50,7 @@ How to use it: `ARCHITECTURE.md`, section 4.1. Icons: section 10.12. Button posi
 
 ## Names and versions (decided 2026-11-17)
 
-- **Namespace `orbit`:** everything the fork adds uses this one name: `.orbit/`, `public/app/orbit/`, `pkg/orbit/`, the branch `orbit` and work branches `orbit-<type>/<issue>-<topic>`, `grafana.ini` sections `[orbit]` and `[orbit.apps]`, tables `orbit_*`, API `/apis/apps.orbit-lab.dev/…` (planned, #121; today only `GET /api/orbit`), skills `.claude/skills/orbit-*`. Checked: no Grafana path or setting uses it.
+- **Namespace `orbit`:** everything the fork adds uses this one name: `.orbit/`, `public/app/orbit/`, `pkg/orbit/`, the branch `orbit` and work branches `orbit-<type>/<issue>-<topic>`, `grafana.ini` sections `[orbit]` and `[orbit.apps]`, tables `orbit_*`, API `/apis/apps.orbit-lab.dev/…` (off by default, `FEATURES.md`), skills `.claude/skills/orbit-*`. Checked: no Grafana path or setting uses it.
 - **Versions:** Grafana's version stays upstream. Formats of Orbit's releases: `.claude/rules/orbit-git.md`, Tags and releases. The Orbit API version is a separate SemVer in `.orbit/VERSION` (0.1.0 until v1).
 - **AI files:** Grafana's `CLAUDE.md`, `AGENTS.md`, skills and `.gitignore` are never edited; ours sit in our own folders.
 - Details: `ARCHITECTURE.md`, sections 13.4-13.6.
