@@ -98,12 +98,12 @@
    "kind": "html page",
    "slug": "6c655dd6-2895-4ffd-9406-611f4ae91e41",
    "url": "https://claude.ai/artifact/EPLoHu8XdqusP6VrmsUVUU",
-   "version": "1798572386-814d",
+   "version": "1798574461-56ce",
    "published": "2026-12-29",
    "source": ".orbit/map/build_map.py",
    "copy": ".orbit/published/map/index.html",
    "files": {
-    "index.html": "307de5382b23546196de39a361b221096fcbec314798fdf5518d92ff321cec59"
+    "index.html": "9eb0b11bdc8aa72f2fa8f91865bb2ea8877626ea2873659d0d9d05d5455c76e1"
    }
   }
  ]
