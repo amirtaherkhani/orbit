@@ -1,6 +1,6 @@
 """C25 IconTile (DES-16): one shared board for the square tile in an app's colour, mounted wherever a tile is drawn.
 
-Before, 19 boards drew their own copy, in eight sizes, six corner radii and three icon sizes for one tile size.
+Before, 18 boards drew their own copy, in nine sizes and six corner radii, and one tile size could hold two icon sizes.
 Now the look is only in CmpIconTile.dc.html and the sizes are in tile_kit.py. The icon is C26 · Icon, as in Grafana.
 A tile takes its colours from ac and bg (the app's accent). Without them it is neutral, and the control around it can set
 --tile-ac and --tile-bg for hover, focus and selection, as the menu's sub page tiles do.
