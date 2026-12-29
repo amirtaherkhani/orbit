@@ -6,6 +6,7 @@ stops at Home, so Home is the first crumb after the app chip, and app management
 Administration › Plugins and data, as Grafana's plugin pages do.
 """
 import json, os, re
+from tile_kit import mount
 
 P = os.path.join(os.path.dirname(__file__), '..', 'project') + '/'
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..', '..') + '/'
@@ -24,7 +25,7 @@ CHECK = icon(re.search(r'd="([^"]+)"', open(ROOT + 'public/img/icons/unicons/che
 # ---- 1. the component board -------------------------------------------------------------
 CHIP = (f'<sc-if value="{{{{ isMon }}}}" hint-placeholder-val="{{{{ true }}}}">{MON}</sc-if>'
         f'<sc-if value="{{{{ isAdmin }}}}" hint-placeholder-val="{{{{ false }}}}">{COG}</sc-if>'
-        '<sc-if value="{{ isLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ tileStyle }}">{{ letter }}</span></sc-if>'
+        '<sc-if value="{{ isLetter }}" hint-placeholder-val="{{ false }}">' + mount('xs', letter='{{ appLabel }}', ac='{{ tileAc }}', bg='rgba(0,0,0,.28)') + '</sc-if>'
         '{{ appLabel }}')
 # A crumb or chip with no target is plain text, as Grafana draws a crumb with no page (BUG-143)
 # the shared OverlaySurface glass (R09, R12), as in the add-bookmark popover
@@ -104,8 +105,7 @@ return { crumbs, folded, hidden, moreOpen, moreExp: moreOpen ? 'true' : 'false',
   open: open && sibs.length > 0, expanded: open ? 'true' : 'false', sibItems, toggle: () => setOpen(!open),
   menuKey: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); setOpen(false); caretFocus(); } },
   chipStyle,
-  isMon: icon === 'monitoring', isAdmin: icon === 'administration', isLetter: icon === 'letter', letter: (p.app || 'M').charAt(0),
-  tileStyle: 'display:grid;place-items:center;width:20px;height:20px;border-radius:4px;font:600 11px/1 ' + F + ';background:rgba(0,0,0,.28);color:' + ac };
+  isMon: icon === 'monitoring', isAdmin: icon === 'administration', isLetter: icon === 'letter', tileAc: ac };
 }
 }"""
 PROPS = {

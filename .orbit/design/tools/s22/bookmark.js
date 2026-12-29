@@ -10,7 +10,7 @@ const p = this.props; const CAP = +p.limit || 6; const A = this.liveApps(p.live)
 const id = A[p.app] ? p.app : 'management'; const app = A[id]; const pre = id + '/';
 const bm = (p.onToggle ? p.bm : this.state.bm || p.bm) || this.mockBookmarks(); const hidden = p.hidden || this.mockHidden();
 const ICONS = ['chart', 'doc', 'cube', 'list', 'clock', 'bell'];
-const icon = (o, ic) => { const k = ICONS.indexOf(ic) >= 0 ? ic : 'list'; ICONS.forEach((x) => { o['i_' + x] = k === x; }); return o; };
+const icon = (o, ic) => Object.assign(o, { tic: this.tileIcon(ICONS.indexOf(ic) >= 0 ? ic : 'list'), tsize: o.isSub ? 'sm' : 'lg' });  // C25 IconTile
 // shortcut: Monitoring's own rail icons (r0-r5, t0-t4, a0-a5) show as the list icon here; draw them when the prototype needs it
 const PAGES = app.pages.map((x) => [x.n, x.ic, x.d || '', x.groups ? [].concat(...x.groups.map((g) => g.subs)) : x.subs]);
 const { filter, last, q } = this.state; const exp = this.state.exp || (PAGES[0] ? { [PAGES[0][0]]: true } : {});
@@ -46,8 +46,7 @@ const close = () => { if (p.onClose) p.onClose(); };
 return {
 // one hole for the whole style: an attribute that starts and ends with a hole is read as a single path by the canvas
 popStyle: vars + (p.anchored ? '' : ';position:relative;left:auto;right:auto;bottom:auto;transform:none;margin:16px'),
-appName: app.name, initial: app.name[0], tileStyle: 'background:' + app.bg + ';color:' + app.ac,
-glyph: !!app.icon, noGlyph: !app.icon, i_mon: app.icon === 'mon', i_mgmt: app.icon === 'mgmt', i_mnt: app.icon === 'mnt',
+appName: app.name, tic: this.tileIcon(app.icon), tac: app.ac, tbg: app.bg,
 close, key: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); close(); } },
 rows, total, noneLeft: !qq && filter === 'bm' && count === 0, noMatch: !!qq && rows.length === 0, q: q || '', hasQ: !!q,
 onQ: (e) => this.setState({ q: e && e.target ? e.target.value : '' }), clearQ: () => this.setState({ q: '' }),

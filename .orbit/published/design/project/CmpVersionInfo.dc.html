@@ -32,6 +32,18 @@ class Component extends DCLogic {
 
 
 
+
+
+tileIcon(k) { return ({
+"mon": "heart-rate", "mgmt": "layer-group", "mnt": "wrench",
+"management": "layer-group", "maintenance": "wrench", "quality": "check-circle", "energy": "bolt", "safety": "apps",
+"r0": "apps", "r1": "compass", "r2": "drilldown", "r3": "bell", "r4": "adjust-circle", "r5": "cog", "as": "ai-sparkle",
+"t0": "presentation-play", "t1": "camera", "t2": "library-panel", "t3": "library-panel", "t4": "trash-alt",
+"a0": "sliders-v-alt", "a1": "graph-bar", "a2": "sliders-v-alt", "a3": "building", "a4": "cloud-upload", "a5": "code-branch",
+"dash": "apps", "alert": "bell", "explore": "compass", "admin": "cog", "overview": "chart-line", "reports": "file-alt", "cube": "cube", "pl": "presentation-play",
+"lp": "library-panel", "list": "list-ul", "clock": "clock-nine", "check": "check-circle", "drill": "drilldown", "conn": "adjust-circle", "doc": "file-alt",
+"chart": "chart-line", "bell": "bell"
+})[k] || ''; }
 apps() {
 const P = (id, n, ic, bi, dk, d, route, more) => Object.assign({ id, n, ic, bi, dk, d, route, iconName: n }, more);
 return {

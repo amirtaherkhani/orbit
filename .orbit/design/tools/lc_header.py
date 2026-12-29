@@ -9,6 +9,7 @@ Runs after lc_crumb and swaps the hand-drawn header and tabs regions of the page
 headers inside the view components (Manage, Lifecycle, Apps, Bookmarks), which the app screens and the Prototype mount.
 """
 import json, os, re
+from tile_kit import ICON, mount
 
 P = os.path.join(os.path.dirname(__file__), '..', 'project') + '/'
 N = 5  # actions and tabs
@@ -19,11 +20,7 @@ def svg(inner):
             f'aria-hidden="true" style="width:16px;height:16px;flex:none">{inner}</svg>')
 
 
-# the app icons are drawn once, on C13 AppCard; sized here for the 32px tile
-ICONS = re.search(r'(?:<sc-if value="\{\{ i_\w+ \}\}"[^>]*>(?:<svg.*?</svg>|<span class="oic.*?</span>)</sc-if>)+', open(P + 'CmpAppCard.dc.html').read(), re.S).group(0)
-ICONS = ICONS.replace('class="i gf"', 'style="width:20px;height:20px;fill:currentColor"').replace('class="i"', 'style="width:20px;height:20px"')
-ICONS = re.sub(r'<span class="oic[^"]*" style="[^"]*"', '<span class="oic" style="display:inline-grid;place-items:center;flex:none;line-height:0;width:20px;height:20px"', ICONS)  # C26 mounts (lc_icon)
-APPS = re.findall(r'i_(\w+)', ICONS)
+APPS = ['management', 'maintenance', 'quality', 'energy', 'safety']  # apps with an icon; every other header shows a letter, or no tile
 COG = svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>')
 REFRESH = svg('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>')
 UP = svg('<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>').replace('16px', '14px')
@@ -33,7 +30,7 @@ BODY = (
     '<div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px">'
     '<div style="display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;align-items:center">'
     '<div style="display:flex;align-items:center;gap:12px;min-width:0">'
-    '<sc-if value="{{ hasTile }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ tileStyle }}">{{ tile }}' + ICONS + '</span></sc-if>'
+    '<sc-if value="{{ hasTile }}" hint-placeholder-val="{{ false }}">' + mount('lg', '{{ tic }}', '{{ tile }}', '{{ tac }}', '{{ tbg }}') + '</sc-if>'
     '<h1 style="margin:0;font:400 28px/32px \'Inter\',\'Helvetica\',\'Arial\',sans-serif;color:#eceef1">{{ title }}</h1></div>'
     '<sc-if value="{{ hasInfo }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:12px">'
     '<sc-for list="{{ info }}" as="f" hint-placeholder-count="2">'
@@ -78,9 +75,7 @@ const tabs = ids.filter((i) => p['t' + i]).map((i) => ({ label: p['t' + i], n: p
   go: () => { this.setState({ sel: i }); if (typeof p.onTab === 'function') p.onTab(i); } }));
 const app = APPS_JSON.indexOf(p.icon) >= 0 ? p.icon : '';
 const v = { title: p.title || 'Page title', sub: p.sub || '', hasSub: !!(p.sub || p.status || p.sub2), status: p.status || '', hasStatus: !!p.status, upd: p.upd || '', hasUpd: !!p.upd, sub2: p.sub2 || '', hasSub2: !!p.sub2, acts, info, hasInfo: info.length > 0, tabs, hasTabs: tabs.length > 0,
-  tile: app ? '' : (p.tile || '').charAt(0), hasTile: !!(app || p.tile),
-  tileStyle: 'display:grid;place-items:center;width:32px;height:32px;border-radius:6px;font:600 16px/1 ' + F + ';background:' + (p.bg || '#2a2e35') + ';color:' + (p.ac || '#eceef1') };
-APPS_JSON.forEach((k) => { v['i_' + k] = k === app; });
+  tile: p.tile || '', hasTile: !!(app || p.tile), tic: (ICONS_JSON)[app] || '', tac: p.ac || '', tbg: p.bg || '' };
 return v;
 }
 }"""
@@ -91,14 +86,14 @@ KEYS = (['title', 'sub', 'sub2', 'upd', 'status', 'icon', 'tile', 'warn'] + [f'i
 PROPS = {
     **{k: {'editor': 'enum', 'options': KINDS, 'default': DEMO.get(k, 'secondary')} if k[0] == 'k' and k[1:].isdigit()
        else {'editor': 'text', 'default': DEMO.get(k, '')} for k in KEYS},
-    'ac': {'editor': 'color', 'default': '#eceef1'}, 'bg': {'editor': 'color', 'default': '#2a2e35'},
+    'ac': {'editor': 'color', 'default': ''}, 'bg': {'editor': 'color', 'default': ''},
     'tab': {'editor': 'enum', 'options': [str(i) for i in range(1, N + 1)], 'default': '1'},
     'onAction': {'editor': None}, 'onTab': {'editor': None},
     '$preview': {'width': 1200, 'height': 130},
 }
 HELMET = ('<helmet>\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
           '<style>body{margin:0}html,body{background:#050609}*{box-sizing:border-box}</style>\n</helmet>')
-JS = JS.replace('APPS_JSON', json.dumps(APPS)).replace('DEMO_JSON', json.dumps(DEMO, ensure_ascii=False))  # the board on its own shows the example
+JS = JS.replace('APPS_JSON', json.dumps(APPS)).replace('ICONS_JSON', json.dumps({k: ICON[k] for k in APPS})).replace('DEMO_JSON', json.dumps(DEMO, ensure_ascii=False))  # the board on its own shows the example
 board = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>PageHeader</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n'
          f'{HELMET}\n{BODY}\n</x-dc>\n'
          f"<script type=\"text/x-dc\" data-dc-script data-props='{json.dumps(PROPS, separators=(',', ':'))}'>\n{JS}\n</script>\n</body>\n</html>\n")

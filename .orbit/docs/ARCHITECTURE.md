@@ -21,7 +21,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 
 | Kind | IDs | Where |
 | --- | --- | --- |
-| Design boards | `R01`-`R14` reference, `C01`-`C32` components (`C24`, `C25`, `C27`, `C30`, `C31` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
+| Design boards | `R01`-`R14` reference, `C01`-`C32` components (`C24`, `C27`, `C30`, `C31` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
 | Seams | `SM01`-`SM16` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
 | Open decisions | `OD1`-`OD40` (some withdrawn) | section 20 |
@@ -478,7 +478,7 @@ public/app/orbit/
   scripts/                  agent-guard.mjs (Claude Code hook) and its test, session-start.mjs,
                             check-seams.mjs, check-boundaries.mjs, check-namespace.mjs, check-title.mjs
   docs/                     ARCHITECTURE.md (this file), README.md, HANDOFF.md, MIGRATIONS.md, FEATURES.md, TASKS.md, GITHUB-SETUP.md, updates/
-  design/                   project/ (77 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
+  design/                   project/ (78 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
   map/                      architecture map builder and page
   published/                exact copies of the live claude.ai artifacts; artifacts.json indexes them
 .claude/rules/orbit-*.md     rules every agent session loads; .claude/skills/orbit-*/ procedures; .claude/settings.json hooks
@@ -862,7 +862,7 @@ Rollback of the package and of the database is not designed yet.
 **Code impact.** `useApps()` returns each app's pages with their sub pages (`AppDescriptor.pages[].children`, from the nav tree). `useBookmarks` stays a list of URLs; the level and the parent are derived from the nav item, never stored. If the fork does not turn on `grafana.pluginPathNesting`, `apps/nest.ts` applies the same longest-prefix rule to the app's pages (OD22).
 
 **PageTreeRow component (2026-11-16).** One row component for every page tree that shows pages and sub pages: S20 (Bookmark a page) and the S12 app preview panel.
-- Shared: indent 16px per level; chevron 24px, or a 24px spacer when the row cannot expand; icon tile 32px, radius 6, 16px icon; title 13/18 500; second line 12/18 secondary; row padding 6px 8px, gap 12px, radius 6, hover background. A page tile uses the app accent; a sub page tile is neutral. Every sub page has its own icon.
+- Shared: indent 16px per level; chevron 24px, or a 24px spacer when the row cannot expand; C25 IconTile at `lg` (32px, radius 6, 18px icon); title 13/18 500; second line 12/18 secondary; row padding 6px 8px, gap 12px, radius 6, hover background. A page tile uses the app accent; a sub page tile is neutral. Every sub page has its own icon.
 - Differs per use: on S20 the second line is the description, and the row ends with the state ("In dock") and the bookmark toggle. On S12 the second line is the path after the base route (mono), plus "type · role · sub pages" for a page, and the row has no control at the end.
 
 ### 10.11 Button zones (decided 2026-11-16; Grafana positions chosen by the owner)
@@ -932,7 +932,7 @@ The owner chose **Grafana's own icons (Unicons) plus Tabler Icons** for everythi
 
 **Look and size**
 
-- One stroke width and one size per place for both packs, so Grafana and Tabler icons look the same next to each other: 16px in menus and lists, 20px in the dock, 24px on app tiles. Tabler's stroke is set to match Grafana's line icons.
+- One stroke width and one size per place for both packs, so Grafana and Tabler icons look the same next to each other: 16px in menus and lists, 20px in the dock. Inside an app or page tile, C25 IconTile sets the size: 12, 14, 16, 18 or 24px for a tile of 20, 24, 28, 32 or 40px. Tabler's stroke is set to match Grafana's line icons.
 - The colour is `currentColor`; an app tile uses the app's colour from Setup (`accent`).
 
 **Loading**
@@ -1459,6 +1459,7 @@ Revision 4 (2026-11-04):
 132. 2026-12-28: the architecture map shows the backend seams as in section 6 (DOC-119, #119). SM15 (start-up, `background_services.go`) takes the place of the withdrawn SM14, SM13 names `pkg/server/bootstrap/wire/sets.go`, both are marked as built, and the map says that Orbit's tables need no seam. SM15 is an import and two lines since the orphan cleanup (APP-118, #118): sections 1, 5, 6, 12 and 13. `lc_ids.py` gives the seam range as `SM01–SM16 (SM14 withdrawn)`; board R03 shows it after the next board build. The map was approved by the owner on 2026-12-29 (live version 1798524743-7538).
 133. 2026-12-29: the tags that mark a claim on the boards (Verified, Inferred, Custom, Grafana and so on) are one shared component, C32 Tag (DES-30, #51), mounted by the 21 boards that drew their own copy (595 tags). The label decides the kind and so the colour, from one list, `tools/tag_kit.py`. Four tags are new (owner, 2026-12-29): Experimental, Off by default, Later (it names no version) and Built; they replace plain text. C32 lists every tag, so R03 points to it. Five tags change colour: "Decided" on P04 and P05 is green and "Proposal" on R14 is amber, as on every other board. C30 and C31 are reserved for #49 and #50. R01, R06 and the `SectionNav` contract on R12 now show OD39 as decided, and R03 shows the seam range of note 132 and `OD1`-`OD40`. R02 no longer lists OD23 as open: it was decided on 2026-11-17. The canvas has 77 boards. The owner approved all fourteen tags on 2026-12-29. The live canvas (version 1798573499-df49) and map (version 1798572386-814d, with the new board count) are recorded in `artifacts.json`. Changed: the ID table and section 8.
 134. 2026-12-29: Orbit's resource API is built (APP-121, #121, PR #202), and sections 1, 5, 12 and 20 (OD23, OD38) say what was built instead of the plan. Three things differ from the plan: the code is only in `pkg/orbit` and needs no new seam, permissions are checked with `accesscontrol.AccessControl` instead of `ResourceAuthorizer`, and Orbit registers its app only when `runtime_config` names it, because `served: false` alone does not switch a version off in v13.4.1. The architecture map says the same (approved by the owner on 2026-12-29), and so do the two lines about the API in `orbit-structure.md`.
+135. 2026-12-29: the tile that shows an app or a page is one shared component, C25 IconTile (DES-16, #37), mounted by the 18 boards that drew their own. It has five sizes, `xs` 20, `sm` 24, `md` 28, `lg` 32 and `xl` 40px, each named after the Grafana `IconSize` it holds, and shows the icon, or the first letter when there is no icon. The parent sets the colour. The icon format and the accent contrast stay open (OD9). The canvas has 78 boards. The owner approved the boards on 2026-12-30. The live canvas (version 1798580603-debb) and map (version 1798582248-a36f, with the new board count) are recorded in `artifacts.json`. Changed: the ID table and sections 8, 10.10 and 10.12.
 
 ## 18. Security and performance
 

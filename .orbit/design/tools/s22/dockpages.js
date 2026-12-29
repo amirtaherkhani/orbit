@@ -38,7 +38,7 @@ const items = [];
 Object.keys(A).forEach((k) => { const cs = cards.filter((c) => c.appKey === k); if (!cs.length) return; const ap = A[k];
 const ps = IT.filter((x) => x.app === k && !x.parent); const subsN = IT.filter((x) => x.app === k && x.parent).length;
 const bmN = IT.filter((x) => x.app === k && on(x.key)).length; const dockN = IT.filter((x) => x.app === k && dockOf(x.key)).length;
-items.push({ isHead: true, isCard: false, name: ap.name, initial: ap.name[0], home: ap.home, openHome: () => openHome(k), vars: '--ac:' + ap.ac + ';--bg:' + ap.bg,
+items.push({ isHead: true, isCard: false, name: ap.name, tic: this.tileIcon(ap.icon), tac: ap.ac, tbg: ap.bg, home: ap.home, openHome: () => openHome(k), vars: '--ac:' + ap.ac + ';--bg:' + ap.bg,
 meta: ps.length + (ps.length === 1 ? ' page' : ' pages') + ' · ' + subsN + ' sub pages · ' + bmN + ' bookmarked · ' + dockN + ' of 6 in the dock' });
 cs.forEach((c) => items.push(c)); });
 const inApp = IT.filter((x) => app === 'all' || x.app === app); const cnt = (f) => inApp.filter(f).length;
