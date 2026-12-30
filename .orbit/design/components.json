@@ -453,7 +453,7 @@
    ],
    "events": [
     "Link → opens the page; the panel stays",
-    "Small-screen button → opens the menu; a page, Esc or a click outside closes it"
+    "Small-screen button → opens the menu; a page, Esc or a click outside closes it (Esc: R09)"
    ],
    "open": [
     "Decided (owner, 2026-12-28, OD39): the pages keep Grafana's groups and order: General, Plugins and data, Users and access",
@@ -505,7 +505,7 @@
     "Add slot → toggles DockBookmarkAdd",
     "Menu → toggles MenuSheet",
     "Tab moves left to right",
-    "Esc while an overlay is open closes it and returns focus to the item that opened it (N8)"
+    "Esc closes only the top layer, and focus returns to the item that opened it (N8, R09)"
    ],
    "data": [
     "useBookmarks",
@@ -570,11 +570,11 @@
     "Bookmark toggle → adds or removes the bookmark at once",
     "Bookmarks → opens DockPagesView (/bookmarks)",
     "Click outside → closes the sheet, focus returns to Menu (N8)",
-    "Picking another app → loads its pages with a skeleton; Monitoring never shows loading (N6)",
+    "Picking an app → closes the app list, focus returns to the app button; another app loads its pages with a skeleton, Monitoring never shows loading (N6)",
     "Arrow keys move focus between tiles; they never open (N9)",
     "Enter opens the focused tile",
     "B toggles the bookmark of the focused tile, not while typing",
-    "Esc closes the sheet and returns focus to Menu; stop propagation so Grafana's own Esc does not also run (R08)"
+    "Esc closes only the top layer: the app list first (focus returns to the app button), then the sheet (focus returns to Menu). It stops the key, so Grafana's own Esc does not also run (R08, R09)"
    ],
    "data": [
     "useActiveApp",
@@ -629,7 +629,7 @@
     "Click outside or Esc → closes, focus returns to the button that opened it",
     "Up and Down move between rows",
     "Enter picks",
-    "Esc closes"
+    "Esc closes only the list. In the sheet the menu stays open (R09)"
    ],
    "data": [
     "useApps",
@@ -671,7 +671,7 @@
     "Click outside or Esc → closes, focus returns to the avatar",
     "Up and Down move",
     "Enter runs",
-    "Esc closes"
+    "Esc closes only the menu (R09)"
    ],
    "data": [
     "Profile nav node and kiosk toggle via upstream/"
@@ -710,7 +710,7 @@
     "Click outside or Esc → closes, focus returns to Add",
     "Up and Down move",
     "Enter runs",
-    "Esc closes"
+    "Esc closes only the menu (R09)"
    ],
    "data": [
     "Nav items with isCreateAction via upstream/"
@@ -755,7 +755,7 @@
     "Toggle → adds or removes the bookmark; it lands in the dock group at once",
     "Manage bookmarks → opens DockPagesView",
     "x, click outside or Esc → closes, focus returns to the slot",
-    "Esc closes",
+    "Esc closes only the popover, also while typing (R09)",
     "Typing goes to the search field"
    ],
    "data": [
@@ -776,7 +776,7 @@
    "name": "OverlaySurface",
    "group": "Shared parts",
    "status": "Proposal",
-   "summary": "The glass surface and the open and close rules every overlay shares. Each overlay board drew the surface on its own; the rules were open on R09 and decided for the menu in N8.",
+   "summary": "The glass surface and the open and close rules every overlay shares (R09).",
    "code": "<code>shell/overlay/OverlaySurface.tsx</code> <span class=\"rtg ti\">Proposal</span>",
    "spec": "R09, R04",
    "screens": "S04, S06, S08, S14, S20, S22",
@@ -795,16 +795,18 @@
     "Reduced transparency (solid fill)"
    ],
    "events": [
+    "Opening → focus moves into the layer and stays inside it",
     "Click outside → closes",
     "Opening another overlay → closes this one (one overlay at a time)",
-    "Closing → focus returns to the anchor",
-    "Esc closes and stops propagation"
+    "Esc closes only the top layer: first a list or menu opened inside the overlay, then the overlay",
+    "A layer that Esc closes stops the key. With nothing open it reaches Grafana, which leaves panel view or kiosk",
+    "Closing → focus returns to the anchor"
    ],
    "data": [
     "useOverlay"
    ],
    "open": [
-    "Focus trap, scroll lock, position near edges (R09, to define)",
+    "Scroll lock, position near edges (R09, to define)",
     "prefers-reduced-transparency (R09)"
    ]
   },
@@ -1581,6 +1583,7 @@
    "events": [
     "Card → selects it, opens Details",
     "Pen → opens Edit bookmark",
+    "Filter by app → opens a list; picking an app or Esc closes only the list, focus returns to the button (R09)",
     "Toggle → bookmark at once",
     "Open → opens the page",
     "Save → writes the bookmark details"
@@ -1677,7 +1680,7 @@
    "name": "useOverlay",
    "group": "Shared state",
    "status": "Proposal",
-   "summary": "Which overlay is open, so only one is open at a time and focus can return to its trigger.",
+   "summary": "Which overlay is open, so only one is open at a time and focus can return to what opened it.",
    "code": "<code>shell/useOverlay.ts</code> <span class=\"rtg ti\">Proposal</span>",
    "spec": "R09",
    "screens": "S04, S06, S08, S14, S20, S22",
@@ -1688,14 +1691,17 @@
    "states": [
     "None",
     "MenuSheet",
-    "AppSwitcher",
+    "AppSwitcher, over the dock",
     "UserMenu",
     "AddMenu",
     "DockBookmarkAdd",
-    "Breadcrumb siblings"
+    "Breadcrumb siblings",
+    "Breadcrumb hidden levels",
+    "Administration menu on small screens"
    ],
    "events": [
     "toggle(id) → opens id and closes any other",
+    "A list or menu inside an overlay has no id: the overlay that opened it holds it (the app list in the MenuSheet)",
     "close() → focus returns to the anchor"
    ]
   },

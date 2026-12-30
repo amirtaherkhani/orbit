@@ -22,7 +22,8 @@ toggleApps() { const { menu, apps } = this.state; this.setState({ menu: true, ap
 // C17's switches (BUG-144): menu/<app> and dock/<app> off take the app out of the menu's Apps list and the dock app selector
 toggleAppOff(k) { this.setState({ appOff: Object.assign({}, this.state.appOff, { [k]: !this.state.appOff[k] }) }); }
 toggleHidden(k) { this.setState({ hidden: Object.assign({}, this.state.hidden, { [k]: !this.state.hidden[k] }) }); }
-toggleAdd() { this.setState({ adding: !this.state.adding, menu: false, apps: false, switcher: false, sib: false }); }
+// opening it puts the focus in its search field
+toggleAdd() { const on = !this.state.adding; this.setState({ adding: on, menu: false, apps: false, switcher: false, sib: false }); if (on) this.focusEl('bk-q'); }
 // the dock's app button opens C05 AppSwitcher (S06), whose Apps row opens the Apps page
 toggleSwitcher() { this.setState({ switcher: !this.state.switcher, menu: false, apps: false, adding: false, sib: false }); }
 // one view at a time; opening a view closes every overlay. A lifecycle view opens on the step the app's status needs.
@@ -58,7 +59,9 @@ dockApp: { id: app, name: cur.name, icon: cur.icon, ac: cur.ac, bg: cur.bg }, do
 pickApp: (id) => this.pickApp(id), toggleBm: (k) => this.toggleBm(k), toggleAdd: () => this.toggleAdd(),
 openPage: (a, p, s) => this.openPage(a, p, s), closeMenu: () => this.closeMenu(), toggleApps: () => this.toggleApps(),
 toggleMenu: () => (menu ? this.closeMenu() : this.openMenu()),
-sheetKey: (e) => { if (keyOf(e) !== 'Escape' || !(menu || adding || switcher)) return; if (e.preventDefault) e.preventDefault(); if (menu) this.closeMenu(); else this.setState({ adding: false, switcher: false }); },
+// Esc closes only the top layer, and focus goes back to what opened it (DES-26)
+sheetKey: (e) => { if (keyOf(e) !== 'Escape' || !(menu || adding || switcher)) return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation();
+if (menu && apps) { this.setState({ apps: false }); this.focusEl('ms-rsw'); } else if (menu) this.closeMenu(); else { this.setState({ adding: false, switcher: false }); this.focusEl(adding ? 'dock-add' : 'dock-app'); } },
 mnStyle: menu ? 'filter:blur(4px) brightness(.45)' : '',
 isHome: !opened, isPage: !!opened, crumbApp: crumb.a, crumbPage: crumb.p, crumbSub: crumb.s, openedTitle: crumb.s || crumb.p,
 openedDesc: opened ? crumb.a + ' · ' + crumb.p + (crumb.s ? ' · ' + crumb.s : '') : '',

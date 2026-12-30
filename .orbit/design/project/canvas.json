@@ -815,6 +815,15 @@
       "w": 240,
       "x": 0,
       "y": 3660
+    },
+    "prototype1": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "prototype",
+      "text": "S23: one press of Esc closes only the top layer, then what is under it (R09)",
+      "w": 240,
+      "x": 704,
+      "y": 105
     }
   },
   "order": [

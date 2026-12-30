@@ -11,7 +11,9 @@ const mock = fs.readFileSync(__dirname + '/mock.js', 'utf8').replace(/^\/\/.*$/g
 const load = (f) => new Function('DCLogic', fs.readFileSync(__dirname + '/' + f, 'utf8').replace('/*MOCK*/', mock) + '\nreturn Component;')(DCLogic);
 const Page = load('logic.js'); const Sheet = load('sheet.js');
 const flush = () => { while (timers.length) timers.shift()(); };
-const key = (k) => ({ key: k, preventDefault() {} });
+const key = (k) => ({ key: k, stopped: false, preventDefault() {}, stopPropagation() { this.stopped = true; } });
+// one key press that starts inside and goes outwards through the handlers, until one of them stops it
+const press = (k, ...handlers) => { const e = key(k); handlers.forEach((h) => { if (!e.stopped) h(e); }); flush(); return e.stopped; };
 const page = () => { timers.length = 0; focused.length = 0; const c = new Page({}); return { c, v: () => c.renderVals() }; };
 // a sheet wired to a page, as S22 mounts it
 const wired = (pg) => { const pv = pg.v(); return new Sheet({ app: pv.app, bm: pv.bm, loading: pv.loading, viewer: pv.viewer, appsOpen: pv.appsOpen,
@@ -31,6 +33,17 @@ wired(t).renderVals().sheetKey(key('Escape')); flush(); assert.ok(!t.v().menuOpe
 t.v().toggleMenu(); t.v().sheetKey(key('Escape')); flush(); assert.ok(!t.v().menuOpen, 'Esc on the dock closes too'); assert.equal(focused.pop(), 's22-menu');
 t.v().toggleMenu(); t.v().closeMenu(); flush(); assert.ok(!t.v().menuOpen); assert.equal(focused.pop(), 's22-menu');
 t.v().toggleMenu(); wired(t).renderVals().sheetKey(key('a')); assert.ok(t.v().menuOpen, 'other keys do not close');
+
+// DES-26: one Esc closes only the top layer. The app list first, then the menu; with nothing open the key goes on to Grafana
+const esc = (pg) => { const pv = pg.v(); return pv.menuOpen ? press('Escape', wired(pg).renderVals().sheetKey, pv.sheetKey) : press('Escape', pv.sheetKey); };
+t = page(); t.v().toggleMenu(); t.v().toggleApps(); flush(); assert.ok(t.v().menuOpen && t.v().appsOpen, 'the app list is open in the menu');
+assert.ok(esc(t)); assert.ok(t.v().menuOpen && !t.v().appsOpen, 'the first Esc closes only the app list'); assert.equal(focused.pop(), 'ms-rsw');
+assert.ok(esc(t)); assert.ok(!t.v().menuOpen, 'the second Esc closes the menu'); assert.equal(focused.pop(), 's22-menu');
+assert.ok(!esc(t), 'with nothing open Esc is not stopped');
+t = page(); t.v().toggleMenu(); t.v().toggleApps(); flush(); press('Escape', t.v().sheetKey); assert.ok(t.v().menuOpen && !t.v().appsOpen, 'the same order from the dock');
+t = page(); t.v().toggleMenu(); t.v().toggleApps(); wired(t).renderVals().apps[1].pick(); flush(); assert.ok(t.v().menuOpen && !t.v().appsOpen && t.v().app === 'management'); assert.ok(focused.includes('ms-rsw'), 'picking an app keeps the focus in the menu');
+t = page(); t.v().toggleSwitcher(); flush(); assert.ok(esc(t)); assert.equal(t.v().dockOverlay, 'none'); assert.equal(focused.pop(), 'dock-app');
+{ const own = new Sheet({ appsOpen: true }); assert.ok(press('Escape', own.renderVals().sheetKey)); assert.ok(!own.renderVals().open, 'C06 on its own board closes its list'); assert.ok(!press('Escape', own.renderVals().sheetKey), 'and leaves the next Esc alone'); }
 
 // N9: in the sheet, arrows only move the highlight and focus; a tile click opens the page, closes the menu, returns focus
 t = page(); t.v().toggleMenu(); let s = wired(t); focused.length = 0;
@@ -75,7 +88,11 @@ const bk = () => { const pv = t.v(); return new Bk({ app: pv.dockApp.id, bm: pv.
 v = bk().renderVals(); assert.equal(v.count, 2); assert.deepEqual(v.rows.map((r) => r.label), ['Overview', 'Line status', 'Shifts', 'Alarms', 'Reports', '3D view']);
 v.rows[2].toggle(); assert.ok(t.c.state.bm['management/Overview/Shifts']); assert.ok(t.v().dockBms.some((d) => d.label === 'Overview › Shifts' && d.fresh), 'lands in the dock');
 flush(); assert.ok(!t.v().dockBms.some((d) => d.fresh), 'the landing mark clears');
-v = bk().renderVals(); v.key(key('Escape')); assert.equal(t.v().dockOverlay, 'none', 'Esc closes the popover');
+v = bk().renderVals(); focused.length = 0; assert.ok(press('Escape', v.key, t.v().sheetKey)); assert.equal(t.v().dockOverlay, 'none', 'Esc closes the popover'); assert.deepEqual(focused, ['dock-add'], 'focus returns to the + slot');
+t.v().toggleAdd(); flush(); assert.equal(focused.pop(), 'bk-q', 'opening it puts the focus in the search field'); t.v().toggleAdd();
+assert.ok(!press('Escape', new Bk({}).renderVals().key), 'C07 on its own board has nothing to close');
+{ const Pages = load('dockpages.js'); global.window = global.window || {}; const dp = new Pages({}); dp.renderVals().toggleApp(); assert.ok(dp.renderVals().appOpen); focused.length = 0;
+  assert.ok(press('Escape', dp.renderVals().appKey)); assert.ok(!dp.renderVals().appOpen, 'C08: Esc closes the app filter'); assert.equal(focused.pop(), 'dp-app'); assert.ok(!press('Escape', dp.renderVals().appKey)); }
 ['management/Overview', 'management/Reports', 'management/3D view'].forEach((k) => t.v().toggleBm(k));
 v = bk().renderVals(); assert.ok(v.full && v.count === 6); assert.equal(v.rows[3].label, 'Alarms'); v.rows[3].toggle(); assert.ok(!t.c.state.bm['management/Overview/Alarms'], 'a full dock adds nothing');
 const b = new Bk({}); b.setState({ q: 'week' }); v = b.renderVals(); assert.deepEqual(v.rows.map((r) => r.ctx + '|' + r.label), ['Reports|Weekly'], 'search is flat with the page name');

@@ -1,6 +1,6 @@
 {
   "board": "Prototype.dc.html",
-  "note": "DES-131 paths: every way away from Home, then the TopBar logo (C21 onHome) must bring back the same first screen. BUG-143 paths: the breadcrumb caret menu and crumb targets. DES-168 paths: the Administration side panel, off at the start; its switch is .asn.",
+  "note": "DES-131 paths: every way away from Home, then the TopBar logo (C21 onHome) must bring back the same first screen. BUG-143 paths: the breadcrumb caret menu and crumb targets. DES-168 paths: the Administration side panel, off at the start; its switch is .asn. DES-26 paths: one Esc closes only the top layer, and the focus goes back to what opened it.",
   "paths": [
     {
       "name": "Logo returns Home from Dashboards",
@@ -867,6 +867,318 @@
         },
         {
           "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Esc closes the app list in the menu first, then the menu (DES-26)",
+      "do": [
+        {
+          "css": "#s22-menu"
+        },
+        {
+          "focus": "#ms-t0"
+        },
+        {
+          "css": "#ms-rsw"
+        },
+        {
+          "see": ".sh3 .mzdd"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": ".sh3 .mzdd"
+        },
+        {
+          "see": ".sh3"
+        },
+        {
+          "focus": "#ms-rsw"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": ".sh3"
+        },
+        {
+          "focus": "#s22-menu"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Picking an app in the menu keeps the focus there; Esc closes the menu (DES-26)",
+      "do": [
+        {
+          "css": "#s22-menu"
+        },
+        {
+          "css": "#ms-rsw"
+        },
+        {
+          "css": ".sh3 .mzdd button:nth-of-type(2)"
+        },
+        {
+          "gone": ".sh3 .mzdd"
+        },
+        {
+          "focus": "#ms-rsw"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": ".sh3"
+        },
+        {
+          "focus": "#s22-menu"
+        }
+      ]
+    },
+    {
+      "name": "Esc closes the app switcher over the dock (DES-26)",
+      "do": [
+        {
+          "css": "#dock-app"
+        },
+        {
+          "expect": "changed"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "focus": "#dock-app"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Esc closes the bookmark popover, also while typing (DES-26)",
+      "do": [
+        {
+          "css": "#dock-add"
+        },
+        {
+          "focus": "#bk-q"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": ".bpo"
+        },
+        {
+          "focus": "#dock-add"
+        },
+        {
+          "css": "#dock-add"
+        },
+        {
+          "css": "#bk-q",
+          "type": "dash"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": ".bpo"
+        },
+        {
+          "focus": "#dock-add"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Esc closes the breadcrumb menu (DES-26)",
+      "do": [
+        {
+          "css": ".c22-caret"
+        },
+        {
+          "focus": ".c22-item"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": ".c22-item"
+        },
+        {
+          "focus": ".c22-caret"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "With nothing open, Esc is left for Grafana (DES-26)",
+      "do": [
+        {
+          "key": "Escape",
+          "stops": false
+        },
+        {
+          "expect": "start"
+        },
+        {
+          "css": "#dock-app"
+        },
+        {
+          "css": "#dock-app"
+        },
+        {
+          "key": "Escape",
+          "stops": false
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Esc in the chat closes its menu, not the chat (DES-26)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "css": "button[aria-pressed]"
+        },
+        {
+          "css": ".acw [aria-label^=\"Model size\"]"
+        },
+        {
+          "see": ".acw .ga-mn"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": ".acw .ga-mn"
+        },
+        {
+          "see": ".acw [aria-label=\"Close chat\"]"
+        },
+        {
+          "css": ".acw [aria-label=\"Close chat\"]"
+        },
+        {
+          "css": "[role=\"switch\"].asw"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Esc closes the small-screen Administration menu, not the page (DES-26)",
+      "do": [
+        {
+          "css": "[role=\"switch\"].asn"
+        },
+        {
+          "css": "#s22-menu"
+        },
+        "Administration",
+        {
+          "css": "#sn-btn"
+        },
+        {
+          "see": ".snk .sn-m"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": ".snk .sn-m"
+        },
+        {
+          "focus": "#sn-btn"
+        },
+        {
+          "see": ".snp"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "css": "[role=\"switch\"].asn"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Esc closes the app filter on Bookmarks (DES-26)",
+      "do": [
+        "Bookmarks",
+        {
+          "css": "#dp-app"
+        },
+        {
+          "see": ".appm"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": ".appm"
+        },
+        {
+          "focus": "#dp-app"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "Esc closes a setup list, not the page (DES-26)",
+      "do": [
+        "AppMonitoring",
+        "AppsAll apps: set up and manage",
+        "Continue setup",
+        {
+          "css": "#su-ds"
+        },
+        {
+          "see": "[role=\"listbox\"]"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": "[role=\"listbox\"]"
+        },
+        {
+          "focus": "#su-ds"
         }
       ]
     }
