@@ -67,7 +67,7 @@ canSetup: !viewer, cantSetup: viewer, tilesNote: note,
 empty: !hasPages, hasPages, appName: cur.name, tic: this.tileIcon(cur.icon), tac: cur.ac, tbg: cur.bg, pgTic: pg ? this.tileIcon(pg.ic) : '',
 pgBk: pgOn, pgNotBk: !pgOn, pgBkCls: pgOn ? 'mzpb on' : 'mzpb', pgBkStr: pgOn ? 'true' : 'false', pgBkText: pgOn ? 'Page bookmarked' : 'Bookmark page',
 pgBkAria: pg ? (pgOn ? 'Remove the bookmark of ' + pg.n : 'Bookmark the page ' + pg.n) : '', togglePg: () => { if (pg) flip(pageKey); },
-openPg: () => open(null),
+openPg: () => open(null), openLabel: 'Open ' + (pg ? pg.n : cur.name),
 pageName: pg ? pg.n : cur.name, subLabel: !pg ? 'no pages yet' : total(pg) ? 'sub pages' : 'no sub pages', subCount: pg ? (total(pg) || '') : '',
 bmCount: Object.keys(bm).filter((k) => bm[k] && k.indexOf(app + '/') === 0).length,
 footName: ft ? ft.n : (pg ? pg.n : cur.name), footDesc: ft ? ft.d : (pg ? (isPage ? (pg.d || 'It opens straight away') : note) : 'Its pages show here once setup is done'), footHere: ft ? 'You are here' : ''

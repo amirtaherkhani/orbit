@@ -21,7 +21,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 
 | Kind | IDs | Where |
 | --- | --- | --- |
-| Design boards | `R01`-`R14` reference, `C01`-`C32` components (`C24`, `C27`, `C30`, `C31` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
+| Design boards | `R01`-`R14` reference, `C01`-`C32` components (`C24`, `C30`, `C31` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
 | Seams | `SM01`-`SM16` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
 | Open decisions | `OD1`-`OD40` (some withdrawn) | section 20 |
@@ -476,9 +476,9 @@ public/app/orbit/
   VERSION, CHANGELOG.md, COMPAT.md   Orbit API version, release history, compatibility (13.5)
   seams.json                allow-list of edited upstream files, with maximum diff size
   scripts/                  agent-guard.mjs (Claude Code hook) and its test, session-start.mjs,
-                            check-seams.mjs, check-boundaries.mjs, check-namespace.mjs, check-title.mjs
+                            check-seams.mjs, check-boundaries.mjs, check-namespace.mjs, check-removal.mjs, check-title.mjs
   docs/                     ARCHITECTURE.md (this file), README.md, HANDOFF.md, MIGRATIONS.md, FEATURES.md, TASKS.md, GITHUB-SETUP.md, updates/
-  design/                   project/ (78 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
+  design/                   project/ (79 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
   map/                      architecture map builder and page
   published/                exact copies of the live claude.ai artifacts; artifacts.json indexes them
 .claude/rules/orbit-*.md     rules every agent session loads; .claude/skills/orbit-*/ procedures; .claude/settings.json hooks
@@ -767,7 +767,7 @@ Source: the owner's lifecycle document of 2026-11-16. It replaces "adding apps f
 
 **UI mapping.** In the UI the lifecycle is six steps on one page per app, `AppLifecycleView` (`/apps/:id/setup`): Initialize, Review, Setup, Validate setup, Enable, Migrate. Steps 1 and 2 of the table happen on the server before that page; a first row on the page says so. S18 draws the page at Review (app Quality), S16 at Setup (app Energy). A step is done (green check), current (number on primary blue) or locked (grey number, lock pill). The status is shown three ways: a 28px icon tile at the top right of the app card (`role="img"`, not a button), a chip in the headers of the lifecycle and manage views and in the S12 preview, and the status name as text in the card meta row. Seven colour groups carry the 13 statuses (neutral, in progress, needs attention, setup in violet like the Setup button, ready, enabled, failed; decided 2026-11-16); shape and text differ too, so colour is never the only signal.
 
-**Lifecycle action buttons (decided 2026-11-16).** Every lifecycle button has the outline shape of Open and Manage (30 high on a card, radius 6). Each action type has its own colour: Initialize `#6e9fff`, Review `#fbad37` (Review, Accept and continue to setup), Setup `#b877d9` (Setup, Continue setup, Save and validate, Open setup), Migrate `#58cfec` (Run migration), Enable `#73bf69`, Recover `#ff5286` (View details, Retry). Open, Manage and View progress stay neutral because they are not lifecycle steps. Style: text and border in the colour (border 45%), fill 10%; hover and focus 20% fill and a full border; disabled has no fill. The label names the action, so colour is not the only signal. One component, `LifecycleButton`, with an `action` prop. Spec on R10.
+**Lifecycle action buttons (decided 2026-11-16).** Every lifecycle button has the outline shape of Open and Manage (32 high, radius 6; it was 30 on a card until 2026-12-30). Each action type has its own colour: Initialize `#6e9fff`, Review `#fbad37` (Review, Accept and continue to setup), Setup `#b877d9` (Setup, Continue setup, Save and validate, Open setup), Migrate `#58cfec` (Run migration), Enable `#73bf69`, Recover `#ff5286` (View details, Retry). Open, Manage and View progress stay neutral because they are not lifecycle steps. Style: text and border in the colour (border 45%), fill 10%; hover and focus 20% fill and a full border; disabled has no fill. The label names the action, so colour is not the only signal. One component, `LifecycleActionButton` (C16), with an `action` prop; C27 Button draws it. Spec on R10.
 
 **Setup sections (S16).** Organisation (the current organisation; each is set up on its own). Users, groups and permissions. Sub page permissions. Data sources and connections. App requirements (fields the app defines). Icon and colour (the manifest `ui.accent` is the default; setup can change both for the organisation). Each section shows Done or its problems; "Save" and "Save and validate" end the step.
 
@@ -883,13 +883,13 @@ Every button sits in one of these zones. Positions follow Grafana v13.3.0; zones
 | 10. Empty and error states | Centred, one button. | P02 | `EmptyState` |
 | 11. Modal | Buttons on the right: Cancel, primary last. | None yet | `Modal.ButtonRow` |
 
-**Button kinds**
+**Button kinds** (C27 Button draws them; in code they are variants and fills of Grafana's `Button`)
 
 | Kind | Rule |
 | --- | --- |
 | Primary (white) | One per zone at most. Last in a right-aligned group, first in a left-aligned group. |
 | Lifecycle colour | Only lifecycle steps (Initialize, Review, Setup, Migrate, Enable, Retry). |
-| Secondary (outline) | Everything else. |
+| Secondary (outline) | Everything else. With a fill on the page itself (header, form, dialog); without one, as `ghost`, inside a card, a step, a panel or the menu. |
 | Destructive (red outline) | Uninstall, Disable, Remove, Delete, Disconnect, as in Grafana (`GetStartedWithApp.tsx` draws Disable as destructive). First in a right-aligned header group, last in a left-aligned footer. |
 | Not allowed or not applicable | Hidden, not disabled. A hidden button never replaces backend authorization. |
 
@@ -1150,7 +1150,7 @@ For a patch release, steps 7 and 10 can be short: the diff is small. For a minor
 | Import boundaries (`.orbit/scripts/check-boundaries.mjs`) | Rules in section 8 | Leaking Grafana internals into the overlay |
 | Grafana contracts (`.orbit/scripts/check-grafana.mjs`) | Everything in `.orbit/contracts.json` is still in Grafana's files at the base tag: frontend, backend and infrastructure | An update that silently removes what Orbit relies on |
 | Contract tests | One per `upstream/` function | Silent breakage on upgrade |
-| Deletable check | Remove `public/app/orbit/`, `pkg/orbit/`, `.orbit/` and our AI files (section 13.6), revert the seam commits (SM01, SM06, SM13, SM15, SM16) and regenerate `wire_gen.go`; `git diff --quiet <base tag>` must pass | Hidden coupling to upstream files |
+| Deletable check (`check-removal.mjs`; the backend CI job runs it with `--generate`) | Remove `public/app/orbit/`, `pkg/orbit/`, `.orbit/` and our AI files (section 13.6), revert the seam commits (SM01, SM06, SM13, SM15, SM16) and regenerate `wire_gen.go`; `git diff --quiet <base tag>` must pass | Hidden coupling to upstream files |
 | Namespace check (`check-namespace.mjs`) | No upstream path, `.ini` section, table, route or skill named `orbit` (section 13.4) | A future upstream collision with our name |
 | AI files check (in `.orbit/scripts/check-seams.mjs`) | Grafana's `CLAUDE.md`, `AGENTS.md`, `.claude/skills/*` (theirs), `AI_POLICY.md` and `.gitignore` unchanged (section 13.6) | Conflicts in agent configuration |
 | Lint, typecheck, Jest | Existing repository commands | Regressions |
@@ -1460,6 +1460,8 @@ Revision 4 (2026-11-04):
 133. 2026-12-29: the tags that mark a claim on the boards (Verified, Inferred, Custom, Grafana and so on) are one shared component, C32 Tag (DES-30, #51), mounted by the 21 boards that drew their own copy (595 tags). The label decides the kind and so the colour, from one list, `tools/tag_kit.py`. Four tags are new (owner, 2026-12-29): Experimental, Off by default, Later (it names no version) and Built; they replace plain text. C32 lists every tag, so R03 points to it. Five tags change colour: "Decided" on P04 and P05 is green and "Proposal" on R14 is amber, as on every other board. C30 and C31 are reserved for #49 and #50. R01, R06 and the `SectionNav` contract on R12 now show OD39 as decided, and R03 shows the seam range of note 132 and `OD1`-`OD40`. R02 no longer lists OD23 as open: it was decided on 2026-11-17. The canvas has 77 boards. The owner approved all fourteen tags on 2026-12-29. The live canvas (version 1798573499-df49) and map (version 1798572386-814d, with the new board count) are recorded in `artifacts.json`. Changed: the ID table and section 8.
 134. 2026-12-29: Orbit's resource API is built (APP-121, #121, PR #202), and sections 1, 5, 12 and 20 (OD23, OD38) say what was built instead of the plan. Three things differ from the plan: the code is only in `pkg/orbit` and needs no new seam, permissions are checked with `accesscontrol.AccessControl` instead of `ResourceAuthorizer`, and Orbit registers its app only when `runtime_config` names it, because `served: false` alone does not switch a version off in v13.4.1. The architecture map says the same (approved by the owner on 2026-12-29), and so do the two lines about the API in `orbit-structure.md`.
 135. 2026-12-29: the tile that shows an app or a page is one shared component, C25 IconTile (DES-16, #37), mounted by the 18 boards that drew their own. It has five sizes, `xs` 20, `sm` 24, `md` 28, `lg` 32 and `xl` 40px, each named after the Grafana `IconSize` it holds, and shows the icon, or the first letter when there is no icon. The parent sets the colour. The icon format and the accent contrast stay open (OD9). The canvas has 78 boards. The owner approved the boards on 2026-12-30. The live canvas (version 1798580603-debb) and map (version 1798582248-a36f, with the new board count) are recorded in `artifacts.json`. Changed: the ID table and sections 8, 10.10 and 10.12.
+136. 2026-12-30: the action button is one shared component, C27 Button (DES-18, #39), mounted by the 21 boards that drew their own. It is Grafana's `Button` (`packages/grafana-ui/src/components/Button`, **Verified** in v13.4.1) in Orbit's colours: `primary` (white), `secondary` (filled), `ghost` (`fill="outline"`), `text` (`fill="text"`), `destructive` (red outline) and `lifecycle`. Every button is 32px high, Grafana's `md` (owner, 2026-12-30); before, headers had 36px and cards 30px. P02, P04, P05 and P07 drew a blue primary and C28 an orange one; both are white now, as section 10.11 says. C16 LifecycleActionButton keeps its rules and mounts C27 for the look. Open for the code: white needs `primary.main`, `primary.shade` and `primary.contrastText` in Orbit's theme, and then everything in Grafana that uses `primary` turns white too. The canvas has 79 boards. The owner approved the boards on 2026-12-30. The live canvas (version 1798654497-5f98) and map (version 1798656656-2ee1, with the new board count) are recorded in `artifacts.json`. Changed: the ID table and sections 8, 10.9 and 10.11.
+137. 2026-12-30: the deletable check of section 13.3 is a script, `.orbit/scripts/check-removal.mjs` (OPS-208, #208, PR #209). It removes Orbit from a copy and compares the result with Grafana's tag; the backend CI job runs it with `--generate`, which also regenerates `wire_gen.go`. Changed: the script list in section 8 and the table in section 13.3.
 
 ## 18. Security and performance
 

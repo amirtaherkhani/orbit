@@ -49,7 +49,7 @@ life=('<h2>App lifecycle</h2>'+strip
 SW=lambda c:f'<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:{c};vertical-align:-2px;margin-right:8px"></span>'
 NB=lambda l,dis=False:f'<button type="button" class="p gh2" style="{SM}"{" disabled" if dis else ""}>{l}</button>'
 arow=lambda name,key,btns,when:f'<tr><td><b style="font-weight:500;color:#eceef1">{name}</b></td><td>{SW(ACT[key][0])}<code>{ACT[key][0]}</code></td><td><div style="display:flex;gap:8px;flex-wrap:wrap">{btns}</div></td><td>{when}</td></tr>'
-life+=('<h2>Lifecycle action buttons</h2><p class="lead" style="margin:0 0 10px">Same shape as Open and Manage: outline, 30 high on a card, radius 6, label 14/22 500. Each type of lifecycle action has its own colour, so the next step can be told apart across the card grid. The label always names the action; colour is never the only signal.</p>'
+life+=('<h2>Lifecycle action buttons</h2><p class="lead" style="margin:0 0 10px">Drawn by C27 · Button in its <code>lifecycle</code> kind: outline like Open and Manage, 32 high, radius 6, label 14 500. Each type of lifecycle action has its own colour, so the next step can be told apart across the card grid. The label always names the action; colour is never the only signal.</p>'
  +'<table class="mt fx"><colgroup><col style="width:16%"><col style="width:14%"><col style="width:40%"><col style="width:30%"></colgroup><thead><tr><th>Action type</th><th>Colour</th><th>Buttons</th><th>Shown for</th></tr></thead><tbody>'
  +arow('Initialize','init',abtn('init','Initialize'),'Not initialized')
  +arow('Review','review',abtn('review','Review')+abtn('review','Accept and continue to setup'),'Review required; the Review step')

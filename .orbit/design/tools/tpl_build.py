@@ -110,7 +110,7 @@ Z=[('1. Page header, top right','Page and object actions, right aligned, gap 8: 
  ('11. Modal','Buttons on the right: Cancel, primary last.','None yet','<code>Modal.ButtonRow</code>',G_)]
 V=[('Primary (white)','One per zone at most. Always last in a right-aligned group, first in a left-aligned group.'),
  ('Lifecycle colour','Only lifecycle steps (Initialize, Review, Setup, Enable, Migrate, Retry).'),
- ('Secondary (outline)','Everything else.'),
+ ('Secondary (outline)','Everything else. With a fill on the page itself (header, form, dialog); without one, as <code>ghost</code>, inside a card, a step, a panel or the menu.'),
  ('Destructive (red outline)','Uninstall, Disable, Remove, Delete, Disconnect, as in Grafana (Disable is <code>variant="destructive"</code> in <code>GetStartedWithApp.tsx</code>). First in a right-aligned header group, last in a left-aligned footer.'),
  ('Not allowed or not applicable','Hidden, not disabled. A hidden button never replaces backend authorization.')]
 tb=('<table class="mt fx"><colgroup><col style="width:17%"><col style="width:43%"><col style="width:14%"><col style="width:16%"><col style="width:10%"></colgroup><thead><tr><th>Zone</th><th>What goes there</th><th>Boards</th><th>Source</th><th>Owner</th></tr></thead><tbody>'
@@ -118,7 +118,7 @@ tb=('<table class="mt fx"><colgroup><col style="width:17%"><col style="width:43%
  '<h3 style="margin:16px 0 8px">Button kinds</h3><table class="mt fx"><colgroup><col style="width:22%"><col style="width:78%"></colgroup><thead><tr><th>Kind</th><th>Rule</th></tr></thead><tbody>'
  +''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a,b in V)+'</tbody></table>')
 i=s.index('<h2>Button zones</h2>'); j=s.index('<h2>Page props</h2>')
-s=s[:i]+'<h2>Button zones</h2><p class="lead" style="margin:0 0 10px">Every button sits in one of these zones. Positions follow Grafana v13.3.0; the design rules (zones 3 and 4) only cover places Grafana has no rule for. P07 draws all of them.</p>'+tb+s[j:]
+s=s[:i]+'<h2>Button zones</h2><p class="lead" style="margin:0 0 10px">Every button sits in one of these zones. Positions follow Grafana v13.3.0; the design rules (zones 3 and 4) only cover places Grafana has no rule for. P07 draws all of them. C27 · Button draws every kind.</p>'+tb+s[j:]
 open(P+f,'w').write(s)
 
 # canvas: P07 next to P06
