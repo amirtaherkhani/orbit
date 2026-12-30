@@ -68,6 +68,7 @@
   "StatusChip",
   "Icon",
   "IconTile",
+  "Button",
   "Tag",
   "AppsView",
   "AppCard",
@@ -413,6 +414,9 @@
     "Close canvas, Alt+C → removes the tabs",
     "Grafana's shortcuts: Alt+W closes a tab, Alt+Shift+T reopens the last, Alt+Shift+arrows reorder; also drag, middle click and the tab's right-click menu. Not drawn"
    ],
+   "uses": [
+    "Button"
+   ],
    "open": [
     "Not verified: the inside of the conversations, chat and canvas belongs to Grafana's plugin and is drawn from Grafana's public docs",
     "Not verified: the layout of the home page and the settings (they follow Orbit's page templates), the breadcrumb, and Assistant not configured outside the workspace",
@@ -583,7 +587,8 @@
     "PageTile",
     "CardToggle",
     "FilterTabs",
-    "IconTile"
+    "IconTile",
+    "Button"
    ],
    "open": [
     "Tab order: rail first or tiles first (R08)",
@@ -992,6 +997,43 @@
    "board": "CmpIconTile.dc.html"
   },
   {
+   "name": "Button",
+   "group": "Shared parts",
+   "status": "Specified",
+   "summary": "The action button (C27), Grafana's Button in Orbit's colours: primary, secondary, ghost, text and destructive, and the look of a lifecycle step. Mounted, never drawn again.",
+   "code": "None: Grafana’s <code>Button</code> and <code>LinkButton</code> from <code>@grafana/ui</code>. Orbit’s theme gives the colours",
+   "spec": "R05, P01, C27",
+   "screens": "Every screen with an action",
+   "replaces": "Nothing (Grafana's Button)",
+   "parts": [
+    "Label 14 500 on one line; 32 high, padding 12, radius 6: Grafana's size md, for every button (owner, 2026-12-30)",
+    "Icon 16 before the label, or after it when the button opens another place"
+   ],
+   "props": [
+    "kind: 'primary' (white) | 'secondary' (filled) | 'ghost' (fill=\"outline\") | 'text' (fill=\"text\") | 'destructive' (red outline) | 'lifecycle' (only through LifecycleActionButton)",
+    "label, icon, disabled, tooltip, href (a LinkButton), fullWidth: as in Grafana (board: iconEnd is iconPlacement=\"right\")",
+    "size: 'sm' | 'md' | 'lg' (default md; sm and lg are Grafana's and unused)"
+   ],
+   "states": [
+    "Default",
+    "Hover",
+    "Keyboard focus: a 2px ring",
+    "Disabled: only while something else on the page has to be done first; a button somebody may not use is hidden",
+    "Busy: the label says so, aria-busy"
+   ],
+   "events": [
+    "Click, Enter or Space → its action",
+    "A link opens its page"
+   ],
+   "uses": [
+    "Icon"
+   ],
+   "open": [
+    "In code, white primary needs primary.main, primary.shade and primary.contrastText in Orbit's theme; everything in Grafana that uses primary then turns white too"
+   ],
+   "board": "CmpButton.dc.html"
+  },
+  {
    "name": "Tag",
    "group": "Shared parts",
    "status": "Specified",
@@ -1053,7 +1095,8 @@
     "AppStatus",
     "LifecycleActionButton",
     "StatusChip",
-    "IconTile"
+    "IconTile",
+    "Button"
    ],
    "board": "CmpAppCard.dc.html"
   },
@@ -1105,13 +1148,13 @@
    "name": "LifecycleActionButton",
    "group": "Shared parts",
    "status": "Decided",
-   "summary": "Outline button for a lifecycle step, in the colour of its action type. Open, Manage and View progress stay neutral.",
+   "summary": "The button of a lifecycle step: it decides the step, the label and the colour of its action type; Button (C27) draws it. Open, Manage and View progress stay neutral.",
    "code": "<code>apps/lifecycle/</code>",
    "spec": "R10",
    "screens": "S12, S15, S16, S18, S21, S22",
    "replaces": "none (new)",
    "parts": [
-    "Outline 30 high on a card, radius 6, label 14/22 500"
+    "Button (C27), 32 high, in its lifecycle kind"
    ],
    "props": [
     "action: 'initialize' | 'review' | 'setup' | 'migrate' | 'enable' | 'recover' | 'neutral'",
@@ -1125,6 +1168,9 @@
    ],
    "events": [
     "Click → runs the step or opens its view"
+   ],
+   "uses": [
+    "Button"
    ],
    "board": "CmpLcButton.dc.html"
   },
@@ -1223,6 +1269,9 @@
    ],
    "data": [
     "Check runner (apps/check/)"
+   ],
+   "uses": [
+    "Button"
    ],
    "open": [
     "How 'route responds' is tested (R02)"
@@ -1330,7 +1379,8 @@
     "user storage orbit-bookmarks"
    ],
    "uses": [
-    "IconTile"
+    "IconTile",
+    "Button"
    ],
    "board": "CmpPagePanel.dc.html"
   },
@@ -1448,7 +1498,8 @@
     "StatusChip",
     "PageTemplate",
     "PageHeader",
-    "IconTile"
+    "IconTile",
+    "Button"
    ],
    "open": [
     "Server-side gates (R10)"
@@ -1494,7 +1545,8 @@
     "StatusChip",
     "PageTemplate",
     "PageHeader",
-    "IconTile"
+    "IconTile",
+    "Button"
    ],
    "open": [
     "Who may disable or uninstall (R02)"
@@ -1545,7 +1597,8 @@
     "CardToggle",
     "PageTemplate",
     "PageHeader",
-    "IconTile"
+    "IconTile",
+    "Button"
    ],
    "open": [
     "Per user or per organisation (R10, decision needed)"
@@ -1744,7 +1797,8 @@
    "uses": [
     "StatusChip",
     "LifecycleActionButton",
-    "IconTile"
+    "IconTile",
+    "Button"
    ],
    "open": [],
    "board": "CmpPageHeader.dc.html"

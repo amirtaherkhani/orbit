@@ -111,8 +111,8 @@ v = new AP({}).renderVals(); assert.ok(v.hasTree && v.pagesMeta === '2 pages · 
 assert.deepEqual(v.rows.map((r) => r.name), ['Work orders', 'Open', 'Planned', 'Closed', 'Downtime'], 'the first page with sub pages starts open');
 v = new AP({ app: 'quality' }).renderVals(); assert.ok(v.noTree && v.segs[1].cls === 'lcc' && v.segs[0].cls === 'lcd' && v.status === 'Review required');
 v = new SC({ kind: 'icon', status: 'review' }).renderVals(); assert.ok(v.isIcon && v.cls === 'lst g-a' && v.i_review && !v.i_enabled);
-v = new LB({ status: 'setupwip' }).renderVals(); assert.ok(v.isLink && v.href === 'AppSetup.dc.html' && v.cls === 'p lca a-setup' && v.label === 'Continue setup');
-v = new LB({ status: 'notinit' }).renderVals(); assert.ok(v.isBtn && v.cls === 'p lca a-init');
+v = new LB({ status: 'setupwip' }).renderVals(); assert.ok(v.href === 'AppSetup.dc.html' && v.action === 'setup' && v.label === 'Continue setup' && !v.off);
+v = new LB({ status: 'notinit' }).renderVals(); assert.ok(v.href === '' && v.action === 'init');
 // S15 manage page: C17 view (shared bookmarks, owner 2026-11-21), C18 checks list, C19 version info
 const MV = load('manageview.js'); const CL = load('checks.js'); const VI = load('versioninfo.js');
 const mv = new MV({}); v = mv.renderVals(); assert.ok(v.name === 'Management' && v.bmText === '0 of 3 bookmarked' && v.p2.drStyle === '' && v.p0.drStyle === 'display:none');

@@ -9,6 +9,7 @@ Runs after lc_crumb and swaps the hand-drawn header and tabs regions of the page
 headers inside the view components (Manage, Lifecycle, Apps, Bookmarks), which the app screens and the Prototype mount.
 """
 import json, os, re
+from button_kit import mount as button
 from tile_kit import ICON, mount
 
 P = os.path.join(os.path.dirname(__file__), '..', 'project') + '/'
@@ -21,8 +22,6 @@ def svg(inner):
 
 
 APPS = ['management', 'maintenance', 'quality', 'energy', 'safety']  # apps with an icon; every other header shows a letter, or no tile
-COG = svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>')
-REFRESH = svg('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>')
 UP = svg('<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>').replace('16px', '14px')
 BODY = (
     '<div style="display:flex;flex-direction:column;gap:16px;font-family:\'Inter\',\'Helvetica\',\'Arial\',sans-serif">'
@@ -43,9 +42,8 @@ BODY = (
     '<sc-if value="{{ hasSub2 }}" hint-placeholder-val="{{ false }}"><span>{{ sub2 }}</span></sc-if></div></sc-if></div>'
     '<div style="display:flex;gap:8px;flex-wrap:wrap">'
     '<sc-for list="{{ acts }}" as="a" hint-placeholder-count="2">'
-    '<sc-if value="{{ a.btn }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ a.go }}" style="{{ a.style }}">'
-    '<sc-if value="{{ a.cog }}" hint-placeholder-val="{{ false }}">' + COG + '</sc-if><sc-if value="{{ a.refresh }}" hint-placeholder-val="{{ false }}">' + REFRESH + '</sc-if>{{ a.label }}</button></sc-if>'
-    '<sc-if value="{{ a.lc }}" hint-placeholder-val="{{ false }}"><dc-import name="CmpLcButton" action="setup" label="{{ a.label }}" href="{{ a.href }}" on-click="{{ a.lcGo }}" large="true" hint-size="110px,36px"></dc-import></sc-if></sc-for>'
+    '<sc-if value="{{ a.btn }}" hint-placeholder-val="{{ true }}">' + button('{{ a.label }}', '{{ a.kind }}', '{{ a.icon }}', click='{{ a.go }}') + '</sc-if>'
+    '<sc-if value="{{ a.lc }}" hint-placeholder-val="{{ false }}"><dc-import name="CmpLcButton" action="setup" label="{{ a.label }}" href="{{ a.href }}" on-click="{{ a.lcGo }}" hint-size="110px,32px"></dc-import></sc-if></sc-for>'
     '</div></header>'
     '<sc-if value="{{ hasTabs }}" hint-placeholder-val="{{ true }}"><nav role="tablist" style="display:flex;gap:4px;border-bottom:1px solid rgba(204,204,220,.12)">'
     '<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}'
@@ -58,13 +56,9 @@ JS = r"""class Component extends DCLogic {
 constructor(props) { super(props); this.state = { sel: null }; }
 renderVals() {
 const p = this.props.title === undefined ? Object.assign({}, DEMO_JSON, this.props) : this.props; const F = "'Inter','Helvetica','Arial',sans-serif";
-const btn = 'display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:6px;cursor:pointer;font:500 14px/22px ' + F + ';';
-const KIND = { secondary: 'border:1px solid rgba(204,204,220,.2);background:#23262c;color:#e2e4e8',
-  primary: 'border:1px solid #f2f2f2;background:#f2f2f2;color:#111',  // white: section 10.11
-  destructive: 'border:1px solid rgba(255,82,134,.55);background:transparent;color:#ff5286' };
 const ids = [1, 2, 3, 4, 5];
 const acts = ids.filter((i) => p['a' + i]).map((i) => ({ label: p['a' + i], lc: p['k' + i] === 'lifecycle', btn: p['k' + i] !== 'lifecycle', href: p['h' + i] || '',
-  cog: p['x' + i] === 'cog', refresh: p['x' + i] === 'refresh', lcGo: p.onAction ? () => p.onAction(i) : undefined, style: btn + (KIND[p['k' + i]] || KIND.secondary),
+  kind: p['k' + i] || 'secondary', icon: ({ cog: 'cog', refresh: 'sync' })[p['x' + i]] || '', lcGo: p.onAction ? () => p.onAction(i) : undefined,
   go: () => { if (typeof p.onAction === 'function') p.onAction(i); } }));
 const info = [1, 2, 3].filter((i) => p['i' + i + 'l']).map((i, k) => ({ label: p['i' + i + 'l'], value: p['i' + i + 'v'] || '', sep: k > 0 }));
 const cur = (!p.onTab && this.state.sel) || Number(p.tab) || 1;  // a screen that listens decides the tab

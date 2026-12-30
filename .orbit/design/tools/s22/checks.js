@@ -18,7 +18,7 @@ const n = (k) => list.filter((c) => c.st === k).length;
 const text = { ok: (k) => k + ' passed', warn: (k) => k + (k === 1 ? ' warning' : ' warnings'), fail: (k) => k + ' failed', idle: (k) => k + ' not available' };
 const showFail = p.showFail === undefined ? !p.checks : !!p.showFail;
 const sums = ['ok', 'warn', 'fail', 'idle'].filter((k) => n(k) > 0 || (k === 'fail' && showFail)).map((k) => Object.assign({ cls: SUM[k], icls: ICLS[k], label: LABEL[k], text: text[k](n(k)) }, icons(k)));
-return { rows, summary, sums, lastRun: p.lastRun || m.lastRun, runLabel: p.runLabel || 'Run check', runIcon: !p.runLabel, barStyle: p.top ? 'margin-top:' + p.top + 'px' : '',
+return { rows, summary, sums, lastRun: p.lastRun || m.lastRun, runLabel: p.runLabel || 'Run check', runIcon: !p.runLabel, runIc: p.runLabel ? '' : 'sync', barStyle: p.top ? 'margin-top:' + p.top + 'px' : '',
 run: () => { if (p.onRun) p.onRun(); },
 // gap: inside a flex column (a lifecycle step) the summary and the rows keep the column's gap between them
 rootStyle: p.embedded ? (p.gap ? 'display:flex;flex-direction:column;gap:' + p.gap + 'px' : '') : "width:620px;margin:16px;color:#eceef1;font:400 14px/22px 'Inter','Helvetica','Arial',sans-serif" };
