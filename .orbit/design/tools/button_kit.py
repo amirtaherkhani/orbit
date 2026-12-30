@@ -1,8 +1,8 @@
 """The action button (C27 · Button, DES-18): one source for its kinds, sizes and states.
 
 It follows Grafana's <Button> and <LinkButton> (packages/grafana-ui/src/components/Button, v13.4.1): the same sizes, and every
-kind here is a variant and a fill there. Only the colours are Orbit's, and they come from the theme. lc_button.py draws C27 from
-this file and mounts it on every board; lc_header.py, which writes its board from nothing, calls mount() itself.
+kind here is a variant and a fill there. Only the colours are Orbit's, and they come from the theme. lc_button_board.py draws C27
+from this file and lc_button.py mounts it on every board; lc_header.py, which writes its board from nothing, calls mount() itself.
 """
 import html, re
 from lifecycle_kit import ACT
@@ -40,6 +40,8 @@ CSS = ('.obt:focus-visible{' + FOCUS + '}'
        + ''.join(f'.obt.k-{k}:hover:not([disabled]){{' + ';'.join(f'{v}:{c}' for v, c in zip(VARS, KINDS[k][1])) + '}' for k in KINDS)
        + '@media (prefers-reduced-motion:no-preference){.obt{transition:background-color .15s,border-color .15s,color .15s}}')
 
+HELMET = ('<helmet>\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">'
+          f'<style>body{{margin:0}}html,body{{background:#050609}}*{{box-sizing:border-box}}{CSS}</style>\n</helmet>')
 
 def mount(label, kind='secondary', icon='', icon_end='', click='', more='', full=False, **props):
     """The button as a board mounts it. The wrapper only places it; every style is in C27. A value may be one {{ hole }},
