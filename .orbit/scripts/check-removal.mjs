@@ -102,14 +102,15 @@ if (generate) {
   for (const f of generated) {
     const [mode, , id] = entry(base, f);
     setFile(mode, id, f);
-    console.log(`○ ${f}: not compared, needs --generate`);
+    console.log(`○ ${f} not compared, needs --generate`);
   }
 }
 
 const left = run(['diff', '--cached', '--name-status', '--no-renames', base]).split('\n').filter(Boolean);
+// No colon after a file name: setup-go's log matcher would show "x.go: text" as an error on GitHub.
 for (const { id, file } of seams.edits || []) {
   if (changed.has(file) && !left.some((l) => l.endsWith(`\t${file}`))) {
-    console.log(`✔ ${id} ${file}: Orbit's lines are out, the rest is Grafana's`);
+    console.log(`✔ ${id} ${file} equals Grafana's without Orbit's lines`);
     passed++;
   }
 }
