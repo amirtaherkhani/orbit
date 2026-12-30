@@ -42,6 +42,9 @@ jobs:
           echo "BASE=$BASE" >> "$GITHUB_ENV"
       - name: Seam allow-list and Grafana agent files
         run: node .orbit/scripts/check-seams.mjs
+      # OPS-208: the generated wire_gen.go is compared in the backend job, which has Go.
+      - name: Orbit can be removed
+        run: node .orbit/scripts/check-removal.mjs
       - name: Namespace
         run: node .orbit/scripts/check-namespace.mjs
       - name: Import boundaries
@@ -52,6 +55,8 @@ jobs:
         run: node .orbit/scripts/session-start.test.mjs
       - name: Artifact sync test
         run: node .orbit/scripts/artifacts.test.mjs
+      - name: Removal check test
+        run: node .orbit/scripts/check-removal.test.mjs
       - name: Grafana contract test
         run: node .orbit/scripts/check-grafana.test.mjs
       - name: What Orbit relies on in Grafana
@@ -93,7 +98,7 @@ jobs:
           FILES=$(git diff --name-only "$R")
           {
             echo "frontend=$(echo "$FILES" | grep -qE '^public/app/orbit/|^public/app/routes/RoutesWrapper.tsx$' && echo true || echo false)"
-            echo "backend=$(echo "$FILES" | grep -qE '^pkg/orbit/|^pkg/server/bootstrap/wire/sets.go$|^pkg/registry/backgroundsvcs/background_services.go$' && echo true || echo false)"
+            echo "backend=$(echo "$FILES" | grep -qE '^pkg/orbit/|^pkg/server/bootstrap/wire/sets.go$|^pkg/registry/backgroundsvcs/background_services.go$|^pkg/cmd/grafana-cli/commands/commands.go$|/wire_gen.go$|^.orbit/scripts/check-removal.mjs$' && echo true || echo false)"
             # Orbit workflows this change adds or edits (not deleted ones), space-separated, for the workflows job.
             echo "workflows=$(git diff --name-only --diff-filter=d "$R" | grep -E '^\.github/workflows/orbit-[A-Za-z0-9._-]+\.ya?ml$' | tr '\n' ' ')"
           } >> "$GITHUB_OUTPUT"
@@ -134,6 +139,11 @@ jobs:
       - run: if [ -d pkg/orbit ]; then go test ./pkg/orbit/...; fi
       - name: wire_gen.go equals the generator output
         run: make gen-go && git diff --exit-code pkg/server/bootstrap/wire/wire_gen.go pkg/server/wire_gen.go
+      - name: Orbit can be removed, generated files included
+        run: |
+          BASE=$(node -p "require('./.orbit/seams.json').base")
+          git fetch --quiet --depth 1 https://github.com/grafana/grafana.git "refs/tags/$BASE:refs/tags/$BASE"
+          node .orbit/scripts/check-removal.mjs --generate
 
   # RK24: every Orbit migration runs on MySQL and PostgreSQL too (the backend job covers SQLite). Same
   # credentials as Grafana's devenv blocks mysql_tests and postgres_tests; Grafana's test store creates a database per test.

@@ -49,6 +49,7 @@ The same checks as the `guards` job in `orbit-ci.yml`. Bring in the newest `orbi
 ```bash
 git fetch origin orbit && git merge origin/orbit
 node .orbit/scripts/check-seams.mjs
+node .orbit/scripts/check-removal.mjs
 node .orbit/scripts/check-boundaries.mjs
 node .orbit/scripts/check-namespace.mjs
 node .orbit/scripts/check-grafana.mjs
