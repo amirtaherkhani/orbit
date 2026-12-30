@@ -169,6 +169,21 @@ async function click(el, dom) {
   return target;
 }
 
+// A key press on the control that has the focus, as in a browser. Returns true when a board stopped it: otherwise the key
+// reaches the window, where Grafana's own shortcuts listen.
+async function press(dom, key) {
+  const w = dom.window;
+  let reached = false;
+  const seen = () => { reached = true; };
+  w.addEventListener('keydown', seen);
+  const el = w.document.activeElement || w.document.body;
+  el.dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  w.removeEventListener('keydown', seen);
+  el.dispatchEvent(new w.KeyboardEvent('keyup', { key, bubbles: true, cancelable: true }));
+  await wait(150);
+  return !reached;
+}
+
 async function sweep() {
   const start = Date.now();
   const d0 = await boot();
@@ -195,7 +210,10 @@ async function sweep() {
   reportErrors();
 }
 
-// A flow file: { "paths": [ { "name": "...", "do": [ "Button name", { "css": "selector" }, { "css": "selector", "type": "text" }, { "wait": 1000 }, { "expect": "start" | "changed" } ] } ] }
+// A flow file: { "paths": [ { "name": "...", "do": [ "Button name", { "css": "selector" }, { "css": "selector", "type": "text" }, { "wait": 1000 }, { "expect": "start" | "changed" },
+//   { "key": "Escape", "stops": true }, { "focus": "selector" }, { "see": "selector" }, { "gone": "selector" } ] } ] }
+// "key" goes to the focused control; "stops" (optional) says whether a board must stop it. "focus", "see" and "gone" only check.
+// In a path that uses "key" or "focus", a click also moves the focus, as in a browser.
 async function flow() {
   let spec;
   try {
@@ -211,6 +229,7 @@ async function flow() {
     const doc = dom.window.document;
     const startScreen = snapshot(doc);
     let problem = null;
+    const keys = path.do.some((s) => s.key || s.focus);
     for (const [i, step] of path.do.entries()) {
       if (step && step.wait) await wait(step.wait);
       else if (step && step.expect) {
@@ -218,8 +237,16 @@ async function flow() {
         if (step.expect === 'start' && now !== startScreen) problem = `step ${i + 1}: expected the first screen, got another one`;
         else if (step.expect === 'changed' && now === startScreen) problem = `step ${i + 1}: expected the screen to change, it did not`;
         else if (!['start', 'changed'].includes(step.expect)) problem = `step ${i + 1}: unknown expect "${step.expect}"`;
+      } else if (step && step.key) {
+        const stopped = await press(dom, step.key);
+        if (step.stops !== undefined && stopped !== step.stops) problem = `step ${i + 1}: ${step.key} was ${stopped ? '' : 'not '}stopped by the board`;
+      } else if (step && step.focus) {
+        if (!doc.activeElement?.matches(step.focus)) problem = `step ${i + 1}: expected the focus on ${step.focus}, it is on "${label(doc.activeElement || doc.body).slice(0, 60)}"`;
+      } else if (step && (step.see || step.gone)) {
+        if (!doc.querySelector(step.see || step.gone) === !!step.see) problem = `step ${i + 1}: ${step.see || step.gone} is ${step.see ? 'missing' : 'still there'}`;
       } else {
         const el = find(doc, step);
+        if (el && keys) el.focus();
         if (el) await (step.type === undefined ? click(el, dom) : type(el, dom, step.type));
         else problem = `step ${i + 1}: cannot find ${JSON.stringify(step)}`;
       }
