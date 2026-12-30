@@ -714,7 +714,7 @@
           "css": "button[aria-pressed]"
         },
         {
-          "css": ".acw .ga-w"
+          "css": ".acw .obt.k-primary"
         },
         {
           "css": "button[aria-label=\"Home\"][title=\"Home\"]"
@@ -752,7 +752,7 @@
           "css": ".acw [aria-label=\"Share\"]"
         },
         {
-          "css": ".acw .ga-pr"
+          "css": ".acw .obt.k-primary"
         },
         {
           "css": ".acw [aria-label=\"Conversation menu\"]"
