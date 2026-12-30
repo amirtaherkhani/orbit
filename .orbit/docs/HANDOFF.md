@@ -22,7 +22,6 @@ A fork of Grafana OSS (`github.com/amirtaherkhani/orbit`, public) for a producti
 - Tasks and their order: the [Orbit board](https://github.com/users/amirtaherkhani/projects/5). Nothing starts without the owner's yes (`.claude/rules/orbit-tasks.md`).
 - Versions: a proposal in ARCHITECTURE.md section 16, waiting for OD4 (#129).
 - Open decisions: ARCHITECTURE.md section 20, every entry marked **Open**. Unverified items: section 15.
-- Not written yet: the deletable check (ARCHITECTURE.md 13.3).
 
 How to work with the owner: `.claude/rules/orbit-reporting.md`, `orbit-git.md` and `orbit-tasks.md`.
 
@@ -38,5 +37,5 @@ Both sit in the `Orbit` folder on the claude.ai Artifacts page. How they are cha
 ## Known gaps
 
 - Some board tags say "Verified in v13.3.0": correct for what was read then; `check-grafana.mjs` checks at each update what Orbit relies on.
-- `orbit-ci.yml` has no deletable check yet, and GitHub's own actions are pinned to major versions, not commit SHAs.
+- GitHub's own actions in Orbit's workflows are pinned to major versions, not commit SHAs.
 - Design tools need Python 3.13 with `playwright` and `Pillow` (`.orbit/docs/README.md`, Tools); they run through `sh .orbit/design/tools/py`, never with an activated environment.

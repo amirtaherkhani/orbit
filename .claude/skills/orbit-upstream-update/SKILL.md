@@ -56,6 +56,7 @@ node .orbit/scripts/check-boundaries.mjs
 node .orbit/scripts/check-grafana.mjs        # what Orbit relies on is still there: no ✘
 git diff --quiet HEAD^1 HEAD -- $(tr '\0' ' ' < /tmp/orbit-ours.list) && echo "our files unchanged"   # except seams.json base and launch.json version
 make gen-go && git diff --exit-code pkg/server/bootstrap/wire/wire_gen.go pkg/server/wire_gen.go
+node .orbit/scripts/check-removal.mjs --generate   # without Orbit, everything equals the new tag
 pnpm run typecheck && pnpm run lint && pnpm exec jest --no-watch public/app/orbit     # the package manager of the new tag
 go test ./pkg/orbit/...
 ```
