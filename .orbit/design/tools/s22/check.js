@@ -42,6 +42,13 @@ assert.ok(esc(t)); assert.ok(!t.v().menuOpen, 'the second Esc closes the menu');
 assert.ok(!esc(t), 'with nothing open Esc is not stopped');
 t = page(); t.v().toggleMenu(); t.v().toggleApps(); flush(); press('Escape', t.v().sheetKey); assert.ok(t.v().menuOpen && !t.v().appsOpen, 'the same order from the dock');
 t = page(); t.v().toggleMenu(); t.v().toggleApps(); wired(t).renderVals().apps[1].pick(); flush(); assert.ok(t.v().menuOpen && !t.v().appsOpen && t.v().app === 'management'); assert.ok(focused.includes('ms-rsw'), 'picking an app keeps the focus in the menu');
+// a layer is drawn a little after it opens: the focus waits for its element, gives up in the end, and never enters a layer that closed meanwhile
+{ const byId = document.getElementById; let tries = 0; const late = (n) => { tries = 0; document.getElementById = (id) => { if (/^(ms-t0|bk-q)$/.test(id)) tries++; return /^(ms-t0|ms-rsw|bk-q)$/.test(id) && tries <= n ? null : byId(id); }; };
+  late(5); t = page(); t.v().toggleMenu(); flush(); assert.equal(focused.pop(), 'ms-t0', 'focus enters a menu that is drawn late');
+  late(5); t = page(); t.v().toggleAdd(); flush(); assert.equal(focused.pop(), 'bk-q', 'focus enters a popover that is drawn late');
+  late(Infinity); t = page(); t.v().toggleMenu(); flush(); assert.equal(focused.length, 0, 'it stops looking when nothing is drawn');
+  late(1); t = page(); t.v().toggleMenu(); timers.shift()(); t.c.setState({ menu: false }); flush(); assert.equal(focused.length, 0, 'a menu closed meanwhile gets no focus');
+  document.getElementById = byId; }
 t = page(); t.v().toggleSwitcher(); flush(); assert.ok(esc(t)); assert.equal(t.v().dockOverlay, 'none'); assert.equal(focused.pop(), 'dock-app');
 { const own = new Sheet({ appsOpen: true }); assert.ok(press('Escape', own.renderVals().sheetKey)); assert.ok(!own.renderVals().open, 'C06 on its own board closes its list'); assert.ok(!press('Escape', own.renderVals().sheetKey), 'and leaves the next Esc alone'); }
 
