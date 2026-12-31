@@ -7,14 +7,19 @@ super(props);
 this.state = { viewer: false, menu: false, apps: false, opened: null, app: 'monitoring', loading: false, bm: this.mockBookmarks(), hidden: this.mockHidden(), appOff: {}, live: {}, adding: false, fresh: null };
 Object.assign(this.state, { view: 'home', viewApp: 'management', lcMode: 'review', switcher: false });
 }
-componentWillUnmount() { clearTimeout(this.loadTimer); clearTimeout(this.freshTimer); }
+componentWillUnmount() { clearTimeout(this.focusTimer); clearTimeout(this.loadTimer); clearTimeout(this.freshTimer); }
 /*MOCK*/
 // Focus goes back to the Menu button after the menu closes (N8); skipped when there is no document (Node check)
-focusEl(id, alt) {
+// A layer that just opened is drawn a little later, so this tries again until its element exists, 20 times at most (about 0.4 s).
+// 'layer' is the state that must still be open; a newer call replaces the one that waits.
+focusEl(id, alt, layer) {
 if (typeof document === 'undefined') return;
-setTimeout(() => { const el = document.getElementById(id) || (alt && document.getElementById(alt)); if (el) el.focus(); }, 0);
+clearTimeout(this.focusTimer); let left = 20;
+const move = () => { const el = (!layer || this.state[layer]) && (document.getElementById(id) || (alt && document.getElementById(alt)));
+if (el) el.focus(); else if (--left) this.focusTimer = setTimeout(move, 20); };
+this.focusTimer = setTimeout(move, 0);
 }
-openMenu() { this.setState({ menu: true, apps: false, adding: false, switcher: false, sib: false }); this.focusEl('ms-t0', 'ms-rsw'); }
+openMenu() { this.setState({ menu: true, apps: false, adding: false, switcher: false, sib: false }); this.focusEl('ms-t0', 'ms-rsw', 'menu'); }
 closeMenu() { this.setState({ menu: false, apps: false }); this.focusEl('s22-menu'); }
 openPage(app, page, sub) { this.setState({ menu: false, apps: false, switcher: false, sib: false, opened: { app, page, sub }, view: 'page' }); this.focusEl('s22-menu'); }
 toggleApps() { const { menu, apps } = this.state; this.setState({ menu: true, apps: menu ? !apps : true, adding: false, sib: false }); }
@@ -23,7 +28,7 @@ toggleApps() { const { menu, apps } = this.state; this.setState({ menu: true, ap
 toggleAppOff(k) { this.setState({ appOff: Object.assign({}, this.state.appOff, { [k]: !this.state.appOff[k] }) }); }
 toggleHidden(k) { this.setState({ hidden: Object.assign({}, this.state.hidden, { [k]: !this.state.hidden[k] }) }); }
 // opening it puts the focus in its search field
-toggleAdd() { const on = !this.state.adding; this.setState({ adding: on, menu: false, apps: false, switcher: false, sib: false }); if (on) this.focusEl('bk-q'); }
+toggleAdd() { const on = !this.state.adding; this.setState({ adding: on, menu: false, apps: false, switcher: false, sib: false }); if (on) this.focusEl('bk-q', null, 'adding'); }
 // the dock's app button opens C05 AppSwitcher (S06), whose Apps row opens the Apps page
 toggleSwitcher() { this.setState({ switcher: !this.state.switcher, menu: false, apps: false, adding: false, sib: false }); }
 // one view at a time; opening a view closes every overlay. A lifecycle view opens on the step the app's status needs.
