@@ -19,7 +19,7 @@ b=s.index('<div class="bcr"'); e=s.index('</div>',s.index('</sc-if>',s.index('{{
 s=s[:e]+hole('viewCrumb','false')+('<nav class="cb" aria-label="Breadcrumb"><button type="button" class="ap">Monitoring</button><button type="button">{{ viewCrumb }}</button>'
        +hole('hasViewSub','false')+'<button type="button" aria-current="page">{{ viewSub }}</button></sc-if></nav></sc-if>')+s[e:]
 m3=d3.index('<main class="mn"'); e3=d3.index('>',m3)+1; dash=d3[e3:d3.index('</main>',m3)]  # S03's main has no breadcrumb of its own
-assert dash.count('<section')>=2,'S03 dashboard sample'
+assert 'name="SampleDashboard"' in dash or dash.count('<section')>=2,'S03 dashboard sample'  # drawn, or already the mount of M02 (lc_sample)
 VIEWS=(hole('vDash','false')+dash+'</sc-if>'
        +hole('vApps','false')+mount('CmpAppsView','live="{{ live }}" on-open="{{ openHome }}" on-manage="{{ manage }}" on-step="{{ step }}"',1100)+'</sc-if>'
        +hole('vManage','false')+mount('CmpAppManage','live="{{ live }}" app="{{ viewApp }}" bm="{{ bm }}" on-toggle="{{ toggleBm }}" off="{{ appOff }}" on-show="{{ toggleAppOff }}"',1000)+'</sc-if>'

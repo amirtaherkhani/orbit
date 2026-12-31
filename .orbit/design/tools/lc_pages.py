@@ -24,11 +24,11 @@ ROWS={
 def page_of(i):  # a board added later goes to the page of its kind
     k,n=i[0],int(i[1:])
     if k=='R': return 'overview' if n<=3 else 'foundations' if n<=5 else 'components'
-    return {'C':'components','P':'patterns'}.get(k,'prototype' if i=='S23' else 'screens')
+    return {'C':'components','P':'patterns','M':'patterns'}.get(k,'prototype' if i=='S23' else 'screens')
 cj=json.load(open(P+'canvas.json')); B=cj['boards']
 ids={}
 for f,v in B.items():
-    m=re.match(r'([RCSP]\d\d) ',v.get('title','')); assert m,('lc_pages: board without an ID',f); ids[m.group(1)]=f
+    m=re.match(r'([RCSPM]\d\d) ',v.get('title','')); assert m,('lc_pages: board without an ID',f); ids[m.group(1)]=f
 listed=[i for rows in ROWS.values() for _,r in rows for i in r]
 assert len(listed)==len(set(listed)) and not set(listed)-set(ids),('lc_pages: ROWS names a board twice or one that does not exist')
 if not cj.get('pages'):
