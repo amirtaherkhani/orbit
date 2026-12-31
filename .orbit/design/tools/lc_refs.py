@@ -23,6 +23,7 @@ def swap_card(d,title,new):
     d.s=d.s[:i]+new+d.s[e:]
 # ---------------- R02 ----------------
 d=Doc('RefNew.dc.html')
+d.rep('<li>Esc, click outside and arrow keys are specified, not wired on the board</li>','<li>Click outside and arrow keys are specified, not wired on the board</li>')
 B=lambda t:f'<td><b style="font-weight:500;color:#eceef1">{t}</b></td>'
 def swap_row(d,title,cells):
     i=d.s.index('<tr>'+B(title)); j=d.s.index('</tr>',i)+5

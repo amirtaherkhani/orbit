@@ -28,7 +28,8 @@ const total = (x) => (x.groups ? x.groups.reduce((n, g) => n + cnt(g), 0) : cnt(
 const src = pg && pg.groups ? pg.groups[group] : pg;  // tiles come from the open group tab (S10), or from the page itself
 const vars = '--ac:' + cur.ac + ';--bg:' + cur.bg;
 const flip = (k) => { if (p.onToggle) p.onToggle(k); else this.setState({ bm: Object.assign({}, bm, { [k]: !bm[k] }) }); };
-const pickApp = (id) => { if (p.onPickApp) p.onPickApp(id); else this.setState({ app: id, apps: false }); };
+const pickApp = (id) => { if (p.onPickApp) p.onPickApp(id); else this.setState({ app: id, apps: false }); this.focusEl('ms-rsw'); };
+const toggleApps = () => { if (p.onToggleApps) p.onToggleApps(); else this.setState({ apps: !appsOpen }); };
 const open = (sub) => { if (pg && p.onOpen) p.onOpen(app, pg.n, sub); };
 const pages = shown.map((x, i) => icon({ label: x.n, count: total(x), hasSubs: !!x.groups || x.subs === null || x.subs.length > 0, vars,
 cur: i === page ? 'true' : 'false', cls: i === page ? 'rn on acx' : 'rn', pick: () => this.setState({ page: i, group: 0, focus: 0 }) }, x.ic));
@@ -51,8 +52,10 @@ sel: i === group ? 'true' : 'false', pick: () => this.setState({ group: i, focus
 return {
 pos: p.anchored ? '' : 'position:relative;left:auto;bottom:auto;transform:none;margin:16px',
 hasGroups: groups.length > 0, groups, selCount: appList.length, noticePage: isPage, apps: appList, pages, tiles, loading, ready: !loading,
-open: appsOpen, openStr: appsOpen ? 'true' : 'false', toggle: () => { if (p.onToggleApps) p.onToggleApps(); else this.setState({ apps: !appsOpen }); },
-sheetKey: (e) => { if (keyOf(e) === 'Escape' && p.onClose) { stop(e); p.onClose(); } },
+open: appsOpen, openStr: appsOpen ? 'true' : 'false', toggle: toggleApps,
+// Esc closes only the top layer (DES-26): the app list first, then the menu. It stops the key only when it closed something.
+sheetKey: (e) => { if (keyOf(e) !== 'Escape' || !(appsOpen || p.onClose)) return; stop(e); if (e.stopPropagation) e.stopPropagation();
+if (appsOpen) { toggleApps(); this.focusEl('ms-rsw'); } else p.onClose(); },
 // arrows only move the highlight and the focus; opening is a click or Enter on the tile (N9)
 gridKey: (e) => { const n = tiles.length; const k = keyOf(e); if (!n) return; let f = focus;
 if (k === 'ArrowRight' || k === 'ArrowDown') f = Math.min(n - 1, focus + 1);

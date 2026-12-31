@@ -44,12 +44,14 @@ cs.forEach((c) => items.push(c)); });
 const inApp = IT.filter((x) => app === 'all' || x.app === app); const cnt = (f) => inApp.filter(f).length;
 const segs = [['all', 'All', cnt(() => true)], ['bm', 'Bookmarked', cnt((x) => on(x.key))], ['av', 'Available', cnt((x) => !on(x.key))]].map(([id, l, n]) => ({
 label: l + ' ' + n, cls: seg === id ? 'sgb on' : 'sgb', sel: seg === id ? 'true' : 'false', pick: () => this.setState({ seg: id }) }));
+const appFocus = () => { if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('dp-app'); if (el) el.focus(); }, 0); };
 const appOpts = [['all', 'All apps', null]].concat(Object.keys(A).map((k) => [k, A[k].name, A[k].ac])).map(([k, n, c]) => { const dis = k !== 'all' && A[k].enabled === false; const isSel = app === k;
 const np = k === 'all' ? IT.filter((x) => !x.parent).length : IT.filter((x) => x.app === k && !x.parent).length;
 return { name: n, count: dis ? 'Not enabled' : np + (np === 1 ? ' page' : ' pages'), dot: c ? 'background:' + c : 'background:transparent;box-shadow:inset 0 0 0 1px #8d939c', isSel,
-sel: isSel ? 'true' : 'false', dis: dis ? 'true' : 'false', cls: (isSel ? 'sel' : '') + (dis ? ' dis' : ''), pick: () => { if (!dis) this.setState({ app: k, appOpen: false }); } }; });
+sel: isSel ? 'true' : 'false', dis: dis ? 'true' : 'false', cls: (isSel ? 'sel' : '') + (dis ? ' dis' : ''), pick: () => { if (dis) return; this.setState({ app: k, appOpen: false }); appFocus(); } }; });
 return { items, cards, noCards: cards.length === 0, noCardsMsg: needle ? 'No page matches this search and filter.' : seg === 'bm' ? 'Nothing in this app is bookmarked yet. Switch to All or Available.' : 'Every page and sub page of this app is bookmarked.',
 q, note, onQ: (e) => this.setState({ q: e && e.target ? e.target.value : '' }), segs, appOpts, appOpen, appOpenStr: appOpen ? 'true' : 'false', toggleApp: () => this.setState({ appOpen: !appOpen }),
+appKey: (e) => { if (e && e.key === 'Escape' && appOpen) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.setState({ appOpen: false }); appFocus(); } },
 appIsAll: app === 'all', appNotAll: app !== 'all', appLabel: app === 'all' ? 'All apps' : A[app].name, appDot: app === 'all' ? '' : 'background:' + A[app].ac,
 bm, hidden, sel, tab, showName, toggleBm, toggleDock, toggleName, setTab,
 rootStyle: 'display:flex;flex-direction:column;gap:12px;min-width:0' + (p.embedded ? '' : ';padding:24px;color:#eceef1;font:400 14px/22px \'Inter\',\'Helvetica\',\'Arial\',sans-serif') };

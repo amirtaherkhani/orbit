@@ -185,7 +185,7 @@ const CLS = { done: 'sp done', cur: 'sp cur', lock: 'sp lock' }; const PILL = { 
 const step = (st, txt, tone) => ({ cls: CLS[st], done: st === 'done', num: st !== 'done', lock: st === 'lock', pill: PILL[tone || st], txt });
 const focus = (k) => { if (typeof document !== 'undefined') { const el = document.getElementById(k === 'ds' ? 'su-ds' : 'lc-' + k); if (el && el.focus) el.focus(); } };
 const pick = (k, name, dflt, opts, hint) => ({ name, val: val[k] || dflt || hint, isOpen: s.open === k, exp: s.open === k ? 'true' : 'false', valStyle: val[k] || dflt ? '' : 'color:#8d939c',
-toggle: () => this.setState({ open: s.open === k ? '' : k }), key: (e) => { if (e && e.key === 'Escape' && s.open === k) { this.setState({ open: '' }); focus(k); } },
+toggle: () => this.setState({ open: s.open === k ? '' : k }), key: (e) => { if (e && e.key === 'Escape' && s.open === k) { if (e.stopPropagation) e.stopPropagation(); this.setState({ open: '' }); focus(k); } },
 opts: opts.map((o) => { const on = (val[k] || dflt) === o; return { label: o, sel: on ? 'true' : 'false',
 style: 'display:block;width:100%;padding:6px 10px;border:0;border-radius:4px;text-align:left;white-space:nowrap;color:#eceef1;font:400 14px/20px Inter,Helvetica,Arial,sans-serif;background:' + (on ? '#262a31' : 'transparent'),
 pick: () => { this.setState({ val: Object.assign({}, val, { [k]: o }), open: '', saved: false, conn: k === 'ds' ? '' : s.conn }); focus(k); } }; }) });

@@ -122,7 +122,7 @@ def div_end(t,i):
 i=s.index('<div class="sh3"'); j=div_end(s,i); sheet=s[i:j]
 FONT="color:#eceef1;font:400 14px/22px 'Inter','Helvetica','Arial',sans-serif"
 a='<div class="sh3" role="dialog" aria-label="Menu" onKeyDown="{{ sheetKey }}">'; assert sheet.startswith(a)
-sheet=f'<div class="sh3" role="dialog" aria-label="Menu" onKeyDown="{{{{ sheetKey }}}}" style="{FONT};{{{{ pos }}}}">'+sheet[len(a):]
+sheet=f'<div class="sh3" role="dialog" aria-label="Menu" tabindex="-1" onKeyDown="{{{{ sheetKey }}}}" style="{FONT};outline:0;{{{{ pos }}}}">'+sheet[len(a):]
 sheet=sheet.replace('id="s22-rsw"','id="ms-rsw"')
 # group tabs (S10 Administration: General / Plugins and data / Access) between the header and the tiles; arrows move between tabs
 TABS=('<sc-if value="{{ hasGroups }}" hint-placeholder-val="{{ false }}"><div class="mzs" role="tablist" aria-label="{{ pageName }} groups" onKeyDown="{{ tabKey }}">'
@@ -150,7 +150,7 @@ r=open(P+'RefScope.dc.html').read()
 if 'S22 · MenuSheet' not in r:
     b=r.index('</tr>',r.index('S20 · DockBookmarkAdd'))+5
     row=('<tr><td>S22 · MenuSheet: menu flow</td><td><span class="rtg tc">Custom</span></td><td>The menu as one flow with one shared state: Home, Menu, Apps, Page. Every state is reached by a real click, for example Energy in the app list shows an app with no pages yet. '
-         'Esc and a click outside close the menu, opening a page closes it, and focus returns to the Menu button. A tile click opens the page; the arrow keys only move focus. Monitoring has no loading state and uses the same bookmarks as the other apps. '
+         'Esc closes only the top layer: the app list first, then the menu. A click outside or opening a page closes the menu. Focus returns to what opened the layer. A tile click opens the page; the arrow keys only move focus. Monitoring has no loading state and uses the same bookmarks as the other apps. '
          'S02, S07 and S19 stay as static references</td><td><span style="color:#8d939c">None</span></td></tr>')
     open(P+'RefScope.dc.html','w').write(r[:b]+row+r[b:])
 

@@ -100,10 +100,10 @@ const icon = p.icon || 'monitoring'; const ac = p.ac || '#eceef1';
 const chipStyle = base + 'flex:none;margin-left:0;padding:0 22px 0 14px;border-radius:6px 0 0 6px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);background:' + (p.bg || '#2a2e35') + ';color:' + ac;
 return { crumbs, folded, hidden, moreOpen, moreExp: moreOpen ? 'true' : 'false', lab: 'overflow:hidden;text-overflow:ellipsis;min-width:0',
   moreStyle: mid.replace('min-width:64px;', ''), moreToggle: () => { setMore(!moreOpen); if (!moreOpen) focusOn('.c22-hid'); },
-  moreKey: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); setMore(false); focusOn('.c22-more'); } },
+  moreKey: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); setMore(false); focusOn('.c22-more'); } },
   appLabel: p.app || 'Monitoring', goApp: go(0), chipBtn: can(0), chipPlain: !can(0), chipPlainStyle: chipStyle.replace('cursor:pointer', 'cursor:default'),
   open: open && sibs.length > 0, expanded: open ? 'true' : 'false', sibItems, toggle: () => setOpen(!open),
-  menuKey: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); setOpen(false); caretFocus(); } },
+  menuKey: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); setOpen(false); caretFocus(); } },
   chipStyle,
   isMon: icon === 'monitoring', isAdmin: icon === 'administration', isLetter: icon === 'letter', tileAc: ac };
 }
