@@ -488,7 +488,7 @@
     },
     "RefComponents.dc.html": {
       "expand": "fill",
-      "h": 7680,
+      "h": 7700,
       "page": "components",
       "title": "R12 · Component catalog",
       "w": 1440,
@@ -533,7 +533,7 @@
     },
     "RefOverlays.dc.html": {
       "expand": "fill",
-      "h": 3410,
+      "h": 3700,
       "page": "components",
       "title": "R09 · Overlays: MenuSheet, AppSwitcher, UserMenu, AddMenu",
       "w": 1440,
@@ -639,7 +639,7 @@
       "page": "components"
     },
     "RefComponents2.dc.html": {
-      "h": 7580,
+      "h": 7730,
       "title": "R13 · Component catalog: parts, views, state, templates",
       "w": 1440,
       "x": 12160,

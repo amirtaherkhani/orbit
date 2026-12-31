@@ -239,12 +239,13 @@ if (flat || (pageShown && !!exp[g])) subs.forEach(({ n: l, ic, d }) => { const k
 const pips = []; for (let i = 0; i < CAP; i++) pips.push({ cls: i < count ? (last && i === count - 1 ? 'pnw' : 'on') : '' });
 const tab = (t) => ({ cls: filter === t ? 'sel' : '', sel: filter === t ? 'true' : 'false', pick: () => this.setState({ filter: t }) });
 const vars = '--mac:' + app.ac + ';--mbg:' + app.ac + '1a;--mbd:' + app.ac + '47;--mhv:' + app.ac + '38';
-const close = () => { if (p.onClose) p.onClose(); };
+// focus goes back to the dock's '+' slot, however the popover closes
+const close = () => { if (!p.onClose) return; p.onClose(); if (typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('dock-add'); if (el) el.focus(); }, 0); };
 return {
 // one hole for the whole style: an attribute that starts and ends with a hole is read as a single path by the canvas
-popStyle: vars + (p.anchored ? '' : ';position:relative;left:auto;right:auto;bottom:auto;transform:none;margin:16px'),
+popStyle: vars + (p.anchored ? '' : ';position:relative;left:auto;right:auto;bottom:auto;transform:none;margin:16px') + ';outline:0',
 appName: app.name, tic: this.tileIcon(app.icon), tac: app.ac, tbg: app.bg,
-close, key: (e) => { if (e && e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); close(); } },
+close, key: (e) => { if (e && e.key === 'Escape' && p.onClose) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); close(); } },
 rows, total, noneLeft: !qq && filter === 'bm' && count === 0, noMatch: !!qq && rows.length === 0, q: q || '', hasQ: !!q,
 onQ: (e) => this.setState({ q: e && e.target ? e.target.value : '' }), clearQ: () => this.setState({ q: '' }),
 tabAll: tab('all'), tabBm: tab('bm'), full, cap: CAP, count, pips
