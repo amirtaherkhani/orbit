@@ -21,7 +21,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 
 | Kind | IDs | Where |
 | --- | --- | --- |
-| Design boards | `R01`-`R14` reference, `C01`-`C32` components (`C24`, `C30`, `C31` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates, `M02` mock content (`M01` reserved) | design canvas, section 21 |
+| Design boards | `R01`-`R14` reference, `C01`-`C32` components (`C24`, `C31` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates, `M02` mock content (`M01` reserved) | design canvas, section 21 |
 | Seams | `SM01`-`SM16` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
 | Open decisions | `OD1`-`OD40` (some withdrawn) | section 20 |
@@ -478,7 +478,7 @@ public/app/orbit/
   scripts/                  agent-guard.mjs (Claude Code hook) and its test, session-start.mjs,
                             check-seams.mjs, check-boundaries.mjs, check-namespace.mjs, check-removal.mjs, check-title.mjs
   docs/                     ARCHITECTURE.md (this file), README.md, HANDOFF.md, MIGRATIONS.md, FEATURES.md, TASKS.md, GITHUB-SETUP.md, updates/
-  design/                   project/ (80 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
+  design/                   project/ (81 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
   map/                      architecture map builder and page
   published/                exact copies of the live claude.ai artifacts; artifacts.json indexes them
 .claude/rules/orbit-*.md     rules every agent session loads; .claude/skills/orbit-*/ procedures; .claude/settings.json hooks
@@ -1469,6 +1469,7 @@ Revision 4 (2026-11-04):
 137. 2026-12-30: the deletable check of section 13.3 is a script, `.orbit/scripts/check-removal.mjs` (OPS-208, #208, PR #209). It removes Orbit from a copy and compares the result with Grafana's tag; the backend CI job runs it with `--generate`, which also regenerates `wire_gen.go`. Changed: the script list in section 8 and the table in section 13.3.
 138. 2026-12-30: one press of Esc closes only the top layer (DES-26, #47). R09 now has the rule; until then it listed Escape, focus and one overlay at a time as still to define. On S22 and S23, Esc closed the menu together with its open app list; now the list closes first. Focus goes back to what opened the layer: the app button in the menu, and the app button and the "+" slot in the dock. Focus also moves into the menu and the "Add bookmark" popover when they open; the click test found that it stayed on the button. The "Filter by app" list on C08 closes with Esc. A layer that Esc closes stops the key, so Grafana's own Esc does not run too. The contracts of `useOverlay` and OverlaySurface say the same: a list or menu inside an overlay has no id of its own. The click test can press keys and check the focus. The owner approved the boards on 2026-12-31. The live canvas (version 1798695183-1430) is recorded in `artifacts.json`; the map does not change. Changed: section 10.9 and `README.md`.
 139. 2026-12-31: the sample dashboard is one shared board, M02 (DES-25, #46). Before, S03 drew it, and the Prototype and the seven boards made from it carried the same copy. S03 and the small-screen board S31 look as before. On the other boards the six stat boxes are 130px high instead of 112px (152px on S25), because a fixed height squeezed the number under a title of two lines; S03 already had the taller boxes. P04 had four empty panel boxes; it now shows the first two rows of the sample. M02 is mock content, not a component (section 9.3), so it has a letter of its own and no contract in `components.json`. `M01` is reserved for the Home sample (#45). The canvas has 80 boards. The owner approved the boards on 2027-01-01, with the taller stat boxes. The live canvas (version 1798809153-b1f6) and map (version 1798827205-ecf0, with the new board count) are recorded in `artifacts.json`. Changed: the ID table and sections 8, 9.3 and 21.
+140. 2027-01-01: the frame of a document board is one shared component, C30 DocPage (DES-28, #49). Before, the 22 document boards (R01-R14, P01-P07 and S13) each had their own copy of the surface and the text styles and typed their own title. C30 draws the head: the ID, the tag "Reference page" on the R boards and S13, and the title. The ID and the title are the board's name on the canvas, so 12 boards show a new title. A component on the canvas cannot hold other content (as with C21), so the surface and the text styles are rules that the builder writes into each board from one list, `tools/docpage_kit.py`. P03-P07, where the text stands under a drawn screen, use the variant `notes`. S13 had drifted: its intro was narrower and its section titles were small and grey; it now looks like the others. C30 is for the design boards only; the top of a page in the product is C23 PageHeader. The canvas has 81 boards. Changed: the ID table, section 8 and `README.md`.
 
 ## 18. Security and performance
 

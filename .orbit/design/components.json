@@ -70,6 +70,7 @@
   "IconTile",
   "Button",
   "Tag",
+  "DocPage",
   "AppsView",
   "AppCard",
   "AppStatus",
@@ -1060,6 +1061,37 @@
     "What each kind means is on C32; the board and every tag come from one list (tools/tag_kit.py)"
    ],
    "board": "CmpTag.dc.html"
+  },
+  {
+   "name": "DocPage",
+   "group": "Shared parts",
+   "status": "Specified",
+   "summary": "The frame of a document board (C30): its ID, title and tag, the surface and the text styles. Mounted, never drawn again.",
+   "code": "None: only on the design boards. In the product, the top of a page is <code>PageHeader</code> (C23)",
+   "spec": "R03, C30",
+   "screens": "R01-R14, P01-P07 and S13; no product screen",
+   "replaces": "Nothing (Grafana has no such frame)",
+   "parts": [
+    "Head: the ID in Roboto Mono 12/18, one tag, the title 28/32 (page) or 16/22 500 (notes)",
+    "Surface: padding 48 56 56 (notes: 40 above), background #050609",
+    "Text: intro, section, part, paragraph, small label and code, as rules from tools/docpage_kit.py"
+   ],
+   "props": [
+    "board: the ID, for example 'R04'; title: the board's name. Both come from canvas.json",
+    "tag: one kind of Tag (C32), or none",
+    "variant: 'page' | 'notes' (default page)"
+   ],
+   "states": [
+    "Page: a whole document board",
+    "Notes: the text under a drawn screen (P03-P07)"
+   ],
+   "events": [
+    "None: it is a heading. Links and buttons in the text belong to the board"
+   ],
+   "uses": [
+    "Tag"
+   ],
+   "board": "CmpDocPage.dc.html"
   },
   {
    "name": "AppCard",

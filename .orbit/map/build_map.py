@@ -675,7 +675,7 @@ BODY = f"""
 </section>
 
 <section id="status"><h2>Where things stand</h2>
-<p>The design canvas has 80 boards. The architecture is read against Grafana v13.4.1, but no design board is built in the app yet: the running app shows an empty Orbit frame, so UI choices are judged on the canvas. Open decisions wait for the version that needs them.</p>
+<p>The design canvas has 81 boards. The architecture is read against Grafana v13.4.1, but no design board is built in the app yet: the running app shows an empty Orbit frame, so UI choices are judged on the canvas. Open decisions wait for the version that needs them.</p>
 <p>Orbit has its own look, but keeps Grafana's UX, base behaviour and components, and Grafana's backend and API standards. The boards for Grafana's assistant (S24 to S29, C28) are approved by the owner and merged (PR #177, revision note 125). They follow Grafana's Assistant in the message box, the chat header, the conversation list, the canvas and the Chat icon. The five differences found in the review are fixed there: the Workspace button beside Chat, investigations (Cloud only), the mode selector, the home and Settings pages, and the state Assistant not configured.</p>
 <div class="two">
  <div><h3>Decided</h3>
