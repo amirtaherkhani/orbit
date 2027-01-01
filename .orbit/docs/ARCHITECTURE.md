@@ -21,7 +21,7 @@ Every ID is unique across the project (decided 2026-11-17). The design boards se
 
 | Kind | IDs | Where |
 | --- | --- | --- |
-| Design boards | `R01`-`R14` reference, `C01`-`C32` components (`C24`, `C30`, `C31` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates | design canvas, section 21 |
+| Design boards | `R01`-`R14` reference, `C01`-`C32` components (`C24`, `C30`, `C31` reserved), `S01`-`S32` screens (without `S05`, `S09` and `S17`), `P01`-`P07` page templates, `M02` mock content (`M01` reserved) | design canvas, section 21 |
 | Seams | `SM01`-`SM16` (`SM14` withdrawn) | section 6, `.orbit/seams.json` |
 | Risks | `RK01`-`RK24` | section 15 |
 | Open decisions | `OD1`-`OD40` (some withdrawn) | section 20 |
@@ -478,7 +478,7 @@ public/app/orbit/
   scripts/                  agent-guard.mjs (Claude Code hook) and its test, session-start.mjs,
                             check-seams.mjs, check-boundaries.mjs, check-namespace.mjs, check-removal.mjs, check-title.mjs
   docs/                     ARCHITECTURE.md (this file), README.md, HANDOFF.md, MIGRATIONS.md, FEATURES.md, TASKS.md, GITHUB-SETUP.md, updates/
-  design/                   project/ (79 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
+  design/                   project/ (80 boards on six pages + canvas.json), pre_lifecycle/ (builder base files), tools/ (builders)
   map/                      architecture map builder and page
   published/                exact copies of the live claude.ai artifacts; artifacts.json indexes them
 .claude/rules/orbit-*.md     rules every agent session loads; .claude/skills/orbit-*/ procedures; .claude/settings.json hooks
@@ -575,7 +575,7 @@ The stock top bar (`TopBar/SingleTopBar.tsx:93-160`, **Verified**) draws more th
 - No new global state libraries. Local state in components; shared UI state (dock open, sheet open) in a small store inside `shell/`.
 - Layout uses `@grafana/ui` primitives and Emotion `useStyles2` (the repository pattern), with theme tokens from `GrafanaTheme2`. Per-app accent is applied as CSS variables scoped to the app's pages.
 - Strings use `t()` with English defaults (section 14).
-- Page bodies stay Grafana's. The Home and Dashboard bodies on boards S01 and S03 are samples of stock Grafana content inside the shell, drawn only to judge the view. Their elements are not custom components and nothing in `orbit/` re-implements or restyles them: dashboard controls (variables, time picker, refresh, share, edit), rows, panels, tables and the dashboard sidebar. The sidebar is `Sidebar` from `@grafana/ui`, rendered by `DashboardSidebarRenderer` (Export, Outline, Hide) and mounted by `DashboardSidebarSplitter` (`dashboard-scene/sidebar/DashboardSidebarSplitter.tsx:175`, used from `DashboardSceneRenderer.tsx:183`) when `dashboardNewLayouts` is on, which is the default (`featuremgmt/registry.go:685`, general availability). **Verified** in v13.3.0.
+- Page bodies stay Grafana's. The Home and Dashboard bodies on boards S01 and S03 are samples of stock Grafana content inside the shell, drawn only to judge the view. The dashboard sample is one board, M02, which S03, P04 and the Prototype mount. Their elements are not custom components and nothing in `orbit/` re-implements or restyles them: dashboard controls (variables, time picker, refresh, share, edit), rows, panels, tables and the dashboard sidebar. The sidebar is `Sidebar` from `@grafana/ui`, rendered by `DashboardSidebarRenderer` (Export, Outline, Hide) and mounted by `DashboardSidebarSplitter` (`dashboard-scene/sidebar/DashboardSidebarSplitter.tsx:175`, used from `DashboardSceneRenderer.tsx:183`) when `dashboardNewLayouts` is on, which is the default (`featuremgmt/registry.go:685`, general availability). **Verified** in v13.3.0.
 
 ### 9.4 Switching between the new and the stock shell
 
@@ -1468,6 +1468,7 @@ Revision 4 (2026-11-04):
 136. 2026-12-30: the action button is one shared component, C27 Button (DES-18, #39), mounted by the 21 boards that drew their own. It is Grafana's `Button` (`packages/grafana-ui/src/components/Button`, **Verified** in v13.4.1) in Orbit's colours: `primary` (white), `secondary` (filled), `ghost` (`fill="outline"`), `text` (`fill="text"`), `destructive` (red outline) and `lifecycle`. Every button is 32px high, Grafana's `md` (owner, 2026-12-30); before, headers had 36px and cards 30px. P02, P04, P05 and P07 drew a blue primary and C28 an orange one; both are white now, as section 10.11 says. C16 LifecycleActionButton keeps its rules and mounts C27 for the look. Open for the code: white needs `primary.main`, `primary.shade` and `primary.contrastText` in Orbit's theme, and then everything in Grafana that uses `primary` turns white too. The canvas has 79 boards. The owner approved the boards on 2026-12-30. The live canvas (version 1798654497-5f98) and map (version 1798656656-2ee1, with the new board count) are recorded in `artifacts.json`. Changed: the ID table and sections 8, 10.9 and 10.11.
 137. 2026-12-30: the deletable check of section 13.3 is a script, `.orbit/scripts/check-removal.mjs` (OPS-208, #208, PR #209). It removes Orbit from a copy and compares the result with Grafana's tag; the backend CI job runs it with `--generate`, which also regenerates `wire_gen.go`. Changed: the script list in section 8 and the table in section 13.3.
 138. 2026-12-30: one press of Esc closes only the top layer (DES-26, #47). R09 now has the rule; until then it listed Escape, focus and one overlay at a time as still to define. On S22 and S23, Esc closed the menu together with its open app list; now the list closes first. Focus goes back to what opened the layer: the app button in the menu, and the app button and the "+" slot in the dock. Focus also moves into the menu and the "Add bookmark" popover when they open; the click test found that it stayed on the button. The "Filter by app" list on C08 closes with Esc. A layer that Esc closes stops the key, so Grafana's own Esc does not run too. The contracts of `useOverlay` and OverlaySurface say the same: a list or menu inside an overlay has no id of its own. The click test can press keys and check the focus. The owner approved the boards on 2026-12-31. The live canvas (version 1798695183-1430) is recorded in `artifacts.json`; the map does not change. Changed: section 10.9 and `README.md`.
+139. 2026-12-31: the sample dashboard is one shared board, M02 (DES-25, #46). Before, S03 drew it, and the Prototype and the seven boards made from it carried the same copy. S03 and the small-screen board S31 look as before. On the other boards the six stat boxes are 130px high instead of 112px (152px on S25), because a fixed height squeezed the number under a title of two lines; S03 already had the taller boxes. P04 had four empty panel boxes; it now shows the first two rows of the sample. M02 is mock content, not a component (section 9.3), so it has a letter of its own and no contract in `components.json`. `M01` is reserved for the Home sample (#45). The canvas has 80 boards. The owner approved the boards on 2027-01-01, with the taller stat boxes. The live canvas (version 1798809153-b1f6) and map (version 1798827205-ecf0, with the new board count) are recorded in `artifacts.json`. Changed: the ID table and sections 8, 9.3 and 21.
 
 ## 18. Security and performance
 
@@ -1922,6 +1923,7 @@ Source: the design canvas (its board IDs: top of the document). Board IDs are th
 | P05 | Page template: Settings and Admin | `pages/` | v0.5 | title |
 | P06 | Page template: List | `pages/` | v0.5 | title |
 | P07 | Page template: Detail with info panel (all button zones) | `pages/` | v0.5 | title |
+| M02 | Dashboard sample: mock content | None: stock Grafana, not built (section 9.3) | - | read |
 
 ## 22. Glossary
 

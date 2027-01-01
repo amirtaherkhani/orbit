@@ -1,6 +1,6 @@
 {
   "board": "Prototype.dc.html",
-  "note": "DES-131 paths: every way away from Home, then the TopBar logo (C21 onHome) must bring back the same first screen. BUG-143 paths: the breadcrumb caret menu and crumb targets. DES-168 paths: the Administration side panel, off at the start; its switch is .asn. DES-26 paths: one Esc closes only the top layer, and the focus goes back to what opened it.",
+  "note": "DES-131 paths: every way away from Home, then the TopBar logo (C21 onHome) must bring back the same first screen. BUG-143 paths: the breadcrumb caret menu and crumb targets. DES-168 paths: the Administration side panel, off at the start; its switch is .asn. DES-26 paths: one Esc closes only the top layer, and the focus goes back to what opened it. DES-25 paths: the dashboard shows the shared sample M02, not a copy drawn on the board (the class of the old copy, .tb, is gone).",
   "paths": [
     {
       "name": "Logo returns Home from Dashboards",
@@ -1179,6 +1179,67 @@
         },
         {
           "focus": "#su-ds"
+        }
+      ]
+    },
+    {
+      "name": "Dashboards shows the shared sample M02 (DES-25)",
+      "do": [
+        "Dashboards",
+        {
+          "expect": "changed"
+        },
+        {
+          "see": "main svg[viewBox=\"0 0 400 150\"]"
+        },
+        {
+          "see": "main section table"
+        },
+        {
+          "gone": "main .tb"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "gone": "main section table"
+        },
+        {
+          "expect": "start"
+        }
+      ]
+    },
+    {
+      "name": "The sample stays while the menu opens and closes over it (DES-25)",
+      "do": [
+        "Dashboards",
+        {
+          "css": "#s22-menu"
+        },
+        {
+          "see": ".sh3"
+        },
+        {
+          "see": "main section table"
+        },
+        {
+          "key": "Escape",
+          "stops": true
+        },
+        {
+          "gone": ".sh3"
+        },
+        {
+          "see": "main section table"
+        },
+        {
+          "gone": "main .tb"
+        },
+        {
+          "css": "button[aria-label=\"Home\"][title=\"Home\"]"
+        },
+        {
+          "expect": "start"
         }
       ]
     }

@@ -388,7 +388,7 @@
     },
     "PageDashboard.dc.html": {
       "expand": "fill",
-      "h": 1760,
+      "h": 1780,
       "page": "patterns",
       "title": "P04 · Page template: Dashboard (Canvas)",
       "w": 1440,
@@ -542,7 +542,7 @@
     },
     "RefScope.dc.html": {
       "expand": "fill",
-      "h": 7630,
+      "h": 7690,
       "page": "overview",
       "title": "R03 · Scope map and naming",
       "w": 1440,
@@ -705,6 +705,14 @@
       "w": 1240,
       "x": 14120,
       "y": 12240
+    },
+    "SampleDashboard.dc.html": {
+      "h": 1050,
+      "page": "patterns",
+      "title": "M02 · Dashboard sample: mock content",
+      "w": 1400,
+      "x": 10640,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -905,7 +913,8 @@
     "AdminMenu.dc.html",
     "CmpTag.dc.html",
     "CmpIconTile.dc.html",
-    "CmpButton.dc.html"
+    "CmpButton.dc.html",
+    "SampleDashboard.dc.html"
   ],
   "pages": [
     {
